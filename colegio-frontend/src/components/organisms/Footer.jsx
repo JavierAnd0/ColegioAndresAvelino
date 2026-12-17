@@ -70,7 +70,7 @@ export default function Footer() {
                 {/* Copyright */}
                 <div className="border-t border-neutral-800 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <p className="text-sm text-neutral-400">
-                        © {year} Andres Avelino Longas. Todos los derechos reservados.
+                        © {year} Institución Educativa Misael Pastrana Borrero, sede Longas. Todos los derechos reservados.
                     </p>
                     <p className="text-sm text-neutral-400 flex items-center gap-1.5">
                         Hecho con <LuHeart aria-label="cariño" className="w-3.5 h-3.5 text-brand-500" /> para nuestra comunidad educativa

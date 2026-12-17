@@ -50,7 +50,7 @@ const sections = [
         Icon: LuFileText,
         title: '1. Responsable del Tratamiento',
         content: [
-            'El responsable del tratamiento de datos personales es el Colegio Andrés Avelino, institución educativa de Colombia, inscrita ante la Secretaría de Educación correspondiente de conformidad con la Ley 115 de 1994.',
+            'El responsable del tratamiento de datos personales es la Institución Educativa Misael Pastrana Borrero, sede Longas, institución educativa de Colombia, inscrita ante la Secretaría de Educación correspondiente de conformidad con la Ley 115 de 1994.',
             'Para ejercer sus derechos o realizar consultas relacionadas con el tratamiento de sus datos personales, puede contactarnos a través del formulario de nuestra página web o al correo institucional.',
         ],
     },
@@ -135,7 +135,7 @@ const sections = [
         Icon: LuShieldCheck,
         title: '8. Medidas de Seguridad',
         content: [
-            'El Colegio Andrés Avelino implementa medidas técnicas, humanas y administrativas para garantizar la seguridad de sus datos personales y evitar su adulteración, pérdida, consulta, uso o acceso no autorizado, en cumplimiento del principio de seguridad de la Ley 1581 de 2012.',
+            'La Institución Educativa Misael Pastrana Borrero implementa medidas técnicas, humanas y administrativas para garantizar la seguridad de sus datos personales y evitar su adulteración, pérdida, consulta, uso o acceso no autorizado, en cumplimiento del principio de seguridad de la Ley 1581 de 2012.',
         ],
     },
     {
@@ -207,7 +207,7 @@ export default function PrivacidadPage() {
                         <div>
                             <p className="text-sm font-semibold text-brand-900 mb-1">Compromiso institucional con sus datos</p>
                             <p className="text-sm text-brand-800 leading-relaxed">
-                                El Colegio Andrés Avelino reconoce que la protección de datos personales es un derecho fundamental en Colombia. Esta política describe de forma transparente cómo tratamos su información.
+                                La Institución Educativa Misael Pastrana Borrero reconoce que la protección de datos personales es un derecho fundamental en Colombia. Esta política describe de forma transparente cómo tratamos su información.
                             </p>
                         </div>
                     </div>
