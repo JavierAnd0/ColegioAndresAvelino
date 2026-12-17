@@ -122,17 +122,22 @@ export default function HomeEventsSection() {
     const startXRef = useRef(0);
     const scrollLeftRef = useRef(0);
     const [scrollProgress, setScrollProgress] = useState(0);
+    const [loadError, setLoadError] = useState(false);
+    const [reloadKey, setReloadKey] = useState(0);
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey vuelve a pedir los eventos al pulsar Reintentar
     useEffect(() => {
+        setLoading(true);
+        setLoadError(false);
         fetch(`${API_URL}/events/upcoming`)
             .then(r => r.ok ? r.json() : Promise.reject())
             .then(data => {
                 const now = new Date();
                 setEvents((data.data || []).filter(e => new Date(e.startDate) >= now));
             })
-            .catch(() => setEvents([]))
+            .catch(() => { setEvents([]); setLoadError(true); })
             .finally(() => setLoading(false));
-    }, []);
+    }, [reloadKey]);
 
     const updateScrollProgress = useCallback(() => {
         const el = scrollRef.current;
@@ -191,6 +196,26 @@ export default function HomeEventsSection() {
                                 style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }} />
                         ))}
                     </div>
+                </div>
+            </section>
+        );
+    }
+
+    if (loadError) {
+        return (
+            <section className="relative py-16 bg-neutral-950">
+                <div role="alert" className="max-w-6xl mx-auto px-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <p className="text-white/80">No pudimos cargar los próximos eventos.</p>
+                    <button
+                        type="button"
+                        onClick={() => setReloadKey(k => k + 1)}
+                        className="text-sm font-semibold text-brand-300 underline underline-offset-2 cursor-pointer"
+                    >
+                        Reintentar
+                    </button>
+                    <Link href="/calendario" className="text-sm text-white/70 underline underline-offset-2">
+                        Ver el calendario
+                    </Link>
                 </div>
             </section>
         );

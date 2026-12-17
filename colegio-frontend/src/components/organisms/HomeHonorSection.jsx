@@ -5,7 +5,7 @@ import { honorService } from '@/services/honorService';
 import { periodService } from '@/services/periodService';
 import {
     LuSun, LuMoon, LuTrophy,
-    LuUser, LuArrowRight, LuChevronLeft, LuChevronRight,
+    LuUser, LuArrowRight, LuChevronLeft, LuChevronRight, LuPause, LuPlay,
 } from 'react-icons/lu';
 
 const POS = {
@@ -158,6 +158,7 @@ export default function HomeHonorSection() {
     const [activeIndex, setActiveIndex] = useState(0);
     const [jornada,     setJornada]     = useState('manana');
     const [paused,      setPaused]      = useState(false);
+    const [stopped,     setStopped]     = useState(false);
     const autoPlayRef = useRef(null);
     const [loadError, setLoadError] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
@@ -200,12 +201,16 @@ export default function HomeHonorSection() {
     useEffect(() => { setActiveIndex(0); }, [jornada]);
 
     useEffect(() => {
-        if (sortedGrades.length <= 1 || paused) return;
+        if (sortedGrades.length <= 1 || paused || stopped) return;
         autoPlayRef.current = setInterval(() => {
             setActiveIndex(prev => (prev + 1) % sortedGrades.length);
         }, 5000);
         return () => clearInterval(autoPlayRef.current);
-    }, [sortedGrades.length, paused]);
+    }, [sortedGrades.length, paused, stopped]);
+
+    useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setStopped(true);
+    }, []);
 
     const goTo = useCallback((index) => {
         setActiveIndex(index);
@@ -380,9 +385,19 @@ export default function HomeHonorSection() {
 
                         {/* Progress dots */}
                         {sortedGrades.length > 1 && (
-                            <div className="flex justify-center gap-1.5 mt-8">
-                                {sortedGrades.map((_, i) => (
-                                    <button key={i} onClick={() => goTo(i)}
+                            <div className="flex justify-center items-center gap-1.5 mt-8">
+                                <button
+                                    type="button"
+                                    onClick={() => setStopped(s => !s)}
+                                    aria-label={stopped ? 'Reanudar cambio automático de grado' : 'Pausar cambio automático de grado'}
+                                    className="mr-2 w-7 h-7 rounded-full border border-white/15 hover:bg-white/10 flex items-center justify-center text-white/70 cursor-pointer"
+                                >
+                                    {stopped ? <LuPlay className="w-3.5 h-3.5" /> : <LuPause className="w-3.5 h-3.5" />}
+                                </button>
+                                {sortedGrades.map((g, i) => (
+                                    <button key={i} type="button" onClick={() => goTo(i)}
+                                        aria-label={`Ver ${g.name}`}
+                                        aria-current={i === safeIndex ? 'true' : undefined}
                                         className="rounded-full transition-all duration-300 cursor-pointer"
                                         style={{
                                             width: i === safeIndex ? '24px' : '6px',

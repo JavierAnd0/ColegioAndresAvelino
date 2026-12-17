@@ -62,7 +62,7 @@ function FeaturedCard({ post }) {
                             <LuCalendar className="w-3.5 h-3.5" />
                             {formatDate(post.publishedAt)}
                         </span>
-                        <span className="text-xs font-semibold text-brand-600 flex items-center gap-1
+                        <span className="text-xs font-semibold text-brand-700 flex items-center gap-1
                             opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                             Leer más <LuArrowRight className="w-3.5 h-3.5" />
                         </span>
@@ -173,7 +173,7 @@ export default function HomeBlogSection() {
                 {/* Header */}
                 <div className="flex items-end justify-between mb-12">
                     <ScrollReveal direction="left">
-                        <span className="block text-xs font-mono font-bold text-brand-600 uppercase tracking-widest mb-2">
+                        <span className="block text-xs font-mono font-bold text-brand-700 uppercase tracking-widest mb-2">
                             Noticias
                         </span>
                         <h2 className="font-display text-4xl md:text-5xl font-bold text-neutral-900 leading-tight">
@@ -185,7 +185,7 @@ export default function HomeBlogSection() {
                         <Link
                             href="/blog"
                             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-neutral-200
-                                text-sm font-semibold text-neutral-600 hover:border-brand-400 hover:text-brand-600
+                                text-sm font-semibold text-neutral-600 hover:border-brand-400 hover:text-brand-700
                                 transition-all duration-200 group"
                         >
                             Ver todas
@@ -256,7 +256,7 @@ export default function HomeBlogSection() {
                 <div className="sm:hidden mt-8 text-center">
                     <Link
                         href="/blog"
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600"
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700"
                     >
                         Ver todas las noticias <LuArrowRight className="w-4 h-4" />
                     </Link>

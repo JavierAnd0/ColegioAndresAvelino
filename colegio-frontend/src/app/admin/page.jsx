@@ -20,6 +20,9 @@ import {
     LuCircleDot, LuClock, LuExternalLink,
 } from 'react-icons/lu';
 
+const POSTS_LIMIT  = 100; // máximo que acepta el backend
+const EVENTS_LIMIT = 500; // máximo que acepta el backend
+
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
 function fmt(dateStr) {
@@ -111,7 +114,7 @@ const STATUS_STYLES = {
 // ─── Main Dashboard ──────────────────────────────────────────────────────────
 
 export default function AdminDashboard() {
-    const { user } = useAuth();
+    const { user, isSuperAdmin } = useAuth();
 
     const [data, setData]           = useState(null);
     const [loading, setLoading]     = useState(true);
@@ -121,17 +124,23 @@ export default function AdminDashboard() {
     const [eventTab, setEventTab]     = useState('proximos');
     const [actLoading, setActLoading] = useState({});
     const [failed, setFailed]         = useState({});
+    const [actError, setActError]     = useState({});
 
     const fetchAll = useCallback(async (isRefresh = false) => {
         if (isRefresh) setRefreshing(true); else setLoading(true);
         try {
+            // El backend ordena los eventos del más antiguo al más nuevo y corta en `limit`,
+            // así que se piden por separado los próximos y los de los últimos 180 días.
+            const nowIso   = new Date().toISOString();
+            const sinceIso = new Date(Date.now() - 180 * 86400000).toISOString();
             const [
-                allPosts, upcomingEvents, pendingActs,
+                allPosts, upcomingEvents, pastEvents, pendingActs,
                 teachersRes, periodsRes, gradesRes,
                 carouselRes, heroRes,
             ] = await Promise.allSettled([
-                blogService.getAll({ limit: 100 }),
-                eventService.getAll({ limit: 300 }),
+                blogService.getAll({ limit: POSTS_LIMIT }),
+                eventService.getAll({ startDate: nowIso, limit: EVENTS_LIMIT }),
+                eventService.getAll({ startDate: sinceIso, endDate: nowIso, limit: EVENTS_LIMIT }),
                 activityService.getPending(),
                 teacherService.getAllAdmin(),
                 periodService.getAll(),
@@ -142,7 +151,7 @@ export default function AdminDashboard() {
 
             setFailed({
                 posts:    allPosts.status       === 'rejected',
-                events:   upcomingEvents.status === 'rejected',
+                events:   upcomingEvents.status === 'rejected' || pastEvents.status === 'rejected',
                 pending:  pendingActs.status    === 'rejected',
                 teachers: teachersRes.status    === 'rejected',
                 periods:  periodsRes.status     === 'rejected',
@@ -152,7 +161,9 @@ export default function AdminDashboard() {
             });
 
             const posts     = allPosts.value?.data       || [];
-            const allEvents = upcomingEvents.value?.data || [];
+            const postsTotal = allPosts.value?.total ?? posts.length;
+            const upcomingList = upcomingEvents.value?.data || [];
+            const pastList     = pastEvents.value?.data     || [];
             const pending = pendingActs.value?.data     || [];
             const teachers = teachersRes.value?.data?.data
                           ?? teachersRes.value?.data    ?? [];
@@ -167,12 +178,15 @@ export default function AdminDashboard() {
                     all:       posts,
                     published: posts.filter(p => p.status === 'publicado'),
                     drafts:    posts.filter(p => p.status === 'borrador'),
+                    // true si hay más posts de los que se pidieron: los conteos son de los más recientes
+                    truncated: postsTotal > posts.length,
                 },
                 events: {
-                    upcoming: allEvents.filter(e => new Date(e.startDate || e.date) >= _now)
+                    upcoming: upcomingList.filter(e => new Date(e.startDate || e.date) >= _now)
                                        .sort((a, b) => new Date(a.startDate || a.date) - new Date(b.startDate || b.date)),
-                    past:     allEvents.filter(e => new Date(e.startDate || e.date) < _now)
+                    past:     pastList.filter(e => new Date(e.startDate || e.date) < _now)
                                        .sort((a, b) => new Date(b.startDate || b.date) - new Date(a.startDate || a.date)),
+                    upcomingCapped: upcomingList.length >= EVENTS_LIMIT,
                 },
                 pending,
                 teachers: Array.isArray(teachers) ? teachers : [],
@@ -193,9 +207,14 @@ export default function AdminDashboard() {
 
     const handleApprove = async (id) => {
         setActLoading(p => ({ ...p, [id]: 'approve' }));
+        setActError(p => ({ ...p, [id]: null }));
         try {
             await activityService.approve(id);
             setData(d => ({ ...d, pending: d.pending.filter(a => a._id !== id) }));
+        } catch (err) {
+            // api.js rechaza con el cuerpo de la respuesta ({ message }); un Error es de red
+            const reason = !(err instanceof Error) && typeof err?.message === 'string' ? err.message : null;
+            setActError(p => ({ ...p, [id]: `No se pudo aprobar${reason ? `: ${reason}` : '. Revisa la conexión e inténtalo de nuevo.'}` }));
         } finally {
             setActLoading(p => ({ ...p, [id]: null }));
         }
@@ -203,9 +222,14 @@ export default function AdminDashboard() {
 
     const handleReject = async (id) => {
         setActLoading(p => ({ ...p, [id]: 'reject' }));
+        setActError(p => ({ ...p, [id]: null }));
         try {
             await activityService.reject(id);
             setData(d => ({ ...d, pending: d.pending.filter(a => a._id !== id) }));
+        } catch (err) {
+            // api.js rechaza con el cuerpo de la respuesta ({ message }); un Error es de red
+            const reason = !(err instanceof Error) && typeof err?.message === 'string' ? err.message : null;
+            setActError(p => ({ ...p, [id]: `No se pudo rechazar${reason ? `: ${reason}` : '. Revisa la conexión e inténtalo de nuevo.'}` }));
         } finally {
             setActLoading(p => ({ ...p, [id]: null }));
         }
@@ -287,13 +311,174 @@ export default function AdminDashboard() {
                     </div>
                 )}
 
+                {/* ── Lo que hay que atender: pendientes + publicaciones ── */}
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+
+                    {/* Actividades pendientes: primero en el orden de lectura; a la derecha en escritorio */}
+                    <div className="lg:order-last lg:col-span-2 bg-white rounded-2xl border border-neutral-200 p-5 flex flex-col gap-4">
+                        <div className="flex items-center justify-between">
+                            <h2 className="font-display font-bold text-neutral-900">
+                                Actividades pendientes
+                            </h2>
+                            {pending.length > 0 && (
+                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-white text-[0.6rem] font-black">
+                                    {pending.length}
+                                </span>
+                            )}
+                        </div>
+
+                        {failed.pending ? (
+                            <div className="flex-1 flex flex-col items-center justify-center py-10 gap-3 text-center">
+                                <LuTriangleAlert className="w-6 h-6 text-red-500" />
+                                <div>
+                                    <p className="text-sm font-semibold text-neutral-700">No se pudieron cargar las actividades pendientes</p>
+                                    <button type="button" onClick={() => fetchAll(true)} disabled={refreshing}
+                                        className="text-xs text-brand-700 font-semibold underline underline-offset-2 mt-1 cursor-pointer disabled:opacity-50">
+                                        Reintentar
+                                    </button>
+                                </div>
+                            </div>
+                        ) : pending.length === 0 ? (
+                            <div className="flex-1 flex flex-col items-center justify-center py-10 gap-3 text-center">
+                                <div className="w-12 h-12 rounded-full bg-green-50 border border-green-200 flex items-center justify-center">
+                                    <LuCheck className="w-6 h-6 text-green-500" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-semibold text-neutral-600">Todo al día</p>
+                                    <p className="text-xs text-neutral-400 mt-0.5">No hay actividades pendientes</p>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col gap-2 overflow-y-auto max-h-[340px]">
+                                {pending.map(act => (
+                                    <div key={act._id}
+                                        className="p-3 rounded-xl border border-orange-100 bg-orange-50/50 flex flex-col gap-2">
+                                        <div className="flex items-start gap-2">
+                                            <LuTriangleAlert className="w-3.5 h-3.5 text-orange-500 flex-shrink-0 mt-0.5" />
+                                            <p className="text-xs font-medium text-neutral-800 line-clamp-2 flex-1">
+                                                {act.title}
+                                            </p>
+                                        </div>
+                                        {act.type && (
+                                            <span className="text-[0.6rem] font-bold bg-white border border-neutral-200 text-neutral-500 px-2 py-0.5 rounded-full w-fit">
+                                                {act.type}
+                                            </span>
+                                        )}
+                                        {actError[act._id] && (
+                                            <p role="alert" className="text-xs text-red-700">{actError[act._id]}</p>
+                                        )}
+                                        <div className="flex gap-2">
+                                            <button
+                                                onClick={() => handleApprove(act._id)}
+                                                disabled={!!actLoading[act._id]}
+                                                className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg
+                                                    bg-green-600 hover:bg-green-700 text-white text-[0.65rem] font-bold
+                                                    transition-colors cursor-pointer disabled:opacity-50"
+                                            >
+                                                {actLoading[act._id] === 'approve'
+                                                    ? <Spinner size="xs" />
+                                                    : <><LuCheck className="w-3 h-3" /> Aprobar</>
+                                                }
+                                            </button>
+                                            <button
+                                                onClick={() => handleReject(act._id)}
+                                                disabled={!!actLoading[act._id]}
+                                                className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg
+                                                    border border-red-200 text-red-600 hover:bg-red-50 text-[0.65rem] font-bold
+                                                    transition-colors cursor-pointer disabled:opacity-50"
+                                            >
+                                                {actLoading[act._id] === 'reject'
+                                                    ? <Spinner size="xs" />
+                                                    : <><LuX className="w-3 h-3" /> Rechazar</>
+                                                }
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        <Link href="/admin/actividades"
+                            className="flex items-center justify-center gap-2 py-2 rounded-xl border border-dashed border-neutral-200
+                                text-xs text-neutral-400 hover:text-brand-700 hover:border-brand-300 transition-colors">
+                            Gestionar actividades <LuArrowRight className="w-3 h-3" />
+                        </Link>
+                    </div>
+
+                    {/* Posts con filtro */}
+                    <div className="lg:col-span-3 bg-white rounded-2xl border border-neutral-200 p-5 flex flex-col gap-4">
+                        <div className="flex items-center justify-between gap-3 flex-wrap">
+                            <h2 className="font-display font-bold text-neutral-900">Publicaciones</h2>
+                            <div className="flex items-center gap-1 bg-neutral-100 rounded-lg p-1 overflow-x-auto">
+                                {[
+                                    { key: 'todos',       label: 'Todos',     count: posts.all.length },
+                                    { key: 'publicados',  label: 'Publicados',count: posts.published.length },
+                                    { key: 'borradores',  label: 'Borradores',count: posts.drafts.length },
+                                ].map(tab => (
+                                    <button
+                                        key={tab.key}
+                                        onClick={() => setPostTab(tab.key)}
+                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer
+                                            ${postTab === tab.key
+                                                ? 'bg-white text-neutral-900 shadow-sm'
+                                                : 'text-neutral-500 hover:text-neutral-700'
+                                            }`}
+                                    >
+                                        {tab.label}
+                                        <span className={`text-[0.6rem] px-1.5 py-0.5 rounded-full font-bold
+                                            ${postTab === tab.key ? 'bg-brand-100 text-brand-700' : 'bg-neutral-200 text-neutral-500'}`}>
+                                            {tab.count}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {filteredPosts.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center py-10 text-neutral-400 gap-2">
+                                <LuFileText className="w-8 h-8" />
+                                <p className="text-sm">{failed.posts ? 'No se pudieron cargar las publicaciones' : 'No hay posts en esta categoría'}</p>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col divide-y divide-neutral-100">
+                                {filteredPosts.slice(0, 8).map(post => (
+                                    <div key={post._id} className="flex items-center gap-3 py-2.5 group">
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-sm font-medium text-neutral-800 truncate">{post.title}</p>
+                                            <p className="text-[0.65rem] text-neutral-400 mt-0.5">
+                                                {timeAgo(post.createdAt || post.publishedAt)}
+                                            </p>
+                                        </div>
+                                        <span className={`text-[0.65rem] font-bold px-2 py-0.5 rounded-full flex-shrink-0
+                                            ${STATUS_STYLES[post.status] || 'bg-neutral-100 text-neutral-500'}`}>
+                                            {post.status}
+                                        </span>
+                                        <Link href={`/admin/blog?editar=${post._id}`}
+                                            aria-label={`Editar "${post.title}"`}
+                                            className="p-1.5 rounded-lg text-neutral-300 hover:text-brand-700 hover:bg-brand-50 transition-colors flex-shrink-0">
+                                            <LuExternalLink className="w-3.5 h-3.5" />
+                                        </Link>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        <Link href="/admin/blog"
+                            className="flex items-center justify-center gap-2 py-2 rounded-xl border border-dashed border-neutral-200
+                                text-xs text-neutral-400 hover:text-brand-700 hover:border-brand-300 transition-colors">
+                            Ver todas las publicaciones <LuArrowRight className="w-3 h-3" />
+                        </Link>
+                    </div>
+
+                </div>
+
                 {/* ── KPIs ── */}
                 <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
                     <KpiCard
                         icon={LuFileText}
                         label="Posts publicados"
                         value={posts.published.length}
-                        sub={`${posts.drafts.length} borrador${posts.drafts.length !== 1 ? 'es' : ''}`}
+                        sub={`${posts.drafts.length} borrador${posts.drafts.length !== 1 ? 'es' : ''}${posts.truncated ? ` · de los ${POSTS_LIMIT} más recientes` : ''}`}
                         colorClass="text-blue-600" bgClass="bg-blue-50"
                         href="/admin/blog"
                         failed={failed.posts}
@@ -312,9 +497,9 @@ export default function AdminDashboard() {
                     <KpiCard
                         icon={LuCalendar}
                         label="Eventos próximos"
-                        value={events.upcoming.length}
-                        sub="En las próximas semanas"
-                        colorClass="text-brand-600" bgClass="bg-brand-50"
+                        value={events.upcomingCapped ? `${events.upcoming.length}+` : events.upcoming.length}
+                        sub="Desde hoy"
+                        colorClass="text-brand-700" bgClass="bg-brand-50"
                         href="/admin/eventos"
                         failed={failed.events}
                     />
@@ -364,7 +549,7 @@ export default function AdminDashboard() {
                                         <LuFileText className="w-3.5 h-3.5 text-blue-500" /> Blog
                                     </span>
                                     <span className="text-xs text-neutral-400">
-                                        {failed.posts ? 'No se pudo cargar' : `${posts.published.length} / ${posts.all.length} publicados`}
+                                        {failed.posts ? 'No se pudo cargar' : `${posts.published.length} / ${posts.all.length} publicados${posts.truncated ? ' (recientes)' : ''}`}
                                     </span>
                                 </div>
                                 <MiniBar value={posts.published.length} total={Math.max(posts.all.length, 1)} colorClass="bg-blue-500" />
@@ -425,7 +610,7 @@ export default function AdminDashboard() {
                                 </div>
                                 {!failed.hero && !hero?.image?.url && (
                                     <Link href="/admin/carousel"
-                                        className="text-[0.65rem] text-brand-600 font-semibold mt-1 inline-flex items-center gap-1 hover:underline">
+                                        className="text-[0.65rem] text-brand-700 font-semibold mt-1 inline-flex items-center gap-1 hover:underline">
                                         Configurar ahora <LuArrowRight className="w-3 h-3" />
                                     </Link>
                                 )}
@@ -441,7 +626,7 @@ export default function AdminDashboard() {
                                 <div className="flex items-center bg-neutral-100 rounded-lg p-1 gap-1">
                                     {[
                                         { key: 'proximos', label: 'Próximos', count: events.upcoming.length },
-                                        { key: 'pasados',  label: 'Pasados',  count: events.past.length },
+                                        { key: 'pasados',  label: 'Pasados (6 meses)',  count: events.past.length },
                                     ].map(tab => (
                                         <button key={tab.key} onClick={() => setEventTab(tab.key)}
                                             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer
@@ -457,7 +642,7 @@ export default function AdminDashboard() {
                                     ))}
                                 </div>
                                 <Link href="/admin/eventos"
-                                    className="text-xs text-brand-600 font-semibold hover:underline flex items-center gap-1 ml-1">
+                                    className="text-xs text-brand-700 font-semibold hover:underline flex items-center gap-1 ml-1">
                                     Ver todos <LuArrowRight className="w-3 h-3" />
                                 </Link>
                             </div>
@@ -471,7 +656,7 @@ export default function AdminDashboard() {
                                 </p>
                                 {eventTab === 'proximos' && !failed.events && (
                                     <Link href="/admin/eventos"
-                                        className="text-xs text-brand-600 font-semibold hover:underline">
+                                        className="text-xs text-brand-700 font-semibold hover:underline">
                                         Crear evento
                                     </Link>
                                 )}
@@ -506,163 +691,6 @@ export default function AdminDashboard() {
                     </div>
                 </div>
 
-                {/* ── Fila inferior: posts + pendientes ── */}
-                <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-
-                    {/* Posts con filtro */}
-                    <div className="lg:col-span-3 bg-white rounded-2xl border border-neutral-200 p-5 flex flex-col gap-4">
-                        <div className="flex items-center justify-between gap-3 flex-wrap">
-                            <h2 className="font-display font-bold text-neutral-900">Publicaciones</h2>
-                            <div className="flex items-center gap-1 bg-neutral-100 rounded-lg p-1 overflow-x-auto">
-                                {[
-                                    { key: 'todos',       label: 'Todos',     count: posts.all.length },
-                                    { key: 'publicados',  label: 'Publicados',count: posts.published.length },
-                                    { key: 'borradores',  label: 'Borradores',count: posts.drafts.length },
-                                ].map(tab => (
-                                    <button
-                                        key={tab.key}
-                                        onClick={() => setPostTab(tab.key)}
-                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer
-                                            ${postTab === tab.key
-                                                ? 'bg-white text-neutral-900 shadow-sm'
-                                                : 'text-neutral-500 hover:text-neutral-700'
-                                            }`}
-                                    >
-                                        {tab.label}
-                                        <span className={`text-[0.6rem] px-1.5 py-0.5 rounded-full font-bold
-                                            ${postTab === tab.key ? 'bg-brand-100 text-brand-700' : 'bg-neutral-200 text-neutral-500'}`}>
-                                            {tab.count}
-                                        </span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {filteredPosts.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center py-10 text-neutral-400 gap-2">
-                                <LuFileText className="w-8 h-8" />
-                                <p className="text-sm">{failed.posts ? 'No se pudieron cargar las publicaciones' : 'No hay posts en esta categoría'}</p>
-                            </div>
-                        ) : (
-                            <div className="flex flex-col divide-y divide-neutral-100">
-                                {filteredPosts.slice(0, 8).map(post => (
-                                    <div key={post._id} className="flex items-center gap-3 py-2.5 group">
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-medium text-neutral-800 truncate">{post.title}</p>
-                                            <p className="text-[0.65rem] text-neutral-400 mt-0.5">
-                                                {timeAgo(post.createdAt || post.publishedAt)}
-                                            </p>
-                                        </div>
-                                        <span className={`text-[0.65rem] font-bold px-2 py-0.5 rounded-full flex-shrink-0
-                                            ${STATUS_STYLES[post.status] || 'bg-neutral-100 text-neutral-500'}`}>
-                                            {post.status}
-                                        </span>
-                                        <Link href={`/admin/blog?editar=${post._id}`}
-                                            aria-label={`Editar "${post.title}"`}
-                                            className="p-1.5 rounded-lg text-neutral-300 hover:text-brand-600 hover:bg-brand-50 transition-colors flex-shrink-0">
-                                            <LuExternalLink className="w-3.5 h-3.5" />
-                                        </Link>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        <Link href="/admin/blog"
-                            className="flex items-center justify-center gap-2 py-2 rounded-xl border border-dashed border-neutral-200
-                                text-xs text-neutral-400 hover:text-brand-600 hover:border-brand-300 transition-colors">
-                            Ver todas las publicaciones <LuArrowRight className="w-3 h-3" />
-                        </Link>
-                    </div>
-
-                    {/* Actividades pendientes */}
-                    <div className="lg:col-span-2 bg-white rounded-2xl border border-neutral-200 p-5 flex flex-col gap-4">
-                        <div className="flex items-center justify-between">
-                            <h2 className="font-display font-bold text-neutral-900">
-                                Actividades pendientes
-                            </h2>
-                            {pending.length > 0 && (
-                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-white text-[0.6rem] font-black">
-                                    {pending.length}
-                                </span>
-                            )}
-                        </div>
-
-                        {failed.pending ? (
-                            <div className="flex-1 flex flex-col items-center justify-center py-10 gap-3 text-center">
-                                <LuTriangleAlert className="w-6 h-6 text-red-500" />
-                                <div>
-                                    <p className="text-sm font-semibold text-neutral-700">No se pudieron cargar las actividades pendientes</p>
-                                    <button type="button" onClick={() => fetchAll(true)} disabled={refreshing}
-                                        className="text-xs text-brand-700 font-semibold underline underline-offset-2 mt-1 cursor-pointer disabled:opacity-50">
-                                        Reintentar
-                                    </button>
-                                </div>
-                            </div>
-                        ) : pending.length === 0 ? (
-                            <div className="flex-1 flex flex-col items-center justify-center py-10 gap-3 text-center">
-                                <div className="w-12 h-12 rounded-full bg-green-50 border border-green-200 flex items-center justify-center">
-                                    <LuCheck className="w-6 h-6 text-green-500" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-semibold text-neutral-600">Todo al día</p>
-                                    <p className="text-xs text-neutral-400 mt-0.5">No hay actividades pendientes</p>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="flex flex-col gap-2 overflow-y-auto max-h-[340px]">
-                                {pending.map(act => (
-                                    <div key={act._id}
-                                        className="p-3 rounded-xl border border-orange-100 bg-orange-50/50 flex flex-col gap-2">
-                                        <div className="flex items-start gap-2">
-                                            <LuTriangleAlert className="w-3.5 h-3.5 text-orange-500 flex-shrink-0 mt-0.5" />
-                                            <p className="text-xs font-medium text-neutral-800 line-clamp-2 flex-1">
-                                                {act.title}
-                                            </p>
-                                        </div>
-                                        {act.type && (
-                                            <span className="text-[0.6rem] font-bold bg-white border border-neutral-200 text-neutral-500 px-2 py-0.5 rounded-full w-fit">
-                                                {act.type}
-                                            </span>
-                                        )}
-                                        <div className="flex gap-2">
-                                            <button
-                                                onClick={() => handleApprove(act._id)}
-                                                disabled={!!actLoading[act._id]}
-                                                className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg
-                                                    bg-green-600 hover:bg-green-700 text-white text-[0.65rem] font-bold
-                                                    transition-colors cursor-pointer disabled:opacity-50"
-                                            >
-                                                {actLoading[act._id] === 'approve'
-                                                    ? <Spinner size="xs" />
-                                                    : <><LuCheck className="w-3 h-3" /> Aprobar</>
-                                                }
-                                            </button>
-                                            <button
-                                                onClick={() => handleReject(act._id)}
-                                                disabled={!!actLoading[act._id]}
-                                                className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg
-                                                    border border-red-200 text-red-600 hover:bg-red-50 text-[0.65rem] font-bold
-                                                    transition-colors cursor-pointer disabled:opacity-50"
-                                            >
-                                                {actLoading[act._id] === 'reject'
-                                                    ? <Spinner size="xs" />
-                                                    : <><LuX className="w-3 h-3" /> Rechazar</>
-                                                }
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        <Link href="/admin/actividades"
-                            className="flex items-center justify-center gap-2 py-2 rounded-xl border border-dashed border-neutral-200
-                                text-xs text-neutral-400 hover:text-brand-600 hover:border-brand-300 transition-colors">
-                            Gestionar actividades <LuArrowRight className="w-3 h-3" />
-                        </Link>
-                    </div>
-                </div>
-
                 {/* ── Accesos rápidos ── */}
                 <div>
                     <h2 className="font-display font-bold text-neutral-900 mb-3">Accesos rápidos</h2>
@@ -670,13 +698,13 @@ export default function AdminDashboard() {
                         {[
                             { label: 'Blog',         href: '/admin/blog',          Icon: LuFileText,      color: 'text-blue-600   bg-blue-50   border-blue-100' },
                             { label: 'Actividades',  href: '/admin/actividades',   Icon: LuBookOpen,      color: 'text-orange-600 bg-orange-50 border-orange-100' },
-                            { label: 'Eventos',      href: '/admin/eventos',       Icon: LuCalendar,      color: 'text-brand-600  bg-brand-50  border-brand-100' },
+                            { label: 'Eventos',      href: '/admin/eventos',       Icon: LuCalendar,      color: 'text-brand-700  bg-brand-50  border-brand-100' },
                             { label: 'Docentes',     href: '/admin/docentes',      Icon: LuUsers,         color: 'text-purple-600 bg-purple-50 border-purple-100' },
                             { label: 'Carousel',     href: '/admin/carousel',      Icon: LuImages,        color: 'text-teal-600   bg-teal-50   border-teal-100' },
                             { label: 'Honor',        href: '/admin/cuadro-honor',  Icon: LuTrophy,        color: 'text-yellow-600 bg-yellow-50 border-yellow-100' },
                             { label: 'Grados',       href: '/admin/grados',        Icon: LuGraduationCap, color: 'text-neutral-700 bg-neutral-50 border-neutral-200' },
                             { label: 'Ver sitio',    href: '/',                    Icon: LuExternalLink,  color: 'text-neutral-500 bg-neutral-50 border-neutral-200' },
-                        ].map(({ label, href, Icon, color }) => (
+                        ].filter(l => l.href !== '/admin/docentes' || isSuperAdmin).map(({ label, href, Icon, color }) => (
                             <Link key={href} href={href}
                                 className={`flex flex-col items-center gap-2 p-3 rounded-xl border text-center
                                     hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 ${color}`}>

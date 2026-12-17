@@ -97,7 +97,7 @@ export default function Navbar() {
                         aria-label={isAuthenticated ? 'Panel admin (sesión activa)' : 'Acceder al panel admin'}
                         className={`p-2 rounded-lg transition-colors
                             ${isAuthenticated
-                                ? 'text-brand-600 hover:bg-brand-50'
+                                ? 'text-brand-700 hover:bg-brand-50'
                                 : 'text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100'
                             }`}
                     >
@@ -140,7 +140,7 @@ export default function Navbar() {
                                 }}
                                 className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200
                                     ${active
-                                        ? 'bg-brand-600 text-white shadow-sm'
+                                        ? 'bg-brand-700 text-white shadow-sm'
                                         : 'text-neutral-600 hover:bg-brand-50 hover:text-brand-700'
                                     }`}
                             >
@@ -152,7 +152,7 @@ export default function Navbar() {
                         <Link href="/admin" onClick={() => setIsOpen(false)}
                             className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200
                                 ${isAuthenticated
-                                    ? 'text-brand-600 hover:bg-brand-50'
+                                    ? 'text-brand-700 hover:bg-brand-50'
                                     : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700'
                                 }`}>
                             <LockIcon open={isAuthenticated} />

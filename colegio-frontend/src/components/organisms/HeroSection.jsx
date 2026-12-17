@@ -1,15 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import Link from 'next/link';
 import { heroSlidesService } from '@/services/heroSlidesService';
-import { LuBookOpen, LuClipboardList, LuMonitor, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
-
-const quickLinks = [
-    { label: 'Ingreso Académico', Icon: LuBookOpen, href: '/admisiones' },
-    { label: 'Manual de Convivencia', Icon: LuClipboardList, href: '/manual-convivencia' },
-    { label: 'Plataforma de Notas', Icon: LuMonitor, href: '/notas' },
-];
+import { LuChevronLeft, LuChevronRight, LuPause, LuPlay } from 'react-icons/lu';
 
 export default function HeroSection({
     subtitle = 'Una institución educativa comprometida con la excelencia, los valores y el desarrollo integral de cada estudiante.',
@@ -17,7 +10,13 @@ export default function HeroSection({
     const [slides, setSlides] = useState([]);
     const [current, setCurrent] = useState(0);
     const [paused, setPaused] = useState(false);
+    // stopped: el usuario pausó con el botón, o pidió menos movimiento
+    const [stopped, setStopped] = useState(false);
     const timerRef = useRef(null);
+
+    useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setStopped(true);
+    }, []);
 
     useEffect(() => {
         heroSlidesService.getAll()
@@ -36,10 +35,10 @@ export default function HeroSection({
     }, []);
 
     useEffect(() => {
-        if (slides.length <= 1 || paused) return;
+        if (slides.length <= 1 || paused || stopped) return;
         timerRef.current = setInterval(next, 5000);
         return () => clearInterval(timerRef.current);
-    }, [slides.length, paused, next]);
+    }, [slides.length, paused, stopped, next]);
 
     const hasSlides = slides.length > 0;
 
@@ -48,6 +47,8 @@ export default function HeroSection({
             className="relative min-h-screen flex flex-col overflow-hidden bg-neutral-950"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}
         >
             {/* ── Área principal con imágenes contenidas ── */}
             <div className="flex-1 relative overflow-hidden">
@@ -152,6 +153,15 @@ export default function HeroSection({
                 {/* ── Indicadores (dots) ── */}
                 {slides.length > 1 && (
                     <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            onClick={() => setStopped(s => !s)}
+                            aria-label={stopped ? 'Reanudar presentación' : 'Pausar presentación'}
+                            className="mr-2 w-7 h-7 rounded-full bg-black/35 hover:bg-black/55 border border-white/15
+                                flex items-center justify-center text-white cursor-pointer"
+                        >
+                            {stopped ? <LuPlay className="w-3.5 h-3.5" /> : <LuPause className="w-3.5 h-3.5" />}
+                        </button>
                         {slides.map((_, i) => (
                             <button
                                 key={i}
@@ -169,7 +179,7 @@ export default function HeroSection({
                 )}
 
                 {/* ── Barra de progreso ── */}
-                {slides.length > 1 && !paused && (
+                {slides.length > 1 && !paused && !stopped && (
                     <div className="absolute bottom-0 left-0 right-0 z-30 h-0.5 bg-white/10">
                         <div
                             key={`${current}-bar`}
@@ -178,23 +188,6 @@ export default function HeroSection({
                         />
                     </div>
                 )}
-            </div>
-
-            {/* ── Accesos rápidos ── */}
-            <div className="relative z-10 border-t border-white/[0.08] bg-neutral-950/65 backdrop-blur-md">
-                <div className="max-w-6xl mx-auto px-6 py-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        {quickLinks.map(({ label, Icon, href }) => (
-                            <Link key={label} href={href}
-                                className="group flex flex-col items-center justify-center gap-2 rounded-xl px-4 py-4 border border-white/[0.08] hover:border-brand-500/40 hover:bg-white/[0.04] transition-all duration-200 text-center">
-                                <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
-                                    <Icon className="w-5 h-5 text-brand-400" />
-                                </div>
-                                <p className="font-display font-bold text-white text-sm leading-snug">{label}</p>
-                            </Link>
-                        ))}
-                    </div>
-                </div>
             </div>
 
             {/* ── Wave de salida ── */}

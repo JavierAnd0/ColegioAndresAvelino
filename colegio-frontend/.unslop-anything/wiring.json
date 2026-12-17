@@ -1,361 +1,155 @@
 {
   "version": 1,
   "targets": [
-    "src/components/organisms/Navbar.jsx",
-    "src/components/templates/AdminLayout.jsx",
-    "src/app/admin/page.jsx",
-    "src/app/admin/blog/page.jsx",
+    "src/components/organisms/HeroSection.jsx",
+    "src/components/organisms/HomeEventsSection.jsx",
+    "src/components/organisms/ImageCarousel.jsx",
+    "src/components/organisms/HomeHonorSection.jsx",
     "src/components/organisms/HomeBlogSection.jsx",
-    "src/components/organisms/HomeHonorSection.jsx"
+    "src/components/atoms/ScrollReveal.jsx",
+    "src/app/page.jsx",
+    "src/app/admin/page.jsx",
+    "src/app/admin/login/page.jsx",
+    "src/components/atoms/Button.jsx"
   ],
   "items": [
     {
       "kind": "file",
-      "value": "src/components/organisms/Navbar.jsx",
-      "file": "src/components/organisms/Navbar.jsx",
+      "value": "src/components/organisms/HeroSection.jsx",
+      "file": "src/components/organisms/HeroSection.jsx",
       "line": 1
     },
     {
-      "kind": "link",
-      "value": "/",
-      "line": 59,
-      "file": "src/components/organisms/Navbar.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin",
-      "line": 94,
-      "file": "src/components/organisms/Navbar.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin",
-      "line": 143,
-      "file": "src/components/organisms/Navbar.jsx"
+      "kind": "handler",
+      "value": "onMouseEnter setPaused",
+      "line": 49,
+      "file": "src/components/organisms/HeroSection.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick handleHomeClick",
-      "line": 59,
-      "file": "src/components/organisms/Navbar.jsx"
+      "value": "onMouseLeave setPaused",
+      "line": 50,
+      "file": "src/components/organisms/HeroSection.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick link.href",
-      "line": 75,
-      "file": "src/components/organisms/Navbar.jsx"
+      "value": "onClick goTo",
+      "line": 126,
+      "file": "src/components/organisms/HeroSection.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick setIsOpen",
-      "line": 107,
-      "file": "src/components/organisms/Navbar.jsx"
+      "value": "onClick goTo",
+      "line": 138,
+      "file": "src/components/organisms/HeroSection.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick handleHomeClick",
-      "line": 128,
-      "file": "src/components/organisms/Navbar.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setIsOpen",
-      "line": 143,
-      "file": "src/components/organisms/Navbar.jsx"
+      "value": "onClick goTo",
+      "line": 158,
+      "file": "src/components/organisms/HeroSection.jsx"
     },
     {
       "kind": "file",
-      "value": "src/components/templates/AdminLayout.jsx",
-      "file": "src/components/templates/AdminLayout.jsx",
+      "value": "src/components/organisms/HomeEventsSection.jsx",
+      "file": "src/components/organisms/HomeEventsSection.jsx",
       "line": 1
     },
     {
       "kind": "link",
-      "value": "/admin/perfil",
-      "line": 83,
-      "file": "src/components/templates/AdminLayout.jsx"
+      "value": "/calendario",
+      "line": 38,
+      "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "link",
-      "value": "/",
-      "line": 129,
-      "file": "src/components/templates/AdminLayout.jsx"
+      "value": "/calendario",
+      "line": 223,
+      "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "link",
-      "value": "/",
-      "line": 195,
-      "file": "src/components/templates/AdminLayout.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/login",
-      "line": 44,
-      "file": "src/components/templates/AdminLayout.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setUserMenuOpen",
-      "line": 84,
-      "file": "src/components/templates/AdminLayout.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setUserMenuOpen",
-      "line": 93,
-      "file": "src/components/templates/AdminLayout.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setUserMenuOpen",
-      "line": 106,
-      "file": "src/components/templates/AdminLayout.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setMobileMenuOpen",
-      "line": 135,
-      "file": "src/components/templates/AdminLayout.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setMobileMenuOpen",
-      "line": 154,
-      "file": "src/components/templates/AdminLayout.jsx"
-    },
-    {
-      "kind": "file",
-      "value": "src/app/admin/page.jsx",
-      "file": "src/app/admin/page.jsx",
-      "line": 1
-    },
-    {
-      "kind": "link",
-      "value": "/admin/blog",
-      "line": 254,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/actividades",
+      "value": "/calendario",
       "line": 263,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/eventos",
-      "line": 272,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/docentes",
-      "line": 280,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/carousel",
-      "line": 288,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/cuadro-honor",
-      "line": 296,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/carousel",
-      "line": 373,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/eventos",
-      "line": 405,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/eventos",
-      "line": 419,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/blog",
-      "line": 515,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/actividades",
-      "line": 592,
-      "file": "src/app/admin/page.jsx"
+      "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick fetchAll",
-      "line": 235,
-      "file": "src/app/admin/page.jsx"
+      "value": "onClick e.preventDefault",
+      "line": 40,
+      "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick setEventTab",
-      "line": 392,
-      "file": "src/app/admin/page.jsx"
+      "value": "onMouseEnter setHovered",
+      "line": 44,
+      "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick setPostTab",
-      "line": 470,
-      "file": "src/app/admin/page.jsx"
+      "value": "onMouseLeave setHovered",
+      "line": 45,
+      "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick handleApprove",
-      "line": 563,
-      "file": "src/app/admin/page.jsx"
+      "value": "onMouseDown useCallback",
+      "line": 156,
+      "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick handleReject",
-      "line": 575,
-      "file": "src/app/admin/page.jsx"
+      "value": "onMouseEnter e.currentTarget.style.color",
+      "line": 226,
+      "file": "src/components/organisms/HomeEventsSection.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave e.currentTarget.style.color",
+      "line": 227,
+      "file": "src/components/organisms/HomeEventsSection.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown onMouseDown",
+      "line": 236,
+      "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "file",
-      "value": "src/app/admin/blog/page.jsx",
-      "file": "src/app/admin/blog/page.jsx",
+      "value": "src/components/organisms/ImageCarousel.jsx",
+      "file": "src/components/organisms/ImageCarousel.jsx",
       "line": 1
     },
     {
       "kind": "handler",
-      "value": "onClick handleNewPost",
-      "line": 244,
-      "file": "src/app/admin/blog/page.jsx"
+      "value": "onMouseEnter setPaused",
+      "line": 47,
+      "file": "src/components/organisms/ImageCarousel.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClose setAlert",
-      "line": 251,
-      "file": "src/app/admin/blog/page.jsx"
+      "value": "onMouseLeave setPaused",
+      "line": 48,
+      "file": "src/components/organisms/ImageCarousel.jsx"
     },
     {
       "kind": "handler",
-      "value": "onSubmit editing",
-      "line": 262,
-      "file": "src/app/admin/blog/page.jsx"
+      "value": "onClick goTo",
+      "line": 121,
+      "file": "src/components/organisms/ImageCarousel.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick handleCancelForm",
-      "line": 265,
-      "file": "src/app/admin/blog/page.jsx"
+      "value": "onClick goTo",
+      "line": 133,
+      "file": "src/components/organisms/ImageCarousel.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick handleTabChange",
-      "line": 279,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onChange handleSearchChange",
-      "line": 300,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onChange handleStatusChange",
-      "line": 344,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick handleEdit",
-      "line": 362,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick handleDelete",
-      "line": 369,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick handleSort",
-      "line": 389,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick handleSort",
-      "line": 393,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick handleSort",
-      "line": 397,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick handleSort",
-      "line": 401,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onChange handleStatusChange",
-      "line": 448,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick handleEdit",
-      "line": 464,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick handleDelete",
-      "line": 471,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setPage",
-      "line": 497,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setPage",
-      "line": 504,
-      "file": "src/app/admin/blog/page.jsx"
-    },
-    {
-      "kind": "file",
-      "value": "src/components/organisms/HomeBlogSection.jsx",
-      "file": "src/components/organisms/HomeBlogSection.jsx",
-      "line": 1
-    },
-    {
-      "kind": "link",
-      "value": "/blog",
-      "line": 180,
-      "file": "src/components/organisms/HomeBlogSection.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/blog",
-      "line": 240,
-      "file": "src/components/organisms/HomeBlogSection.jsx"
+      "value": "onClick goTo",
+      "line": 153,
+      "file": "src/components/organisms/ImageCarousel.jsx"
     },
     {
       "kind": "file",
@@ -366,7 +160,7 @@
     {
       "kind": "link",
       "value": "/cuadro-honor",
-      "line": 384,
+      "line": 402,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
@@ -384,38 +178,266 @@
     {
       "kind": "handler",
       "value": "onClick setJornada",
-      "line": 266,
+      "line": 272,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick prev",
+      "value": "onClick setReloadKey",
       "line": 295,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
       "kind": "handler",
+      "value": "onClick prev",
+      "line": 313,
+      "file": "src/components/organisms/HomeHonorSection.jsx"
+    },
+    {
+      "kind": "handler",
       "value": "onClick next",
-      "line": 314,
+      "line": 332,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick goTo",
-      "line": 367,
+      "line": 385,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onMouseEnter e.currentTarget.style.background",
-      "line": 391,
+      "line": 409,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onMouseLeave e.currentTarget.style.background",
-      "line": 395,
+      "line": 413,
       "file": "src/components/organisms/HomeHonorSection.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/organisms/HomeBlogSection.jsx",
+      "file": "src/components/organisms/HomeBlogSection.jsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/blog",
+      "line": 186,
+      "file": "src/components/organisms/HomeBlogSection.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/blog",
+      "line": 258,
+      "file": "src/components/organisms/HomeBlogSection.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setReloadKey",
+      "line": 215,
+      "file": "src/components/organisms/HomeBlogSection.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/atoms/ScrollReveal.jsx",
+      "file": "src/components/atoms/ScrollReveal.jsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/page.jsx",
+      "file": "src/app/page.jsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/admin/page.jsx",
+      "file": "src/app/admin/page.jsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/admin/blog",
+      "line": 298,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/actividades",
+      "line": 308,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/eventos",
+      "line": 318,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/docentes",
+      "line": 327,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/carousel",
+      "line": 336,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/cuadro-honor",
+      "line": 345,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/carousel",
+      "line": 427,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/eventos",
+      "line": 459,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/eventos",
+      "line": 473,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/blog",
+      "line": 570,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/actividades",
+      "line": 658,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick fetchAll",
+      "line": 263,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick fetchAll",
+      "line": 281,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setEventTab",
+      "line": 446,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setPostTab",
+      "line": 524,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick fetchAll",
+      "line": 595,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleApprove",
+      "line": 629,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleReject",
+      "line": 641,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/app/admin/login/page.jsx",
+      "file": "src/app/admin/login/page.jsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/admin/login/forgot-password",
+      "line": 62,
+      "file": "src/app/admin/login/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 74,
+      "file": "src/app/admin/login/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin",
+      "line": 33,
+      "file": "src/app/admin/login/page.jsx"
+    },
+    {
+      "kind": "field",
+      "value": "email",
+      "line": 55,
+      "file": "src/app/admin/login/page.jsx"
+    },
+    {
+      "kind": "field",
+      "value": "password",
+      "line": 58,
+      "file": "src/app/admin/login/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setError",
+      "line": 53,
+      "file": "src/app/admin/login/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSubmit",
+      "line": 54,
+      "file": "src/app/admin/login/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleChange",
+      "line": 57,
+      "file": "src/app/admin/login/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleChange",
+      "line": 60,
+      "file": "src/app/admin/login/page.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/atoms/Button.jsx",
+      "file": "src/components/atoms/Button.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClick",
+      "line": 29,
+      "file": "src/components/atoms/Button.jsx"
     }
   ]
 }

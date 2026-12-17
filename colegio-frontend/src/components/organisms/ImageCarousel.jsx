@@ -3,14 +3,30 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { carouselService } from '@/services/carouselService';
-import { LuArrowRight, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
+import { LuArrowRight, LuChevronLeft, LuChevronRight, LuPause, LuPlay } from 'react-icons/lu';
+
+/* Onda de transición entre secciones; vive aquí para desaparecer con el carrusel */
+function Wave({ fill }) {
+    return (
+        <div className="h-0 overflow-visible relative z-10 pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 64" className={`w-full ${fill} -mt-1`} aria-hidden="true">
+                <path d="M0,0 C480,64 960,64 1440,0 L1440,64 L0,64 Z" />
+            </svg>
+        </div>
+    );
+}
 
 export default function ImageCarousel() {
     const [slides, setSlides] = useState([]);
     const [current, setCurrent] = useState(0);
     const [loaded, setLoaded] = useState(false);
     const [paused, setPaused] = useState(false);
+    const [stopped, setStopped] = useState(false);
     const timerRef = useRef(null);
+
+    useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setStopped(true);
+    }, []);
 
     useEffect(() => {
         carouselService.getAll()
@@ -30,22 +46,27 @@ export default function ImageCarousel() {
     }, []);
 
     useEffect(() => {
-        if (slides.length <= 1 || paused) return;
+        if (slides.length <= 1 || paused || stopped) return;
         timerRef.current = setInterval(next, 5000);
         return () => clearInterval(timerRef.current);
-    }, [slides.length, paused, next]);
+    }, [slides.length, paused, stopped, next]);
 
-    if (!loaded || slides.length === 0) return null;
+    // Sin fotos (o mientras carga): solo la transición del cuadro de honor al blog
+    if (!loaded || slides.length === 0) return <Wave fill="fill-white" />;
 
     const slide = slides[current];
     const hasContent = slide.title || slide.subtitle;
 
     return (
+        <>
+        <Wave fill="fill-neutral-950" />
         <section
             className="relative w-full overflow-hidden bg-neutral-950"
             style={{ height: 'clamp(260px, 52vw, 600px)' }}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}
         >
             {/* ── Slides ── */}
             {slides.map((s, i) => (
@@ -147,6 +168,14 @@ export default function ImageCarousel() {
             {/* ── Indicadores (dots) ── */}
             {slides.length > 1 && (
                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            onClick={() => setStopped(s => !s)}
+                            aria-label={stopped ? 'Reanudar presentación' : 'Pausar presentación'}
+                            className="mr-2 w-7 h-7 rounded-full bg-black/35 hover:bg-black/55 border border-white/15 flex items-center justify-center text-white cursor-pointer"
+                        >
+                            {stopped ? <LuPlay className="w-3.5 h-3.5" /> : <LuPause className="w-3.5 h-3.5" />}
+                        </button>
                     {slides.map((_, i) => (
                         <button
                             key={i}
@@ -164,7 +193,7 @@ export default function ImageCarousel() {
             )}
 
             {/* ── Barra de progreso ── */}
-            {slides.length > 1 && !paused && (
+            {slides.length > 1 && !paused && !stopped && (
                 <div className="absolute bottom-0 left-0 right-0 z-30 h-0.5 bg-white/10">
                     <div
                         key={`${current}-bar`}
@@ -174,5 +203,7 @@ export default function ImageCarousel() {
                 </div>
             )}
         </section>
+        <Wave fill="fill-white" />
+        </>
     );
 }
