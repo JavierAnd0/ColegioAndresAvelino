@@ -8,6 +8,7 @@ export default function HeroSection({
     subtitle = 'Una institución educativa comprometida con la excelencia, los valores y el desarrollo integral de cada estudiante.',
 }) {
     const [slides, setSlides] = useState([]);
+    const [slidesLoaded, setSlidesLoaded] = useState(false);
     const [current, setCurrent] = useState(0);
     const [paused, setPaused] = useState(false);
     // stopped: el usuario pausó con el botón, o pidió menos movimiento
@@ -21,7 +22,8 @@ export default function HeroSection({
     useEffect(() => {
         heroSlidesService.getAll()
             .then(res => setSlides(res.data || []))
-            .catch(() => setSlides([]));
+            .catch(() => setSlides([]))
+            .finally(() => setSlidesLoaded(true));
     }, []);
 
     const next = useCallback(() => {
@@ -44,7 +46,9 @@ export default function HeroSection({
 
     return (
         <section
-            className="relative min-h-screen flex flex-col overflow-hidden bg-neutral-950"
+            // Con fotos (o mientras cargan, para que la página no salte) ocupa la pantalla visible
+            // bajo el menú; sin fotos, solo lo que mide el texto
+            className={`relative flex flex-col overflow-hidden bg-neutral-950 ${hasSlides || !slidesLoaded ? 'min-h-[calc(100svh-4rem)]' : ''}`}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             onFocus={() => setPaused(true)}
@@ -89,7 +93,7 @@ export default function HeroSection({
                 <div className="absolute inset-0 dot-pattern opacity-[0.04] pointer-events-none z-10" />
 
                 {/* ── Contenido de texto ── */}
-                <div className="relative z-20 h-full flex items-center px-8 sm:px-12 lg:px-20 py-28">
+                <div className="relative z-20 h-full flex items-center px-8 sm:px-12 lg:px-20 py-16 sm:py-24">
                     <div className="max-w-lg flex flex-col gap-8">
 
                         <div className="animate-fade-in-up flex flex-col gap-5">
@@ -127,11 +131,11 @@ export default function HeroSection({
                             onClick={() => goTo((current - 1 + slides.length) % slides.length)}
                             aria-label="Slide anterior"
                             className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30
-                                w-9 h-9 sm:w-11 sm:h-11 rounded-full
+                                hidden sm:flex w-11 h-11 rounded-full
                                 bg-black/35 hover:bg-black/55 backdrop-blur-sm
                                 border border-white/15 hover:border-white/30
-                                flex items-center justify-center text-white
-                                transition-all duration-200 cursor-pointer"
+                                items-center justify-center text-white
+                                transition-colors duration-200 cursor-pointer"
                         >
                             <LuChevronLeft className="w-5 h-5" />
                         </button>
@@ -139,11 +143,11 @@ export default function HeroSection({
                             onClick={() => goTo((current + 1) % slides.length)}
                             aria-label="Slide siguiente"
                             className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30
-                                w-9 h-9 sm:w-11 sm:h-11 rounded-full
+                                hidden sm:flex w-11 h-11 rounded-full
                                 bg-black/35 hover:bg-black/55 backdrop-blur-sm
                                 border border-white/15 hover:border-white/30
-                                flex items-center justify-center text-white
-                                transition-all duration-200 cursor-pointer"
+                                items-center justify-center text-white
+                                transition-colors duration-200 cursor-pointer"
                         >
                             <LuChevronRight className="w-5 h-5" />
                         </button>
@@ -155,9 +159,18 @@ export default function HeroSection({
                     <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5">
                         <button
                             type="button"
+                            onClick={() => goTo((current - 1 + slides.length) % slides.length)}
+                            aria-label="Slide anterior"
+                            className="sm:hidden mr-1 w-9 h-9 rounded-full bg-black/35 border border-white/15
+                                flex items-center justify-center text-white cursor-pointer"
+                        >
+                            <LuChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                            type="button"
                             onClick={() => setStopped(s => !s)}
                             aria-label={stopped ? 'Reanudar presentación' : 'Pausar presentación'}
-                            className="mr-2 w-7 h-7 rounded-full bg-black/35 hover:bg-black/55 border border-white/15
+                            className="mr-2 w-9 h-9 sm:w-7 sm:h-7 rounded-full bg-black/35 hover:bg-black/55 border border-white/15
                                 flex items-center justify-center text-white cursor-pointer"
                         >
                             {stopped ? <LuPlay className="w-3.5 h-3.5" /> : <LuPause className="w-3.5 h-3.5" />}
@@ -175,6 +188,15 @@ export default function HeroSection({
                                 }}
                             />
                         ))}
+                        <button
+                            type="button"
+                            onClick={() => goTo((current + 1) % slides.length)}
+                            aria-label="Slide siguiente"
+                            className="sm:hidden ml-2 w-9 h-9 rounded-full bg-black/35 border border-white/15
+                                flex items-center justify-center text-white cursor-pointer"
+                        >
+                            <LuChevronRight className="w-4 h-4" />
+                        </button>
                     </div>
                 )}
 
