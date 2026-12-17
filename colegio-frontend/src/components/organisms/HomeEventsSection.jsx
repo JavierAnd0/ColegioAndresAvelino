@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { LuCalendarDays, LuClock, LuMapPin, LuArrowRight } from 'react-icons/lu';
+import { LuCalendarDays, LuClock, LuMapPin } from 'react-icons/lu';
 import Link from 'next/link';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
@@ -43,24 +43,15 @@ function EventCard({ event, isDragging }) {
                 <div
                     onMouseEnter={() => setHovered(true)}
                     onMouseLeave={() => setHovered(false)}
-                    className="relative rounded-2xl overflow-hidden h-full flex flex-col transition-all duration-300"
+                    className="relative rounded-2xl overflow-hidden h-full flex flex-col transition-colors duration-200"
                     style={{
                         background: hovered ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.03)',
-                        border: `1px solid ${hovered ? `${accentColor}40` : 'rgba(255,255,255,0.08)'}`,
-                        boxShadow: hovered ? `0 16px 40px rgba(0,0,0,0.4), 0 0 24px ${accentColor}18` : 'none',
-                        transform: hovered ? 'translateY(-2px)' : 'translateY(0)',
+                        border: `1px solid ${hovered ? `${accentColor}66` : 'rgba(255,255,255,0.08)'}`,
                     }}
                 >
                     {/* Barra de color superior */}
                     <div className="h-0.5 w-full flex-shrink-0"
                         style={{ background: `linear-gradient(90deg, ${accentColor}, ${accentColor}40)` }} />
-
-                    {/* Glow top on hover */}
-                    <div className="absolute inset-0 pointer-events-none transition-opacity duration-300"
-                        style={{
-                            background: `radial-gradient(ellipse at 50% -10%, ${accentColor}0d 0%, transparent 60%)`,
-                            opacity: hovered ? 1 : 0,
-                        }} />
 
                     <div className="p-5 flex flex-col gap-4 flex-1 relative z-10">
                         {/* Fecha + categoría */}
@@ -68,12 +59,12 @@ function EventCard({ event, isDragging }) {
                             <div className="flex items-baseline gap-2">
                                 <span className="font-display text-4xl font-bold text-white leading-none">{start.day}</span>
                                 <div className="flex flex-col">
-                                    <span className="text-[0.6rem] font-mono font-bold uppercase tracking-widest"
+                                    <span className="text-xs font-semibold uppercase"
                                         style={{ color: accentColor }}>{start.month}</span>
-                                    <span className="text-[0.6rem] font-mono uppercase tracking-wide text-white/30 capitalize">{start.weekday}</span>
+                                    <span className="text-xs text-white/60 capitalize">{start.weekday}</span>
                                 </div>
                             </div>
-                            <span className="text-[0.6rem] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded-full flex-shrink-0"
+                            <span className="text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0"
                                 style={{ color: accentColor, backgroundColor: meta.bg }}>
                                 {meta.label}
                             </span>
@@ -87,7 +78,7 @@ function EventCard({ event, isDragging }) {
 
                         {/* Descripción */}
                         {description && (
-                            <p className="text-white/35 text-xs leading-relaxed line-clamp-2 flex-1">
+                            <p className="text-white/60 text-xs leading-relaxed line-clamp-2 flex-1">
                                 {description}
                             </p>
                         )}
@@ -95,13 +86,13 @@ function EventCard({ event, isDragging }) {
                         {/* Footer */}
                         <div className="flex items-center justify-between pt-3 mt-auto"
                             style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
-                            <span className="text-xs text-white/30 flex items-center gap-1.5">
+                            <span className="text-xs text-white/60 flex items-center gap-1.5">
                                 {isAllDay
                                     ? <><LuCalendarDays className="w-3 h-3" /> Todo el día</>
                                     : <><LuClock className="w-3 h-3" /> {start.time}</>}
                             </span>
                             {location && (
-                                <span className="text-xs text-white/30 truncate max-w-[120px] flex items-center gap-1 justify-end">
+                                <span className="text-xs text-white/60 truncate max-w-[120px] flex items-center gap-1 justify-end">
                                     <LuMapPin className="w-3 h-3 flex-shrink-0" /> {location}
                                 </span>
                             )}
@@ -187,7 +178,6 @@ export default function HomeEventsSection() {
             <section className="relative py-20 bg-neutral-950 overflow-hidden">
                 <div className="max-w-6xl mx-auto px-4">
                     <div className="mb-10">
-                        <div className="h-3 w-20 rounded-full animate-pulse mb-3" style={{ background: 'rgba(255,255,255,0.06)' }} />
                         <div className="h-10 w-56 rounded-xl animate-pulse" style={{ background: 'rgba(255,255,255,0.06)' }} />
                     </div>
                     <div className="flex gap-4 overflow-hidden">
@@ -225,33 +215,15 @@ export default function HomeEventsSection() {
 
     return (
         <section className="relative py-20 bg-neutral-950 overflow-hidden">
-            {/* Ambient glows */}
-            <div className="absolute top-1/2 left-1/4 w-96 h-96 rounded-full opacity-15 blur-3xl pointer-events-none -translate-y-1/2"
-                style={{ background: 'radial-gradient(circle, #16a34a, transparent 70%)' }} />
-            <div className="absolute top-1/2 right-1/4 w-64 h-64 rounded-full opacity-8 blur-3xl pointer-events-none -translate-y-1/2"
-                style={{ background: 'radial-gradient(circle, #d97706, transparent 70%)' }} />
-
             <div className="max-w-6xl mx-auto px-4 relative z-10">
                 {/* Header */}
                 <div className="flex items-end justify-between mb-10">
-                    <div>
-                        <span className="text-xs font-mono font-bold text-brand-400 uppercase tracking-widest block mb-2">
-                            Agenda
-                        </span>
-                        <h2 className="font-display text-4xl md:text-5xl font-bold text-white leading-tight">
-                            Próximos<br />
-                            <span className="gradient-text">Eventos</span>
-                        </h2>
-                        <div className="h-px w-12 mt-4 rounded-full"
-                            style={{ background: 'linear-gradient(90deg, #16a34a, transparent)' }} />
-                    </div>
+                    <h2 className="font-display text-4xl md:text-5xl font-bold text-white leading-tight">
+                        Próximos eventos
+                    </h2>
                     <Link href="/calendario"
-                        className="hidden sm:flex items-center gap-2 text-sm font-semibold transition-colors duration-200 group"
-                        style={{ color: 'rgba(255,255,255,0.4)' }}
-                        onMouseEnter={e => e.currentTarget.style.color = '#86efac'}
-                        onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.4)'}>
-                        Ver todos
-                        <LuArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                        className="hidden sm:block text-sm font-semibold text-white/70 hover:text-brand-300 underline-offset-4 hover:underline transition-colors duration-200">
+                        Ver calendario
                     </Link>
                 </div>
 
@@ -272,21 +244,21 @@ export default function HomeEventsSection() {
                     <div className="mt-5 flex items-center gap-3">
                         <div className="flex-1 max-w-[180px] h-px rounded-full overflow-hidden"
                             style={{ background: 'rgba(255,255,255,0.08)' }}>
-                            <div className="h-full rounded-full transition-all duration-200"
+                            <div className="h-full rounded-full"
                                 style={{
                                     width: `${Math.max(12, scrollProgress * 100)}%`,
                                     background: 'linear-gradient(90deg, #16a34a, #d97706)',
                                 }} />
                         </div>
-                        <span className="text-xs font-mono" style={{ color: 'rgba(255,255,255,0.25)' }}>
+                        <span className="text-xs text-white/60">
                             {events.slice(0, 10).length} eventos
                         </span>
                     </div>
                 )}
 
                 <div className="sm:hidden mt-6">
-                    <Link href="/calendario" className="text-sm font-semibold text-brand-400 hover:text-brand-300 transition-colors flex items-center gap-1">
-                        Ver todos los eventos <LuArrowRight className="w-4 h-4" />
+                    <Link href="/calendario" className="text-sm font-semibold text-brand-400 hover:text-brand-300 transition-colors">
+                        Ver calendario
                     </Link>
                 </div>
             </div>

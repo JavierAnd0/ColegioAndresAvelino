@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { carouselService } from '@/services/carouselService';
-import { LuArrowRight, LuChevronLeft, LuChevronRight, LuPause, LuPlay } from 'react-icons/lu';
+import { LuChevronLeft, LuChevronRight, LuPause, LuPlay } from 'react-icons/lu';
 
 /* Onda de transición entre secciones; vive aquí para desaparecer con el carrusel */
 function Wave({ fill }) {
@@ -105,7 +105,7 @@ export default function ImageCarousel() {
                         <div key={current} className="max-w-xl animate-fade-in-up-d1 pointer-events-auto">
                             {slide.title && (
                                 <h2
-                                    className="font-display font-black text-white leading-tight drop-shadow-lg mb-2"
+                                    className="font-display font-bold text-white leading-tight drop-shadow-lg mb-2"
                                     style={{ fontSize: 'clamp(1.3rem, 3.2vw, 2.6rem)' }}
                                 >
                                     {slide.title}
@@ -123,11 +123,10 @@ export default function ImageCarousel() {
                                 <Link
                                     href={slide.linkUrl}
                                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl
-                                        bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm
-                                        transition-all duration-200 group shadow-lg"
+                                        bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm
+                                        transition-colors duration-200 shadow-lg"
                                 >
                                     {slide.linkLabel || 'Ver más'}
-                                    <LuArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                                 </Link>
                             )}
                         </div>
@@ -146,7 +145,7 @@ export default function ImageCarousel() {
                             bg-black/35 hover:bg-black/55 backdrop-blur-sm
                             border border-white/15 hover:border-white/30
                             flex items-center justify-center text-white
-                            transition-all duration-200 cursor-pointer"
+                            transition-colors duration-200 cursor-pointer"
                     >
                         <LuChevronLeft className="w-5 h-5" />
                     </button>
@@ -158,7 +157,7 @@ export default function ImageCarousel() {
                             bg-black/35 hover:bg-black/55 backdrop-blur-sm
                             border border-white/15 hover:border-white/30
                             flex items-center justify-center text-white
-                            transition-all duration-200 cursor-pointer"
+                            transition-colors duration-200 cursor-pointer"
                     >
                         <LuChevronRight className="w-5 h-5" />
                     </button>
@@ -181,13 +180,18 @@ export default function ImageCarousel() {
                             key={i}
                             onClick={() => goTo(i)}
                             aria-label={`Ir al slide ${i + 1}`}
-                            className="rounded-full transition-all duration-300 cursor-pointer"
-                            style={{
-                                width: i === current ? '24px' : '7px',
-                                height: '7px',
-                                background: i === current ? 'white' : 'rgba(255,255,255,0.35)',
-                            }}
-                        />
+                            aria-current={i === current ? 'true' : undefined}
+                            className="h-6 flex items-center justify-center cursor-pointer"
+                            style={{ width: i === current ? '28px' : '16px' }}
+                        >
+                            <span
+                                className="block h-[7px] rounded-full transition-colors duration-300"
+                                style={{
+                                    width: i === current ? '24px' : '7px',
+                                    background: i === current ? 'white' : 'rgba(255,255,255,0.35)',
+                                }}
+                            />
+                        </button>
                     ))}
                 </div>
             )}
@@ -197,7 +201,7 @@ export default function ImageCarousel() {
                 <div className="absolute bottom-0 left-0 right-0 z-30 h-0.5 bg-white/10">
                     <div
                         key={`${current}-bar`}
-                        className="h-full bg-brand-500"
+                        className="h-full bg-brand-500 origin-left"
                         style={{ animation: 'progress-bar 5s linear forwards' }}
                     />
                 </div>

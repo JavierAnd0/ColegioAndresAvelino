@@ -1,18 +1,29 @@
 {
   "version": 1,
   "targets": [
+    "src/app/page.jsx",
     "src/components/organisms/HeroSection.jsx",
     "src/components/organisms/HomeEventsSection.jsx",
-    "src/components/organisms/ImageCarousel.jsx",
     "src/components/organisms/HomeHonorSection.jsx",
     "src/components/organisms/HomeBlogSection.jsx",
-    "src/components/atoms/ScrollReveal.jsx",
-    "src/app/page.jsx",
+    "src/components/organisms/ImageCarousel.jsx",
+    "src/components/organisms/Navbar.jsx",
+    "src/components/organisms/Footer.jsx",
+    "src/components/templates/AdminLayout.jsx",
     "src/app/admin/page.jsx",
     "src/app/admin/login/page.jsx",
-    "src/components/atoms/Button.jsx"
+    "src/components/atoms/Input.jsx",
+    "src/components/atoms/Button.jsx",
+    "src/components/atoms/ToggleSwitch.jsx",
+    "src/components/atoms/Badge.jsx"
   ],
   "items": [
+    {
+      "kind": "file",
+      "value": "src/app/page.jsx",
+      "file": "src/app/page.jsx",
+      "line": 1
+    },
     {
       "kind": "file",
       "value": "src/components/organisms/HeroSection.jsx",
@@ -22,31 +33,61 @@
     {
       "kind": "handler",
       "value": "onMouseEnter setPaused",
-      "line": 49,
+      "line": 52,
       "file": "src/components/organisms/HeroSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onMouseLeave setPaused",
-      "line": 50,
+      "line": 53,
+      "file": "src/components/organisms/HeroSection.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onFocus setPaused",
+      "line": 54,
+      "file": "src/components/organisms/HeroSection.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onBlur setPaused",
+      "line": 55,
       "file": "src/components/organisms/HeroSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick goTo",
-      "line": 126,
+      "line": 131,
       "file": "src/components/organisms/HeroSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick goTo",
-      "line": 138,
+      "line": 143,
       "file": "src/components/organisms/HeroSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick goTo",
-      "line": 158,
+      "line": 162,
+      "file": "src/components/organisms/HeroSection.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setStopped",
+      "line": 171,
+      "file": "src/components/organisms/HeroSection.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick goTo",
+      "line": 181,
+      "file": "src/components/organisms/HeroSection.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick goTo",
+      "line": 193,
       "file": "src/components/organisms/HeroSection.jsx"
     },
     {
@@ -64,13 +105,19 @@
     {
       "kind": "link",
       "value": "/calendario",
-      "line": 223,
+      "line": 216,
       "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "link",
       "value": "/calendario",
-      "line": 263,
+      "line": 248,
+      "file": "src/components/organisms/HomeEventsSection.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/calendario",
+      "line": 288,
       "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
@@ -94,62 +141,32 @@
     {
       "kind": "handler",
       "value": "onMouseDown useCallback",
-      "line": 156,
+      "line": 161,
+      "file": "src/components/organisms/HomeEventsSection.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setReloadKey",
+      "line": 211,
       "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onMouseEnter e.currentTarget.style.color",
-      "line": 226,
+      "line": 251,
       "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onMouseLeave e.currentTarget.style.color",
-      "line": 227,
+      "line": 252,
       "file": "src/components/organisms/HomeEventsSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onMouseDown onMouseDown",
-      "line": 236,
+      "line": 261,
       "file": "src/components/organisms/HomeEventsSection.jsx"
-    },
-    {
-      "kind": "file",
-      "value": "src/components/organisms/ImageCarousel.jsx",
-      "file": "src/components/organisms/ImageCarousel.jsx",
-      "line": 1
-    },
-    {
-      "kind": "handler",
-      "value": "onMouseEnter setPaused",
-      "line": 47,
-      "file": "src/components/organisms/ImageCarousel.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onMouseLeave setPaused",
-      "line": 48,
-      "file": "src/components/organisms/ImageCarousel.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick goTo",
-      "line": 121,
-      "file": "src/components/organisms/ImageCarousel.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick goTo",
-      "line": 133,
-      "file": "src/components/organisms/ImageCarousel.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick goTo",
-      "line": 153,
-      "file": "src/components/organisms/ImageCarousel.jsx"
     },
     {
       "kind": "file",
@@ -160,7 +177,7 @@
     {
       "kind": "link",
       "value": "/cuadro-honor",
-      "line": 402,
+      "line": 417,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
@@ -178,43 +195,49 @@
     {
       "kind": "handler",
       "value": "onClick setJornada",
-      "line": 272,
+      "line": 277,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick setReloadKey",
-      "line": 295,
+      "line": 300,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick prev",
-      "line": 313,
+      "line": 318,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick next",
-      "line": 332,
+      "line": 337,
+      "file": "src/components/organisms/HomeHonorSection.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setStopped",
+      "line": 391,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick goTo",
-      "line": 385,
+      "line": 398,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onMouseEnter e.currentTarget.style.background",
-      "line": 409,
+      "line": 424,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
       "kind": "handler",
       "value": "onMouseLeave e.currentTarget.style.background",
-      "line": 413,
+      "line": 428,
       "file": "src/components/organisms/HomeHonorSection.jsx"
     },
     {
@@ -243,15 +266,189 @@
     },
     {
       "kind": "file",
-      "value": "src/components/atoms/ScrollReveal.jsx",
-      "file": "src/components/atoms/ScrollReveal.jsx",
+      "value": "src/components/organisms/ImageCarousel.jsx",
+      "file": "src/components/organisms/ImageCarousel.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setPaused",
+      "line": 66,
+      "file": "src/components/organisms/ImageCarousel.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setPaused",
+      "line": 67,
+      "file": "src/components/organisms/ImageCarousel.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onFocus setPaused",
+      "line": 68,
+      "file": "src/components/organisms/ImageCarousel.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onBlur setPaused",
+      "line": 69,
+      "file": "src/components/organisms/ImageCarousel.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick goTo",
+      "line": 142,
+      "file": "src/components/organisms/ImageCarousel.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick goTo",
+      "line": 154,
+      "file": "src/components/organisms/ImageCarousel.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setStopped",
+      "line": 173,
+      "file": "src/components/organisms/ImageCarousel.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick goTo",
+      "line": 182,
+      "file": "src/components/organisms/ImageCarousel.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/organisms/Navbar.jsx",
+      "file": "src/components/organisms/Navbar.jsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 59,
+      "file": "src/components/organisms/Navbar.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin",
+      "line": 95,
+      "file": "src/components/organisms/Navbar.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin",
+      "line": 152,
+      "file": "src/components/organisms/Navbar.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleHomeClick",
+      "line": 59,
+      "file": "src/components/organisms/Navbar.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick link.href",
+      "line": 75,
+      "file": "src/components/organisms/Navbar.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setIsOpen",
+      "line": 110,
+      "file": "src/components/organisms/Navbar.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleHomeClick",
+      "line": 137,
+      "file": "src/components/organisms/Navbar.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setIsOpen",
+      "line": 152,
+      "file": "src/components/organisms/Navbar.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "menu-movil",
+      "line": 126,
+      "file": "src/components/organisms/Navbar.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/organisms/Footer.jsx",
+      "file": "src/components/organisms/Footer.jsx",
       "line": 1
     },
     {
       "kind": "file",
-      "value": "src/app/page.jsx",
-      "file": "src/app/page.jsx",
+      "value": "src/components/templates/AdminLayout.jsx",
+      "file": "src/components/templates/AdminLayout.jsx",
       "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/admin/perfil",
+      "line": 83,
+      "file": "src/components/templates/AdminLayout.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 129,
+      "file": "src/components/templates/AdminLayout.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 202,
+      "file": "src/components/templates/AdminLayout.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/login",
+      "line": 44,
+      "file": "src/components/templates/AdminLayout.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setUserMenuOpen",
+      "line": 84,
+      "file": "src/components/templates/AdminLayout.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setUserMenuOpen",
+      "line": 93,
+      "file": "src/components/templates/AdminLayout.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setUserMenuOpen",
+      "line": 106,
+      "file": "src/components/templates/AdminLayout.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setMobileMenuOpen",
+      "line": 136,
+      "file": "src/components/templates/AdminLayout.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setMobileMenuOpen",
+      "line": 158,
+      "file": "src/components/templates/AdminLayout.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "menu-admin-movil",
+      "line": 164,
+      "file": "src/components/templates/AdminLayout.jsx"
     },
     {
       "kind": "file",
@@ -261,110 +458,110 @@
     },
     {
       "kind": "link",
+      "value": "/admin/actividades",
+      "line": 401,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
       "value": "/admin/blog",
-      "line": 298,
+      "line": 466,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin/blog",
+      "line": 483,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "link",
       "value": "/admin/actividades",
-      "line": 308,
+      "line": 493,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "link",
       "value": "/admin/eventos",
-      "line": 318,
+      "line": 503,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "link",
       "value": "/admin/docentes",
-      "line": 327,
+      "line": 512,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "link",
       "value": "/admin/carousel",
-      "line": 336,
+      "line": 521,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "link",
       "value": "/admin/cuadro-honor",
-      "line": 345,
+      "line": 530,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "link",
       "value": "/admin/carousel",
-      "line": 427,
+      "line": 612,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "link",
       "value": "/admin/eventos",
-      "line": 459,
+      "line": 644,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "link",
       "value": "/admin/eventos",
-      "line": 473,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/blog",
-      "line": 570,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/admin/actividades",
       "line": 658,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick fetchAll",
-      "line": 263,
+      "line": 287,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick fetchAll",
-      "line": 281,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setEventTab",
-      "line": 446,
-      "file": "src/app/admin/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setPostTab",
-      "line": 524,
+      "line": 305,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick fetchAll",
-      "line": 595,
+      "line": 335,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick handleApprove",
-      "line": 629,
+      "line": 372,
       "file": "src/app/admin/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick handleReject",
-      "line": 641,
+      "line": 384,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setPostTab",
+      "line": 420,
+      "file": "src/app/admin/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setEventTab",
+      "line": 631,
       "file": "src/app/admin/page.jsx"
     },
     {
@@ -429,6 +626,18 @@
     },
     {
       "kind": "file",
+      "value": "src/components/atoms/Input.jsx",
+      "file": "src/components/atoms/Input.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChange onChange",
+      "line": 19,
+      "file": "src/components/atoms/Input.jsx"
+    },
+    {
+      "kind": "file",
       "value": "src/components/atoms/Button.jsx",
       "file": "src/components/atoms/Button.jsx",
       "line": 1
@@ -438,6 +647,24 @@
       "value": "onClick onClick",
       "line": 29,
       "file": "src/components/atoms/Button.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/atoms/ToggleSwitch.jsx",
+      "file": "src/components/atoms/ToggleSwitch.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onChange",
+      "line": 16,
+      "file": "src/components/atoms/ToggleSwitch.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/atoms/Badge.jsx",
+      "file": "src/components/atoms/Badge.jsx",
+      "line": 1
     }
   ]
 }

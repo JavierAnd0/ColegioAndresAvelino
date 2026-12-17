@@ -153,7 +153,9 @@ export default function AdminLayout({ children }) {
 
             {/* Mobile overlay */}
             {mobileMenuOpen && (
+                // biome-ignore lint/a11y/useKeyWithClickEvents: el fondo solo cierra con el ratón; el botón del menú es la vía de teclado
                 <div
+                    aria-hidden="true"
                     className="md:hidden fixed inset-0 z-40 bg-black/30"
                     onClick={() => setMobileMenuOpen(false)}
                 />
@@ -173,9 +175,10 @@ export default function AdminLayout({ children }) {
                         <Link
                             key={link.href}
                             href={link.href}
+                            aria-current={pathname === link.href ? 'page' : undefined}
                             className={`
                                 flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
-                                transition-all duration-200
+                                transition-colors duration-200
                                 ${pathname === link.href
                                     ? 'bg-neutral-900 text-white'
                                     : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
@@ -210,9 +213,10 @@ export default function AdminLayout({ children }) {
                         <Link
                             key={link.href}
                             href={link.href}
+                            aria-current={pathname === link.href ? 'page' : undefined}
                             className={`
                                 flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
-                                transition-all duration-200
+                                transition-colors duration-200
                                 ${pathname === link.href
                                     ? 'bg-neutral-900 text-white'
                                     : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'

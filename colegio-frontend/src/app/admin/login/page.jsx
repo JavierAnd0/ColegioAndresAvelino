@@ -6,7 +6,6 @@ import { useAuth } from '@/context/AuthContext';
 import FormField from '@/components/molecules/FormField';
 import AlertMessage from '@/components/molecules/AlertMessage';
 import Button from '@/components/atoms/Button';
-import Heading from '@/components/atoms/Typography/Heading';
 import Paragraph from '@/components/atoms/Typography/Paragraph';
 
 export default function AdminLoginPage() {
@@ -42,10 +41,8 @@ export default function AdminLoginPage() {
         <div className="min-h-screen flex items-center justify-center bg-neutral-50 px-4">
             <div className="w-full max-w-md">
                 <div className="flex flex-col items-center gap-3 mb-8">
-                    <div className="h-12 w-12 bg-neutral-900 rounded-xl flex items-center justify-center">
-                        <span className="text-white font-bold text-xl">C</span>
-                    </div>
-                    <Heading level="h3">Panel Administrativo</Heading>
+                    <img src="/logo.png" alt="" className="h-12 w-12 object-contain" />
+                    <h1 className="font-display text-2xl md:text-3xl font-semibold text-neutral-900 leading-tight">Panel administrativo</h1>
                     <Paragraph color="muted">Inicia sesión para continuar</Paragraph>
                 </div>
 

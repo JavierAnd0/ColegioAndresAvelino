@@ -78,19 +78,11 @@ export default function HeroSection({
                             />
                         </div>
                     ))
-                ) : (
-                    <>
-                        <div className="absolute -top-60 right-0 w-[700px] h-[700px] bg-brand-700 rounded-full opacity-[0.10] blur-3xl pointer-events-none" />
-                        <div className="absolute bottom-0 -left-40 w-[500px] h-[500px] bg-brand-900 rounded-full opacity-25 blur-3xl pointer-events-none" />
-                    </>
-                )}
+                ) : null}
 
                 {/* ── Gradientes de legibilidad ── */}
                 <div className="absolute inset-0 bg-gradient-to-r from-neutral-950 via-neutral-950/75 to-neutral-950/20 pointer-events-none z-10" />
                 <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-transparent to-neutral-950/40 pointer-events-none z-10" />
-
-                {/* ── Patrón de puntos ── */}
-                <div className="absolute inset-0 dot-pattern opacity-[0.04] pointer-events-none z-10" />
 
                 {/* ── Contenido de texto ── */}
                 <div className="relative z-20 h-full flex items-center px-8 sm:px-12 lg:px-20 py-16 sm:py-24">
@@ -98,15 +90,17 @@ export default function HeroSection({
 
                         <div className="animate-fade-in-up flex flex-col gap-5">
                             <div className="flex flex-col gap-1">
-                                <h2 className="font-display font-bold text-white/80 tracking-widest uppercase mb-1"
-                                    style={{ fontSize: 'clamp(0.85rem, 1.5vw, 1.1rem)' }}>
+                                <p className="font-display font-semibold text-white/80 mb-1"
+                                    style={{ fontSize: 'clamp(0.95rem, 1.5vw, 1.15rem)' }}>
                                     Misael Pastrana Borrero
-                                    <span className="block mt-1 text-brand-400">Sede</span>
-                                </h2>
-                                <h1 className="font-display font-black leading-[1.02] tracking-tight flex flex-col"
+                                    <span className="block text-brand-400">Sede</span>
+                                </p>
+                                {/* El apellido en verde es la firma del sitio: se mantiene, en color sólido */}
+                                <h1 className="font-display font-bold leading-[1.02] tracking-tight flex flex-col"
                                     style={{ fontSize: 'clamp(2.5rem, 6vw, 5.5rem)' }}>
                                     <span className="text-white">Andrés Avelino</span>
-                                    <span className="gradient-text">Longas</span>
+                                    {/* unslop-anything-ignore accent-word */}
+                                    <span className="text-brand-500">Longas</span>
                                 </h1>
                             </div>
                             <div className="flex items-center gap-2 mt-2">
@@ -180,13 +174,18 @@ export default function HeroSection({
                                 key={i}
                                 onClick={() => goTo(i)}
                                 aria-label={`Ir al slide ${i + 1}`}
-                                className="rounded-full transition-all duration-300 cursor-pointer"
-                                style={{
-                                    width: i === current ? '24px' : '7px',
-                                    height: '7px',
-                                    background: i === current ? 'white' : 'rgba(255,255,255,0.35)',
-                                }}
-                            />
+                                aria-current={i === current ? 'true' : undefined}
+                                className="h-6 flex items-center justify-center cursor-pointer"
+                                style={{ width: i === current ? '28px' : '16px' }}
+                            >
+                                <span
+                                    className="block h-[7px] rounded-full transition-colors duration-300"
+                                    style={{
+                                        width: i === current ? '24px' : '7px',
+                                        background: i === current ? 'white' : 'rgba(255,255,255,0.35)',
+                                    }}
+                                />
+                            </button>
                         ))}
                         <button
                             type="button"
@@ -205,7 +204,7 @@ export default function HeroSection({
                     <div className="absolute bottom-0 left-0 right-0 z-30 h-0.5 bg-white/10">
                         <div
                             key={`${current}-bar`}
-                            className="h-full bg-brand-500"
+                            className="h-full bg-brand-500 origin-left"
                             style={{ animation: 'progress-bar 5s linear forwards' }}
                         />
                     </div>
