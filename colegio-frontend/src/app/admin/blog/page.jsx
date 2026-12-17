@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback, useMemo, useTransition, memo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useTransition, memo, useRef } from 'react';
 import NextImage from 'next/image';
 import AdminLayout from '@/components/templates/AdminLayout';
 import BlogEditor from '@/components/organisms/BlogEditor';
@@ -108,6 +108,26 @@ export default function AdminBlogPage() {
     }, [statusFilter]);
 
     useEffect(() => { fetchPosts(); }, [fetchPosts]);
+
+    // Abrir el editor cuando se llega con ?editar=<id> (enlace desde el tablero).
+    // Se busca en la lista ya cargada para no pedir el post aparte (eso suma vistas).
+    const editFromUrlRef = useRef(null);
+    useEffect(() => {
+        if (editFromUrlRef.current === null) {
+            editFromUrlRef.current = new URLSearchParams(window.location.search).get('editar') || '';
+        }
+        const id = editFromUrlRef.current;
+        if (!id || loading) return;
+        editFromUrlRef.current = '';
+        const post = posts.find(p => p._id === id);
+        if (post) {
+            setEditing(post);
+            setSavedPost(null);
+            setShowForm(true);
+        } else {
+            setAlert({ type: 'error', message: 'No se encontró la publicación para editarla. Búscala en la lista.' });
+        }
+    }, [posts, loading]);
 
     /* ── Filtrado y ordenamiento (useMemo sólo se recalcula con debounced) */
     const processed = useMemo(() => {

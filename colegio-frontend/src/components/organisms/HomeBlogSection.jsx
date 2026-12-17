@@ -142,20 +142,26 @@ function RegularSkeleton() {
 export default function HomeBlogSection() {
     const [posts, setPosts] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const [reloadKey, setReloadKey] = useState(0);
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey vuelve a pedir los datos al pulsar Reintentar
     useEffect(() => {
         const fetchPosts = async () => {
+            setLoading(true);
+            setLoadError(false);
             try {
                 const recentData = await blogService.getAll({ limit: 4 });
                 setPosts(recentData.data || []);
             } catch {
                 setPosts([]);
+                setLoadError(true);
             } finally {
                 setLoading(false);
             }
         };
         fetchPosts();
-    }, []);
+    }, [reloadKey]);
 
     return (
         <section className="py-20 bg-white relative overflow-hidden">
@@ -199,6 +205,18 @@ export default function HomeBlogSection() {
                             <div className="col-span-12 sm:col-span-6"><RegularSkeleton /></div>
                             <div className="col-span-12 sm:col-span-6"><RegularSkeleton /></div>
                         </div>
+                    </div>
+                ) : loadError ? (
+                    <div role="alert" className="text-center py-16">
+                        <LuNewspaper className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
+                        <p className="text-neutral-600">No pudimos cargar las noticias.</p>
+                        <button
+                            type="button"
+                            onClick={() => setReloadKey(k => k + 1)}
+                            className="mt-3 text-sm font-semibold text-brand-700 underline underline-offset-2 cursor-pointer"
+                        >
+                            Reintentar
+                        </button>
                     </div>
                 ) : posts.length === 0 ? (
                     <div className="text-center py-16">

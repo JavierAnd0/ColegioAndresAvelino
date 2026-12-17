@@ -91,14 +91,17 @@ export default function Navbar() {
 
                 {/* Admin - Desktop */}
                 <div className="hidden md:flex items-center">
-                    <Link href="/admin" title={isAuthenticated ? 'Panel admin (sesión activa)' : 'Acceder al panel admin'}>
-                        <button className={`p-2 rounded-lg transition-colors cursor-pointer
+                    <Link
+                        href="/admin"
+                        title={isAuthenticated ? 'Panel admin (sesión activa)' : 'Acceder al panel admin'}
+                        aria-label={isAuthenticated ? 'Panel admin (sesión activa)' : 'Acceder al panel admin'}
+                        className={`p-2 rounded-lg transition-colors
                             ${isAuthenticated
                                 ? 'text-brand-600 hover:bg-brand-50'
                                 : 'text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100'
-                            }`}>
-                            <LockIcon open={isAuthenticated} />
-                        </button>
+                            }`}
+                    >
+                        <LockIcon open={isAuthenticated} />
                     </Link>
                 </div>
 
@@ -106,7 +109,9 @@ export default function Navbar() {
                 <button
                     onClick={() => setIsOpen(!isOpen)}
                     className="md:hidden p-2 rounded-lg text-neutral-600 hover:bg-brand-50 hover:text-brand-700 transition-colors"
-                    aria-label="Abrir menú"
+                    aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
+                    aria-expanded={isOpen}
+                    aria-controls="menu-movil"
                 >
                     <div className="flex flex-col gap-1.5 w-5">
                         <span className={`block h-0.5 bg-current rounded-full transition-all duration-300 ${isOpen ? 'rotate-45 translate-y-2' : ''}`} />
@@ -117,7 +122,11 @@ export default function Navbar() {
             </nav>
 
             {/* Menú Mobile */}
-            <div className={`md:hidden overflow-hidden transition-all duration-300 ease-out ${isOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
+            <div
+                id="menu-movil"
+                inert={!isOpen}
+                className={`md:hidden overflow-hidden transition-all duration-300 ease-out ${isOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}
+            >
                 <div className="bg-white border-t border-brand-50 px-4 py-3 flex flex-col gap-1">
                     {navLinks.map((link) => {
                         const active = pathname === link.href;

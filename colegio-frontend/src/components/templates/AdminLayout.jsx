@@ -132,7 +132,11 @@ export default function AdminLayout({ children }) {
                 </Link>
 
                 <button
+                    type="button"
                     onClick={() => setMobileMenuOpen(p => !p)}
+                    aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+                    aria-expanded={mobileMenuOpen}
+                    aria-controls="menu-admin-movil"
                     className="p-2 rounded-lg hover:bg-neutral-100 transition-colors cursor-pointer"
                 >
                     {mobileMenuOpen ? (
@@ -156,7 +160,10 @@ export default function AdminLayout({ children }) {
             )}
 
             {/* ── Mobile slide-out ── */}
-            <div className={`
+            <div
+                id="menu-admin-movil"
+                inert={!mobileMenuOpen}
+                className={`
                 md:hidden fixed top-14 left-0 bottom-0 z-40 w-64 bg-white border-r border-neutral-200
                 flex flex-col transform transition-transform duration-200 ease-in-out
                 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}

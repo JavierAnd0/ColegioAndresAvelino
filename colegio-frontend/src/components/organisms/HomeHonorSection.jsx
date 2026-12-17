@@ -159,9 +159,14 @@ export default function HomeHonorSection() {
     const [jornada,     setJornada]     = useState('manana');
     const [paused,      setPaused]      = useState(false);
     const autoPlayRef = useRef(null);
+    const [loadError, setLoadError] = useState(false);
+    const [reloadKey, setReloadKey] = useState(0);
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey vuelve a pedir los datos al pulsar Reintentar
     useEffect(() => {
         const fetchData = async () => {
+            setLoading(true);
+            setLoadError(false);
             try {
                 const periodData = await periodService.getActive();
                 const period = periodData.data;
@@ -172,12 +177,13 @@ export default function HomeHonorSection() {
                 }
             } catch {
                 setEntries([]);
+                setLoadError(true);
             } finally {
                 setLoading(false);
             }
         };
         fetchData();
-    }, []);
+    }, [reloadKey]);
 
     const sortedGrades = useMemo(() => {
         const map = {};
@@ -280,7 +286,19 @@ export default function HomeHonorSection() {
                     </div>
                 </div>
 
-                {!activePeriod || sortedGrades.length === 0 ? (
+                {loadError ? (
+                    <div role="alert" className="text-center py-16">
+                        <LuTrophy className="w-12 h-12 mx-auto mb-3" style={{ color: 'rgba(22,163,74,0.4)' }} />
+                        <p className="text-sm text-white/80">No pudimos cargar el cuadro de honor.</p>
+                        <button
+                            type="button"
+                            onClick={() => setReloadKey(k => k + 1)}
+                            className="mt-3 text-sm font-semibold text-brand-300 underline underline-offset-2 cursor-pointer"
+                        >
+                            Reintentar
+                        </button>
+                    </div>
+                ) : !activePeriod || sortedGrades.length === 0 ? (
                     <div className="text-center py-16">
                         <LuTrophy className="w-12 h-12 mx-auto mb-3" style={{ color: 'rgba(22,163,74,0.25)' }} />
                         <p className="text-sm font-mono" style={{ color: 'rgba(255,255,255,0.25)' }}>

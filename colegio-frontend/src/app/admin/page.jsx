@@ -42,7 +42,12 @@ function timeAgo(dateStr) {
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
-function KpiCard({ icon: Icon, label, value, sub, colorClass, bgClass, href, warn }) {
+function KpiCard({ icon: Icon, label, value, sub, colorClass, bgClass, href, warn, failed }) {
+    if (failed) {
+        value = '—';
+        sub = 'No se pudo cargar';
+        warn = false;
+    }
     return (
         <Link href={href}
             className={`group flex flex-col gap-4 p-5 rounded-2xl border bg-white
@@ -115,6 +120,7 @@ export default function AdminDashboard() {
     const [postTab, setPostTab]       = useState('todos');
     const [eventTab, setEventTab]     = useState('proximos');
     const [actLoading, setActLoading] = useState({});
+    const [failed, setFailed]         = useState({});
 
     const fetchAll = useCallback(async (isRefresh = false) => {
         if (isRefresh) setRefreshing(true); else setLoading(true);
@@ -133,6 +139,17 @@ export default function AdminDashboard() {
                 carouselService.getAdmin(),
                 heroService.get(),
             ]);
+
+            setFailed({
+                posts:    allPosts.status       === 'rejected',
+                events:   upcomingEvents.status === 'rejected',
+                pending:  pendingActs.status    === 'rejected',
+                teachers: teachersRes.status    === 'rejected',
+                periods:  periodsRes.status     === 'rejected',
+                grades:   gradesRes.status      === 'rejected',
+                slides:   carouselRes.status    === 'rejected',
+                hero:     heroRes.status        === 'rejected',
+            });
 
             const posts     = allPosts.value?.data       || [];
             const allEvents = upcomingEvents.value?.data || [];
@@ -210,6 +227,17 @@ export default function AdminDashboard() {
 
     const eventsToShow   = eventTab === 'proximos' ? events.upcoming : events.past;
 
+    const failedLabels = [
+        failed.posts    && 'publicaciones',
+        failed.events   && 'eventos',
+        failed.pending  && 'actividades pendientes',
+        failed.teachers && 'docentes',
+        failed.periods  && 'periodos',
+        failed.grades   && 'grados',
+        failed.slides   && 'carrusel',
+        failed.hero     && 'imagen del hero',
+    ].filter(Boolean);
+
     const hour = new Date().getHours();
     const greeting = hour < 12 ? 'Buenos días' : hour < 18 ? 'Buenas tardes' : 'Buenas noches';
 
@@ -243,6 +271,22 @@ export default function AdminDashboard() {
                     </button>
                 </div>
 
+                {failedLabels.length > 0 && (
+                    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                        <p className="text-sm text-red-800">
+                            No se pudo cargar: {failedLabels.join(', ')}. Los datos de esas secciones no están actualizados.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => fetchAll(true)}
+                            disabled={refreshing}
+                            className="text-sm font-semibold text-red-800 underline underline-offset-2 cursor-pointer disabled:opacity-50"
+                        >
+                            Reintentar
+                        </button>
+                    </div>
+                )}
+
                 {/* ── KPIs ── */}
                 <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
                     <KpiCard
@@ -252,6 +296,7 @@ export default function AdminDashboard() {
                         sub={`${posts.drafts.length} borrador${posts.drafts.length !== 1 ? 'es' : ''}`}
                         colorClass="text-blue-600" bgClass="bg-blue-50"
                         href="/admin/blog"
+                        failed={failed.posts}
                     />
                     <KpiCard
                         icon={LuBookOpen}
@@ -262,6 +307,7 @@ export default function AdminDashboard() {
                         bgClass={pending.length > 0 ? 'bg-orange-50' : 'bg-green-50'}
                         href="/admin/actividades"
                         warn={pending.length > 0}
+                        failed={failed.pending}
                     />
                     <KpiCard
                         icon={LuCalendar}
@@ -270,6 +316,7 @@ export default function AdminDashboard() {
                         sub="En las próximas semanas"
                         colorClass="text-brand-600" bgClass="bg-brand-50"
                         href="/admin/eventos"
+                        failed={failed.events}
                     />
                     <KpiCard
                         icon={LuUsers}
@@ -278,6 +325,7 @@ export default function AdminDashboard() {
                         sub={`${grades.length} grados`}
                         colorClass="text-purple-600" bgClass="bg-purple-50"
                         href="/admin/docentes"
+                        failed={failed.teachers}
                     />
                     <KpiCard
                         icon={LuImages}
@@ -286,6 +334,7 @@ export default function AdminDashboard() {
                         sub={`${slides.length} en total`}
                         colorClass="text-teal-600" bgClass="bg-teal-50"
                         href="/admin/carousel"
+                        failed={failed.slides}
                     />
                     <KpiCard
                         icon={LuTrophy}
@@ -294,6 +343,7 @@ export default function AdminDashboard() {
                         sub="Periodos registrados"
                         colorClass="text-yellow-600" bgClass="bg-yellow-50"
                         href="/admin/cuadro-honor"
+                        failed={failed.periods}
                     />
                 </div>
 
@@ -314,7 +364,7 @@ export default function AdminDashboard() {
                                         <LuFileText className="w-3.5 h-3.5 text-blue-500" /> Blog
                                     </span>
                                     <span className="text-xs text-neutral-400">
-                                        {posts.published.length} / {posts.all.length} publicados
+                                        {failed.posts ? 'No se pudo cargar' : `${posts.published.length} / ${posts.all.length} publicados`}
                                     </span>
                                 </div>
                                 <MiniBar value={posts.published.length} total={Math.max(posts.all.length, 1)} colorClass="bg-blue-500" />
@@ -327,7 +377,7 @@ export default function AdminDashboard() {
                                         <LuImages className="w-3.5 h-3.5 text-teal-500" /> Carousel
                                     </span>
                                     <span className="text-xs text-neutral-400">
-                                        {activeSlides.length} / {slides.length} activos
+                                        {failed.slides ? 'No se pudo cargar' : `${activeSlides.length} / ${slides.length} activos`}
                                     </span>
                                 </div>
                                 <MiniBar value={activeSlides.length} total={Math.max(slides.length, 1)} colorClass="bg-teal-500" />
@@ -339,17 +389,17 @@ export default function AdminDashboard() {
                                     <span className="text-xs font-medium text-neutral-600 flex items-center gap-1.5">
                                         <LuBookOpen className="w-3.5 h-3.5 text-orange-500" /> Actividades
                                     </span>
-                                    <span className="text-xs text-neutral-400">{pending.length} pendientes</span>
+                                    <span className="text-xs text-neutral-400">{failed.pending ? 'No se pudo cargar' : `${pending.length} pendientes`}</span>
                                 </div>
                                 <div className="h-2 bg-neutral-100 rounded-full overflow-hidden">
-                                    {pending.length > 0 ? (
+                                    {failed.pending ? null : pending.length > 0 ? (
                                         <div className="h-full bg-orange-400 rounded-full animate-pulse" style={{ width: '100%' }} />
                                     ) : (
                                         <div className="h-full bg-green-400 rounded-full" style={{ width: '100%' }} />
                                     )}
                                 </div>
                                 <p className="text-[0.65rem] text-neutral-400 mt-1">
-                                    {pending.length > 0 ? 'Hay actividades esperando aprobación' : 'Sin pendientes'}
+                                    {failed.pending ? 'No sabemos si hay pendientes' : pending.length > 0 ? 'Hay actividades esperando aprobación' : 'Sin pendientes'}
                                 </p>
                             </div>
 
@@ -359,7 +409,11 @@ export default function AdminDashboard() {
                                     <span className="text-xs font-medium text-neutral-600 flex items-center gap-1.5">
                                         <LuLayoutTemplate className="w-3.5 h-3.5 text-brand-500" /> Imagen del hero
                                     </span>
-                                    {hero?.image?.url ? (
+                                    {failed.hero ? (
+                                        <span className="text-[0.65rem] font-bold bg-neutral-100 text-neutral-600 px-2 py-0.5 rounded-full">
+                                            No se pudo cargar
+                                        </span>
+                                    ) : hero?.image?.url ? (
                                         <span className="text-[0.65rem] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
                                             Configurada
                                         </span>
@@ -369,7 +423,7 @@ export default function AdminDashboard() {
                                         </span>
                                     )}
                                 </div>
-                                {!hero?.image?.url && (
+                                {!failed.hero && !hero?.image?.url && (
                                     <Link href="/admin/carousel"
                                         className="text-[0.65rem] text-brand-600 font-semibold mt-1 inline-flex items-center gap-1 hover:underline">
                                         Configurar ahora <LuArrowRight className="w-3 h-3" />
@@ -413,9 +467,9 @@ export default function AdminDashboard() {
                             <div className="flex-1 flex flex-col items-center justify-center py-10 text-neutral-400 gap-2">
                                 <LuCalendar className="w-8 h-8" />
                                 <p className="text-sm">
-                                    {eventTab === 'proximos' ? 'No hay eventos próximos' : 'No hay eventos pasados'}
+                                    {failed.events ? 'No se pudieron cargar los eventos' : eventTab === 'proximos' ? 'No hay eventos próximos' : 'No hay eventos pasados'}
                                 </p>
-                                {eventTab === 'proximos' && (
+                                {eventTab === 'proximos' && !failed.events && (
                                     <Link href="/admin/eventos"
                                         className="text-xs text-brand-600 font-semibold hover:underline">
                                         Crear evento
@@ -487,7 +541,7 @@ export default function AdminDashboard() {
                         {filteredPosts.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-10 text-neutral-400 gap-2">
                                 <LuFileText className="w-8 h-8" />
-                                <p className="text-sm">No hay posts en esta categoría</p>
+                                <p className="text-sm">{failed.posts ? 'No se pudieron cargar las publicaciones' : 'No hay posts en esta categoría'}</p>
                             </div>
                         ) : (
                             <div className="flex flex-col divide-y divide-neutral-100">
@@ -503,7 +557,8 @@ export default function AdminDashboard() {
                                             ${STATUS_STYLES[post.status] || 'bg-neutral-100 text-neutral-500'}`}>
                                             {post.status}
                                         </span>
-                                        <Link href={`/admin/blog/edit/${post._id}`}
+                                        <Link href={`/admin/blog?editar=${post._id}`}
+                                            aria-label={`Editar "${post.title}"`}
                                             className="p-1.5 rounded-lg text-neutral-300 hover:text-brand-600 hover:bg-brand-50 transition-colors flex-shrink-0">
                                             <LuExternalLink className="w-3.5 h-3.5" />
                                         </Link>
@@ -532,7 +587,18 @@ export default function AdminDashboard() {
                             )}
                         </div>
 
-                        {pending.length === 0 ? (
+                        {failed.pending ? (
+                            <div className="flex-1 flex flex-col items-center justify-center py-10 gap-3 text-center">
+                                <LuTriangleAlert className="w-6 h-6 text-red-500" />
+                                <div>
+                                    <p className="text-sm font-semibold text-neutral-700">No se pudieron cargar las actividades pendientes</p>
+                                    <button type="button" onClick={() => fetchAll(true)} disabled={refreshing}
+                                        className="text-xs text-brand-700 font-semibold underline underline-offset-2 mt-1 cursor-pointer disabled:opacity-50">
+                                        Reintentar
+                                    </button>
+                                </div>
+                            </div>
+                        ) : pending.length === 0 ? (
                             <div className="flex-1 flex flex-col items-center justify-center py-10 gap-3 text-center">
                                 <div className="w-12 h-12 rounded-full bg-green-50 border border-green-200 flex items-center justify-center">
                                     <LuCheck className="w-6 h-6 text-green-500" />
