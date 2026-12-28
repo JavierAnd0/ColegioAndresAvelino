@@ -23,7 +23,10 @@ const eventSchema = new mongoose.Schema(
       required: [true, 'La fecha de fin es obligatoria'],
       validate: {
         validator: function(value) {
-          return value >= this.startDate;
+          // En findByIdAndUpdate `this` es la consulta, no el documento:
+          // get() lee startDate en ambos casos
+          const startDate = this.get('startDate');
+          return !startDate || value >= startDate;
         },
         message: 'La fecha de fin debe ser posterior a la fecha de inicio',
       },

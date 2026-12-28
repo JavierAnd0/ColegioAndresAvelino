@@ -14,8 +14,10 @@ const categoryDotColors = {
     otro: 'bg-neutral-400',
 };
 
-function formatGroupDate(dateStr) {
-    const d = new Date(dateStr);
+function formatGroupDate(dateKey) {
+    // Con hora, AAAA-MM-DD se lee en la zona local; sin ella sería medianoche UTC
+    // (el día anterior en Colombia)
+    const d = new Date(`${dateKey}T00:00`);
     const day = d.getDate();
     const weekday = d.toLocaleDateString('es-CO', { weekday: 'long' });
     const month = d.toLocaleDateString('es-CO', { month: 'long' });

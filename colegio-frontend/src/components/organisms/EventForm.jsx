@@ -28,19 +28,24 @@ const colorOptions = [
     { value: '#0891b2', label: 'Cian' },
 ];
 
+// Las fechas del formulario son siempre hora de Colombia (America/Bogota),
+// sin importar la zona del navegador. Es UTC-5 todo el año, sin horario de verano.
+const BOGOTA_OFFSET = '-05:00';
+const BOGOTA_OFFSET_MS = 5 * 60 * 60 * 1000;
+
 function toLocalParts(isoStr) {
     if (!isoStr) return { date: '', time: '' };
     const d = new Date(isoStr);
     if (isNaN(d.getTime())) return { date: '', time: '' };
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    const hours = String(d.getHours()).padStart(2, '0');
-    const minutes = String(d.getMinutes()).padStart(2, '0');
+    const bogota = new Date(d.getTime() - BOGOTA_OFFSET_MS).toISOString();
     return {
-        date: `${year}-${month}-${day}`,
-        time: `${hours}:${minutes}`,
+        date: bogota.slice(0, 10),
+        time: bogota.slice(11, 16),
     };
+}
+
+function toBogotaISO(date, time) {
+    return `${date}T${time}:00${BOGOTA_OFFSET}`;
 }
 
 export default function EventForm({ onSubmit, initialData = {}, loading = false }) {
@@ -95,8 +100,8 @@ export default function EventForm({ onSubmit, initialData = {}, loading = false 
             const payload = {
                 title: form.title,
                 description: form.description,
-                startDate: `${form.startDate}T${form.isAllDay ? '00:00' : (form.startTime || '00:00')}`,
-                endDate: `${form.endDate}T${form.isAllDay ? '23:59' : (form.endTime || '23:59')}`,
+                startDate: toBogotaISO(form.startDate, form.isAllDay ? '00:00' : (form.startTime || '00:00')),
+                endDate: toBogotaISO(form.endDate, form.isAllDay ? '23:59' : (form.endTime || '23:59')),
                 location: form.location,
                 category: form.category,
                 color: form.color,

@@ -4,6 +4,13 @@ import { ROLE_LEVEL } from '../middleware/auth.js';
 
 const VALID_CATEGORIES = ['academico', 'deportivo', 'cultural', 'reunion', 'festivo', 'otro'];
 
+// Colombia (America/Bogota) es UTC-5 todo el año, sin horario de verano
+const BOGOTA_UTC_OFFSET_HOURS = 5;
+
+// Medianoche en Colombia del día 1 del mes (monthIndex: 0-11; 12 = enero siguiente)
+const startOfMonthInBogota = (year, monthIndex) =>
+  new Date(Date.UTC(year, monthIndex, 1, BOGOTA_UTC_OFFSET_HOURS));
+
 // @desc    Obtener todos los eventos
 // @route   GET /api/events
 // @access  Public
@@ -322,11 +329,11 @@ export const getEventsByMonth = async (req, res) => {
     const monthNum = parseInt(month);
 
     // month llega como 1-12
-    const startOfMonth = new Date(yearNum, monthNum - 1, 1);
-    const endOfMonth = new Date(yearNum, monthNum, 0, 23, 59, 59);
+    const startOfMonth = startOfMonthInBogota(yearNum, monthNum - 1);
+    const startOfNextMonth = startOfMonthInBogota(yearNum, monthNum);
 
     const events = await Event.find({
-      startDate: { $gte: startOfMonth, $lte: endOfMonth },
+      startDate: { $gte: startOfMonth, $lt: startOfNextMonth },
       isPublic: true,
     })
       .populate('createdBy', 'name email')

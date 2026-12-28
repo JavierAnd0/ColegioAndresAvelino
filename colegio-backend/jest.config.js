@@ -1,3 +1,6 @@
+// Igual que Vercel: los tests corren en UTC sin importar la zona del equipo
+process.env.TZ = 'UTC';
+
 export default {
   testEnvironment: 'node',
   transform: {},

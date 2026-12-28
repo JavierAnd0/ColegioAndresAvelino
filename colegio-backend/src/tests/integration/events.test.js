@@ -373,4 +373,100 @@ describe('Events API - /api/events', () => {
       expect(res.body.count).toBeGreaterThanOrEqual(1);
     });
   });
+
+  // ==========================================
+  // Zona horaria: servidor en UTC, colegio en Colombia (UTC-5)
+  // ==========================================
+  describe('Zona horaria (America/Bogota)', () => {
+    const horaEnColombia = (iso) =>
+      new Date(iso).toLocaleString('sv-SE', { timeZone: 'America/Bogota' });
+
+    const titulosDelMes = async (year, month) => {
+      const res = await request(app).get(`/api/events/month/${year}/${month}`);
+      expect(res.status).toBe(200);
+      return res.body.data.map(e => e.title);
+    };
+
+    const crearEvento = (userId, title, startDate) =>
+      Event.create(validEvent(userId, {
+        title,
+        startDate: new Date(startDate),
+        endDate: new Date(new Date(startDate).getTime() + 3600000),
+      }));
+
+    it('los tests corren con el servidor en UTC, como en Vercel', () => {
+      expect(new Date(2026, 0, 1).toISOString()).toBe('2026-01-01T00:00:00.000Z');
+    });
+
+    it('debería conservar las 8:00 a. m. de Colombia al crear un evento', async () => {
+      const { token } = await createAdminUser();
+
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          title: 'Izada de bandera',
+          description: 'Evento a las 8:00 a. m.',
+          startDate: '2026-03-16T08:00:00-05:00',
+          endDate: '2026-03-16T10:00:00-05:00',
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.startDate).toBe('2026-03-16T13:00:00.000Z');
+      expect(horaEnColombia(res.body.data.startDate)).toBe('2026-03-16 08:00:00');
+      expect(horaEnColombia(res.body.data.endDate)).toBe('2026-03-16 10:00:00');
+    });
+
+    it('debería conservar la hora de Colombia al editar las fechas de un evento', async () => {
+      const { user, token } = await createAdminUser();
+      const event = await crearEvento(user._id, 'Reunión', '2026-03-16T08:00:00-05:00');
+
+      const res = await request(app)
+        .put(`/api/events/${event._id}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          startDate: '2026-03-17T09:30:00-05:00',
+          endDate: '2026-03-17T11:00:00-05:00',
+        });
+
+      expect(res.status).toBe(200);
+      expect(horaEnColombia(res.body.data.startDate)).toBe('2026-03-17 09:30:00');
+      expect(horaEnColombia(res.body.data.endDate)).toBe('2026-03-17 11:00:00');
+    });
+
+    it('debería rechazar en el modelo una edición con el fin antes del inicio', async () => {
+      const { user } = await createAdminUser();
+      const event = await crearEvento(user._id, 'Reunión', '2026-03-16T08:00:00-05:00');
+
+      await expect(Event.findByIdAndUpdate(
+        event._id,
+        { $set: { startDate: '2026-03-17T09:00:00-05:00', endDate: '2026-03-17T08:00:00-05:00' } },
+        { runValidators: true }
+      )).rejects.toThrow('La fecha de fin debe ser posterior a la fecha de inicio');
+    });
+
+    it('debería incluir en su mes un evento de la noche del último día', async () => {
+      const { user } = await createAdminUser();
+      await crearEvento(user._id, 'Noche 31 de marzo', '2026-03-31T20:00:00-05:00');
+
+      expect(await titulosDelMes(2026, 3)).toEqual(['Noche 31 de marzo']);
+      expect(await titulosDelMes(2026, 4)).toEqual([]);
+    });
+
+    it('debería incluir en diciembre un evento de la noche del 31', async () => {
+      const { user } = await createAdminUser();
+      await crearEvento(user._id, 'Fin de año', '2026-12-31T23:59:59.500-05:00');
+
+      expect(await titulosDelMes(2026, 12)).toEqual(['Fin de año']);
+      expect(await titulosDelMes(2027, 1)).toEqual([]);
+    });
+
+    it('debería incluir en su mes un evento de todo el día del día 1', async () => {
+      const { user } = await createAdminUser();
+      await crearEvento(user._id, 'Todo el 1 de abril', '2026-04-01T00:00:00-05:00');
+
+      expect(await titulosDelMes(2026, 4)).toEqual(['Todo el 1 de abril']);
+      expect(await titulosDelMes(2026, 3)).toEqual([]);
+    });
+  });
 });
