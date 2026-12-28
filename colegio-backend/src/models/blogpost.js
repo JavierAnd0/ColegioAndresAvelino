@@ -173,7 +173,7 @@ blogPostSchema.statics.getFeatured = function() {
   })
   .sort({ publishedAt: -1 })
   .limit(3)
-  .populate('author', 'name email');
+  .populate('author', 'name');
 };
 
 // Método estático para obtener posts recientes
@@ -184,7 +184,7 @@ blogPostSchema.statics.getRecent = function(limit = 10) {
   })
   .sort({ publishedAt: -1 })
   .limit(limit)
-  .populate('author', 'name email');
+  .populate('author', 'name');
 };
 
 const BlogPost = mongoose.model('BlogPost', blogPostSchema);

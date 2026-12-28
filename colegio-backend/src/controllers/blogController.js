@@ -58,7 +58,7 @@ export const getAllPosts = async (req, res) => {
 
     // Obtener posts
     const posts = await BlogPost.find(safeFilters)
-      .populate('author', 'name email avatar bio')
+      .populate('author', 'name avatar bio')
       .sort({ publishedAt: -1 })
       .limit(limitNum)
       .skip(skip);
@@ -118,7 +118,7 @@ export const getPostByIdOrSlug = async (req, res) => {
     }
 
     // Popular el autor
-    await post.populate('author', 'name email avatar bio');
+    await post.populate('author', 'name avatar bio');
 
     // Incrementar vistas (solo si está publicado y no es el autor)
     if (post.status === 'publicado' && (!req.user || req.user.id !== post.author._id.toString())) {
@@ -163,7 +163,7 @@ export const createPost = async (req, res) => {
     const post = await BlogPost.create(req.body);
 
     // Popular el autor antes de devolver
-    await post.populate('author', 'name email avatar');
+    await post.populate('author', 'name avatar');
 
     res.status(201).json({
       success: true,
@@ -244,7 +244,7 @@ export const updatePost = async (req, res) => {
         returnDocument: 'after',
         runValidators: true,
       }
-    ).populate('author', 'name email avatar');
+    ).populate('author', 'name avatar');
 
     res.status(200).json({
       success: true,
@@ -345,7 +345,7 @@ export const getFeaturedPosts = async (req, res) => {
       posts = await BlogPost.find({ status: 'publicado' })
         .sort({ createdAt: -1 })
         .limit(3)
-        .populate('author', 'name email');
+        .populate('author', 'name');
     }
 
     res.status(200).json({
@@ -439,7 +439,7 @@ export const getPostsByCategory = async (req, res) => {
       status: 'publicado',
       publishedAt: { $lte: new Date() },
     })
-      .populate('author', 'name email avatar')
+      .populate('author', 'name avatar')
       .sort({ publishedAt: -1 })
       .limit(20);
 
@@ -468,7 +468,7 @@ export const getPostsByTag = async (req, res) => {
       status: 'publicado',
       publishedAt: { $lte: new Date() },
     })
-      .populate('author', 'name email avatar')
+      .populate('author', 'name avatar')
       .sort({ publishedAt: -1 })
       .limit(20);
 
