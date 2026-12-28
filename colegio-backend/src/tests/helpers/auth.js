@@ -14,7 +14,7 @@ export async function createTestUser(overrides = {}) {
     name: 'Test User',
     email: `test-${Date.now()}@example.com`,
     password: 'password123',
-    role: 'author',
+    role: 'admin',
     isActive: true,
     ...overrides,
   };
@@ -38,15 +38,32 @@ export async function createAdminUser() {
 }
 
 /**
- * Crear un usuario editor de prueba
+ * Crear un usuario superadmin de prueba
  * @returns {{ user: Object, token: string }}
  */
-export async function createEditorUser() {
+export async function createSuperAdminUser() {
   return createTestUser({
-    name: 'Editor User',
-    email: `editor-${Date.now()}@example.com`,
-    role: 'editor',
+    name: 'Super Admin User',
+    email: `superadmin-${Date.now()}@example.com`,
+    role: 'superadmin',
   });
+}
+
+/**
+ * Crear una cuenta antigua cuyo rol guardado ya no existe en el modelo.
+ * Inicia sesión, pero no debe tener ningún permiso: es el caso de rol insuficiente.
+ * El rol se escribe directo en la colección porque el modelo no lo acepta.
+ * @param {string} role
+ * @returns {{ user: Object, token: string }}
+ */
+export async function createRetiredRoleUser(role = 'author') {
+  const { user, token } = await createTestUser({
+    name: 'Retired Role User',
+    email: `retired-${Date.now()}@example.com`,
+  });
+  await User.collection.updateOne({ _id: user._id }, { $set: { role } });
+
+  return { user: await User.findById(user._id), token };
 }
 
 /**

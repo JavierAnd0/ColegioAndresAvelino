@@ -3,7 +3,7 @@ import request from 'supertest';
 import app from '../../app.js';
 import BlogPost from '../../models/blogpost.js';
 import { setupDB, clearDB, closeDB } from '../setup.js';
-import { createAdminUser, createTestUser, createEditorUser } from '../helpers/auth.js';
+import { createAdminUser, createTestUser, createRetiredRoleUser } from '../helpers/auth.js';
 import { validBlogPost, draftBlogPost } from '../helpers/fixtures.js';
 
 process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only';
@@ -168,6 +168,22 @@ describe('Blog API - /api/blog', () => {
       expect(res.status).toBe(401);
     });
 
+    it('debería rechazar a un rol retirado', async () => {
+      const { token } = await createRetiredRoleUser();
+
+      const res = await request(app)
+        .post('/api/blog')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          title: 'Sin permiso',
+          excerpt: 'Sin permiso',
+          content: 'Sin permiso',
+        });
+
+      expect(res.status).toBe(403);
+      expect(await BlogPost.countDocuments()).toBe(0);
+    });
+
     it('debería rechazar post sin campos requeridos', async () => {
       const { token } = await createTestUser();
 
@@ -242,17 +258,29 @@ describe('Blog API - /api/blog', () => {
       expect(res.body.data.title).toBe('Editado por admin');
     });
 
-    it('debería rechazar edición de post ajeno (sin permiso)', async () => {
-      const { user: author } = await createTestUser({ email: 'author@test.com' });
-      const { token: otherToken } = await createTestUser({ email: 'other@test.com' });
-      const post = await BlogPost.create(validBlogPost(author._id));
+    it('debería rechazar edición sin sesión', async () => {
+      const { user } = await createAdminUser();
+      const post = await BlogPost.create(validBlogPost(user._id));
 
       const res = await request(app)
         .put(`/api/blog/${post._id}`)
-        .set('Authorization', `Bearer ${otherToken}`)
+        .send({ title: 'Intento de edición' });
+
+      expect(res.status).toBe(401);
+      expect((await BlogPost.findById(post._id)).title).toBe(post.title);
+    });
+
+    it('debería rechazar edición a un rol retirado, aunque sea el autor', async () => {
+      const { user, token } = await createRetiredRoleUser();
+      const post = await BlogPost.create(validBlogPost(user._id));
+
+      const res = await request(app)
+        .put(`/api/blog/${post._id}`)
+        .set('Authorization', `Bearer ${token}`)
         .send({ title: 'Intento de edición' });
 
       expect(res.status).toBe(403);
+      expect((await BlogPost.findById(post._id)).title).toBe(post.title);
     });
 
     it('debería devolver 404 para post inexistente', async () => {
@@ -271,9 +299,8 @@ describe('Blog API - /api/blog', () => {
   // DELETE /api/blog/:id - Eliminar post
   // ==========================================
   describe('DELETE /api/blog/:id', () => {
-    it('debería eliminar un post propio (editor)', async () => {
-      // La ruta DELETE requiere rol 'admin' o 'editor'
-      const { user, token } = await createEditorUser();
+    it('debería eliminar un post propio', async () => {
+      const { user, token } = await createAdminUser();
       const post = await BlogPost.create(validBlogPost(user._id));
 
       const res = await request(app)
@@ -300,16 +327,26 @@ describe('Blog API - /api/blog', () => {
       expect(res.status).toBe(200);
     });
 
-    it('debería rechazar eliminación de post ajeno', async () => {
-      const { user: author } = await createTestUser({ email: 'author2@test.com' });
-      const { token: otherToken } = await createTestUser({ email: 'other2@test.com' });
-      const post = await BlogPost.create(validBlogPost(author._id));
+    it('debería rechazar eliminación sin sesión', async () => {
+      const { user } = await createAdminUser();
+      const post = await BlogPost.create(validBlogPost(user._id));
+
+      const res = await request(app).delete(`/api/blog/${post._id}`);
+
+      expect(res.status).toBe(401);
+      expect(await BlogPost.findById(post._id)).not.toBeNull();
+    });
+
+    it('debería rechazar eliminación a un rol retirado, aunque sea el autor', async () => {
+      const { user, token } = await createRetiredRoleUser('editor');
+      const post = await BlogPost.create(validBlogPost(user._id));
 
       const res = await request(app)
         .delete(`/api/blog/${post._id}`)
-        .set('Authorization', `Bearer ${otherToken}`);
+        .set('Authorization', `Bearer ${token}`);
 
       expect(res.status).toBe(403);
+      expect(await BlogPost.findById(post._id)).not.toBeNull();
     });
   });
 

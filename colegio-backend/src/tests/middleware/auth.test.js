@@ -2,7 +2,8 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from '@jest/glob
 import request from 'supertest';
 import app from '../../app.js';
 import { setupDB, clearDB, closeDB } from '../setup.js';
-import { createTestUser, createAdminUser, generateExpiredToken } from '../helpers/auth.js';
+import { authorize } from '../../middleware/auth.js';
+import { createTestUser, createAdminUser, createRetiredRoleUser, generateExpiredToken } from '../helpers/auth.js';
 
 process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only';
 process.env.NODE_ENV = 'test';
@@ -113,8 +114,8 @@ describe('Auth Middleware', () => {
       expect(res.status).toBe(201);
     });
 
-    it('debería rechazar al author crear eventos', async () => {
-      const { token } = await createTestUser({ role: 'author' });
+    it('debería rechazar a un rol retirado crear eventos', async () => {
+      const { token } = await createRetiredRoleUser();
 
       const res = await request(app)
         .post('/api/events')
@@ -130,20 +131,38 @@ describe('Auth Middleware', () => {
       expect(res.body.message).toContain('permiso');
     });
 
-    it('debería permitir al author crear blog posts', async () => {
-      const { token } = await createTestUser({ role: 'author' });
+    it.each(['author', 'editor'])('debería rechazar al rol retirado %s crear blog posts', async (role) => {
+      const { token } = await createRetiredRoleUser(role);
 
       const res = await request(app)
         .post('/api/blog')
         .set('Authorization', `Bearer ${token}`)
         .send({
-          title: 'Post de author',
-          excerpt: 'Author puede crear posts.',
-          content: 'Este contenido es creado por un author con permisos suficientes.',
+          title: 'Post sin permiso',
+          excerpt: 'No debería poder.',
+          content: 'Este contenido lo envía una cuenta sin permisos suficientes.',
           category: 'general',
         });
 
-      expect(res.status).toBe(201);
+      expect(res.status).toBe(403);
+      expect(res.body.message).toContain('permiso');
+    });
+
+    // [rol del usuario, rol exigido, código de rechazo o null si pasa]
+    it.each([
+      ['superadmin', 'superadmin', null],
+      ['superadmin', 'admin', null],
+      ['admin', 'admin', null],
+      ['admin', 'superadmin', 403],
+      ['author', 'admin', 403],
+      [null, 'admin', 401],
+    ])('usuario %s en una ruta de %s → %s', (role, required, rejection) => {
+      const result = { status: null, passed: false };
+      const res = { status: (code) => { result.status = code; return res; }, json: () => res };
+
+      authorize(required)({ user: role && { role } }, res, () => { result.passed = true; });
+
+      expect(result).toEqual({ status: rejection, passed: rejection === null });
     });
   });
 

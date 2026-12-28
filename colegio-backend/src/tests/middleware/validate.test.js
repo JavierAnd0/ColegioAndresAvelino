@@ -2,7 +2,8 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from '@jest/glob
 import request from 'supertest';
 import app from '../../app.js';
 import { setupDB, clearDB, closeDB } from '../setup.js';
-import { createAdminUser, createTestUser } from '../helpers/auth.js';
+import User from '../../models/user.js';
+import { createAdminUser, createSuperAdminUser, createTestUser } from '../helpers/auth.js';
 
 process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only';
 process.env.NODE_ENV = 'test';
@@ -103,6 +104,24 @@ describe('Validation Middleware', () => {
 
       expect(res.status).toBe(201);
       expect(res.body.success).toBe(true);
+    });
+  });
+
+  // ==========================================
+  // Role Validation
+  // ==========================================
+  describe('Registro - Validación del rol', () => {
+    it.each(['author', 'editor', 'inexistente'])('debería rechazar el rol %s', async (role) => {
+      const { token } = await createSuperAdminUser();
+
+      const res = await request(app)
+        .post('/api/auth/register')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ name: 'Rol inválido', email: 'rol@test.com', password: 'password123', role });
+
+      expect(res.status).toBe(400);
+      expect(res.text).toContain('Rol no válido');
+      expect(await User.findByEmail('rol@test.com')).toBeNull();
     });
   });
 
