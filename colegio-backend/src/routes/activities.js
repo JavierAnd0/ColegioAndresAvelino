@@ -20,6 +20,7 @@ import {
     approveActivity,
     rejectActivity,
     getPendingActivities,
+    getAdminActivities,
     getRssSources,
     createRssSource,
     updateRssSource,
@@ -39,6 +40,7 @@ router.get('/types', getActivityTypes);
 
 // Admin — pendientes de aprobación
 router.get('/pending', protect, authorize('admin'), getPendingActivities);
+router.get('/admin', protect, authorize('admin'), validateActivityQuery, getAdminActivities);
 
 // Admin — fuentes RSS
 router.get('/sources', protect, authorize('admin'), getRssSources);

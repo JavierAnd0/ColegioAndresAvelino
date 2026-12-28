@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import Label from '@/components/atoms/Typography/Label';
 import Input from '@/components/atoms/Input';
 
@@ -12,16 +13,20 @@ export default function FormField({
     required = false,
     disabled = false,
     className = '',
+    ...inputProps
 }) {
+    // Sin `name`, la etiqueta igual queda unida al campo
+    const autoId = useId();
+    const id = name || autoId;
     return (
         <div className={`flex flex-col gap-1.5 w-full ${className}`}>
             {label && (
-                <Label htmlFor={name} required={required}>
+                <Label htmlFor={id} required={required}>
                     {label}
                 </Label>
             )}
             <Input
-                id={name}
+                id={id}
                 name={name}
                 type={type}
                 placeholder={placeholder}
@@ -29,6 +34,7 @@ export default function FormField({
                 onChange={onChange}
                 error={error}
                 disabled={disabled}
+                {...inputProps}
             />
         </div>
     );

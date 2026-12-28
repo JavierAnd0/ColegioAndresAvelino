@@ -82,7 +82,9 @@ export const getActivityTypes = async (req, res) => {
 /** GET /api/activities/:id */
 export const getActivity = async (req, res) => {
     try {
-        const activity = await Activity.findById(req.params.id);
+        // Solo las actividades publicadas: las pendientes, rechazadas o desactivadas
+        // no se muestran aunque alguien tenga el enlace.
+        const activity = await Activity.findOne({ _id: req.params.id, isActive: true, status: 'approved' });
         if (!activity) {
             return res.status(404).json({ success: false, message: 'Actividad no encontrada' });
         }
@@ -143,7 +145,11 @@ export const updateActivity = async (req, res) => {
     try {
         const { title, description, content, type, externalUrl, imageUrl, status, isActive, isFeatured, weekOf } = req.body;
         const updateData = { title, description, content, type, externalUrl, imageUrl, status, isActive, isFeatured, weekOf };
-        updateData.targetGrades = parseTargetGrades(req.body.targetGrades || req.body['targetGrades[]']);
+        // Solo se tocan los grados si vienen en la petición: activar o desactivar
+        // una actividad no debe borrarle los grados.
+        if ('targetGrades' in req.body || 'targetGrades[]' in req.body) {
+            updateData.targetGrades = parseTargetGrades(req.body.targetGrades || req.body['targetGrades[]']);
+        }
 
         // Si se subió un archivo nuevo
         if (req.file) {
@@ -222,6 +228,35 @@ export const rejectActivity = async (req, res) => {
         if (error.name === 'CastError') {
             return res.status(400).json({ success: false, message: 'ID no válido' });
         }
+        res.status(500).json({ success: false, message: 'Error interno del servidor' });
+    }
+};
+
+/** GET /api/activities/admin — aprobadas, activas o no, para el panel */
+export const getAdminActivities = async (req, res) => {
+    try {
+        const { page = 1, limit = 20 } = req.query;
+        const filter = { status: 'approved' };
+
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
+        const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+        const skip = (pageNum - 1) * limitNum;
+
+        const [data, total] = await Promise.all([
+            Activity.find(filter).sort({ weekOf: -1, createdAt: -1 }).skip(skip).limit(limitNum),
+            Activity.countDocuments(filter),
+        ]);
+
+        res.json({
+            success: true,
+            count: data.length,
+            total,
+            page: pageNum,
+            pages: Math.ceil(total / limitNum),
+            data,
+        });
+    } catch (error) {
+        Sentry.captureException(error);
         res.status(500).json({ success: false, message: 'Error interno del servidor' });
     }
 };

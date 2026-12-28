@@ -14,6 +14,8 @@ export const activityService = {
     delete: (id) => api.delete(`/activities/${id}`).then(r => r.data),
     approve: (id) => api.put(`/activities/${id}/approve`).then(r => r.data),
     reject: (id) => api.put(`/activities/${id}/reject`).then(r => r.data),
+    // Panel: aprobadas, activas o no
+    getAdmin: (params) => api.get('/activities/admin', { params }).then(r => r.data),
     getPending: (params) => api.get('/activities/pending', { params }).then(r => r.data),
 
     // Fuentes RSS

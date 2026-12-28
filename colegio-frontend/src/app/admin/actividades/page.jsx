@@ -86,6 +86,7 @@ export default function AdminActividadesPage() {
 
     // Actividades
     const [activities, setActivities] = useState([]);
+    const [activitiesTotal, setActivitiesTotal] = useState(0);
     const [pendingActivities, setPendingActivities] = useState([]);
     const [loadingActs, setLoadingActs] = useState(true);
     const [loadingPending, setLoadingPending] = useState(true);
@@ -98,6 +99,8 @@ export default function AdminActividadesPage() {
         targetGrades: [], externalUrl: '', imageUrl: '',
     });
     const [createFile, setCreateFile] = useState(null);
+    // Si hay id, el formulario edita esa actividad en vez de crear una nueva
+    const [editingActivity, setEditingActivity] = useState(null);
     const fileInputRef = useRef(null);
 
     // Buscador de imágenes en el formulario
@@ -138,8 +141,9 @@ export default function AdminActividadesPage() {
     const loadActivities = async () => {
         setLoadingActs(true);
         try {
-            const res = await activityService.getAll({ limit: 100 });
+            const res = await activityService.getAdmin({ limit: 100 });
             setActivities(res.data || []);
+            setActivitiesTotal(res.total || 0);
         } catch {
             setAlert({ type: 'error', message: 'Error al cargar actividades' });
         } finally { setLoadingActs(false); }
@@ -220,9 +224,29 @@ export default function AdminActividadesPage() {
     const resetCreateForm = () => {
         setCreateForm({ title: '', description: '', content: '', type: 'otro', targetGrades: [], externalUrl: '', imageUrl: '' });
         setCreateFile(null);
+        setEditingActivity(null);
         setImgSuggestions([]);
         if (fileInputRef.current) fileInputRef.current.value = '';
         setShowCreateForm(false);
+    };
+
+    const handleEditActivity = (act) => {
+        setCreateForm({
+            title: act.title || '',
+            description: act.description || '',
+            content: act.content || '',
+            type: act.type || 'otro',
+            targetGrades: act.targetGrades || [],
+            externalUrl: act.externalUrl || '',
+            imageUrl: act.imageUrl || '',
+        });
+        setCreateFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        setImgSuggestions([]);
+        setEditingActivity(act);
+        setShowBulkImport(false);
+        setShowCreateForm(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const toggleCreateGrade = (order) => {
@@ -257,22 +281,34 @@ export default function AdminActividadesPage() {
     const handleCreateSubmit = async (e) => {
         e.preventDefault();
         try {
+            const editing = Boolean(editingActivity);
             const formData = new FormData();
             formData.append('title', createForm.title);
-            if (createForm.description) formData.append('description', createForm.description);
-            if (createForm.content) formData.append('content', createForm.content);
+            // Al editar se envían también los campos vacíos, para poder borrarlos
+            if (editing || createForm.description) formData.append('description', createForm.description);
+            if (editing || createForm.content) formData.append('content', createForm.content);
             formData.append('type', createForm.type);
-            if (createForm.externalUrl) formData.append('externalUrl', createForm.externalUrl);
-            if (createForm.imageUrl) formData.append('imageUrl', createForm.imageUrl);
+            if (editing || createForm.externalUrl) formData.append('externalUrl', createForm.externalUrl);
+            if (editing || createForm.imageUrl) formData.append('imageUrl', createForm.imageUrl);
             createForm.targetGrades.forEach((g) => formData.append('targetGrades[]', g));
+            // Sin grados marcados: se envía vacío para que el backend los quite
+            if (editing && createForm.targetGrades.length === 0) formData.append('targetGrades[]', '');
             if (createFile) formData.append('file', createFile);
 
-            await activityService.create(formData);
-            setAlert({ type: 'success', message: 'Actividad creada' });
-            resetCreateForm();
-            await loadActivities();
+            if (editing) {
+                const res = await activityService.update(editingActivity._id, formData);
+                setActivities((prev) => prev.map((a) => (a._id === editingActivity._id ? res.data : a)));
+                setAlert({ type: 'success', message: 'Cambios guardados' });
+                resetCreateForm();
+            } else {
+                await activityService.create(formData);
+                setAlert({ type: 'success', message: 'Actividad creada' });
+                resetCreateForm();
+                await loadActivities();
+            }
         } catch (err) {
-            setAlert({ type: 'error', message: err.response?.data?.message || 'Error al crear actividad' });
+            const fallback = editingActivity ? 'No se pudieron guardar los cambios' : 'Error al crear actividad';
+            setAlert({ type: 'error', message: err.response?.data?.message || fallback });
         }
     };
 
@@ -483,7 +519,7 @@ export default function AdminActividadesPage() {
                 {/* ── Formulario crear actividad ── */}
                 {showCreateForm && (
                     <form onSubmit={handleCreateSubmit} className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5 mb-6 space-y-4">
-                        <Heading level="h5">Nueva Actividad</Heading>
+                        <Heading level="h5">{editingActivity ? 'Editar actividad' : 'Nueva actividad'}</Heading>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <FormField label="Título" value={createForm.title} required maxLength={200}
@@ -537,7 +573,7 @@ export default function AdminActividadesPage() {
                                                     <button key={i} type="button"
                                                         onClick={() => { setCreateForm((f) => ({ ...f, imageUrl: img.url })); setImgSuggestions([]); }}
                                                         className="relative group rounded-lg overflow-hidden border-2 border-transparent
-                                                            hover:border-neutral-900 transition-all cursor-pointer aspect-square">
+                                                            hover:border-neutral-900 transition-colors cursor-pointer aspect-square">
                                                         <img src={img.thumbnailUrl || img.url} alt={img.alt || ''}
                                                             className="w-full h-full object-cover" loading="lazy" />
                                                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors
@@ -586,6 +622,14 @@ export default function AdminActividadesPage() {
                                         file:rounded-lg file:border-0 file:text-sm file:font-medium
                                         file:bg-neutral-100 file:text-neutral-700 hover:file:bg-neutral-200 file:cursor-pointer" />
                                 {createFile && <p className="text-xs text-neutral-400 mt-1">{createFile.name}</p>}
+                                {!createFile && editingActivity?.fileUrl && (
+                                    <p className="text-xs text-neutral-600 mt-1">
+                                        Ya tiene un archivo:{' '}
+                                        <a href={editingActivity.fileUrl} target="_blank" rel="noopener noreferrer"
+                                            className="font-medium text-brand-700 underline underline-offset-2">ver archivo actual</a>
+                                        . Si eliges otro, lo reemplaza.
+                                    </p>
+                                )}
                             </div>
                         )}
 
@@ -598,6 +642,7 @@ export default function AdminActividadesPage() {
                             <div className="flex flex-wrap gap-2">
                                 {grades.map((g) => (
                                     <button key={g._id} type="button" onClick={() => toggleCreateGrade(g.order)}
+                                        aria-pressed={createForm.targetGrades.includes(g.order)}
                                         className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer
                                             ${createForm.targetGrades.includes(g.order)
                                                 ? 'bg-neutral-900 text-white'
@@ -609,7 +654,9 @@ export default function AdminActividadesPage() {
                         </div>
 
                         <div className="flex gap-3 pt-2 border-t border-neutral-100">
-                            <Button type="submit" variant="primary" size="sm">Crear actividad</Button>
+                            <Button type="submit" variant="primary" size="sm">
+                                {editingActivity ? 'Guardar cambios' : 'Crear actividad'}
+                            </Button>
                             <Button type="button" variant="outline" size="sm" onClick={resetCreateForm}>Cancelar</Button>
                         </div>
                     </form>
@@ -619,6 +666,7 @@ export default function AdminActividadesPage() {
                 {/* Mobile: select dropdown */}
                 <div className="mb-6 md:hidden">
                     <select
+                        aria-label="Sección"
                         value={tab}
                         onChange={(e) => setTab(e.target.value)}
                         className="w-full px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white text-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
@@ -629,13 +677,13 @@ export default function AdminActividadesPage() {
                     </select>
                 </div>
                 {/* Desktop: pill buttons */}
-                <div className="hidden md:flex gap-1 mb-6 bg-neutral-100 rounded-lg p-1">
+                <div role="tablist" aria-label="Secciones de actividades" className="hidden md:flex gap-1 mb-6 bg-neutral-100 rounded-lg p-1">
                     {[
                         { key: 'actividades', label: `Aprobadas (${activities.length})` },
                         { key: 'pendientes', label: `Pendientes (${pendingActivities.length})` },
                         { key: 'fuentes', label: `RSS (${sources.length})` },
                     ].map((t) => (
-                        <button key={t.key} type="button" onClick={() => setTab(t.key)}
+                        <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
                             className={`flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer
                                 ${tab === t.key ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-700'}`}>
                             {t.label}
@@ -654,8 +702,14 @@ export default function AdminActividadesPage() {
                             </div>
                         ) : (
                             <div className="space-y-2">
+                                {activitiesTotal > activities.length && (
+                                    <p className="text-sm text-neutral-600">
+                                        Se muestran las {activities.length} actividades más recientes de {activitiesTotal}.
+                                    </p>
+                                )}
                                 {activities.map((act) => (
                                     <ActivityRow key={act._id} activity={act}
+                                        onEdit={() => handleEditActivity(act)}
                                         onToggleActive={() => toggleActive(act._id, act.isActive)}
                                         onDelete={() => handleDeleteActivity(act._id)} />
                                 ))}
@@ -745,7 +799,10 @@ export default function AdminActividadesPage() {
                                         <div className={`rounded-lg p-3 text-sm ${validateResult.valid ? 'bg-green-50 border border-green-200 text-green-800' : 'bg-red-50 border border-red-200 text-red-800'}`}>
                                             {validateResult.valid ? (
                                                 <div className="flex flex-col gap-1">
-                                                    <p className="font-medium">✓ Feed válido — {validateResult.itemCount} artículo(s){validateResult.feedTitle && ` · "${validateResult.feedTitle}"`}</p>
+                                                    <p className="font-medium">
+                                                        Feed válido: {validateResult.itemCount} {validateResult.itemCount === 1 ? 'artículo' : 'artículos'}
+                                                        {validateResult.feedTitle && ` en "${validateResult.feedTitle}"`}
+                                                    </p>
                                                     {validateResult.sampleItems.length > 0 && (
                                                         <ul className="text-xs text-green-700 mt-1 space-y-0.5 list-disc list-inside">
                                                             {validateResult.sampleItems.map((t, i) => <li key={i} className="truncate">{t}</li>)}
@@ -823,13 +880,13 @@ export default function AdminActividadesPage() {
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-1 shrink-0">
-                                            <button type="button" onClick={() => handleEditSource(src)}
+                                            <button type="button" onClick={() => handleEditSource(src)} aria-label={`Editar fuente "${src.name}"`}
                                                 className="p-1.5 rounded text-neutral-400 hover:text-neutral-700 cursor-pointer transition-colors">
                                                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                                     <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                 </svg>
                                             </button>
-                                            <button type="button" onClick={() => handleDeleteSource(src._id)}
+                                            <button type="button" onClick={() => handleDeleteSource(src._id)} aria-label={`Eliminar fuente "${src.name}"`}
                                                 className="p-1.5 rounded text-neutral-400 hover:text-red-500 cursor-pointer transition-colors">
                                                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -862,7 +919,7 @@ function PlaceholderIcon() {
 
 function ExternalLink({ href }) {
     return (
-        <a href={href} target="_blank" rel="noopener noreferrer" title="Ver recurso"
+        <a href={href} target="_blank" rel="noopener noreferrer" title="Ver recurso" aria-label="Ver recurso (se abre en otra pestaña)"
             className="p-1.5 rounded text-neutral-300 hover:text-blue-500 transition-colors">
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -871,7 +928,7 @@ function ExternalLink({ href }) {
     );
 }
 
-function ActivityRow({ activity: act, onToggleActive, onDelete }) {
+function ActivityRow({ activity: act, onEdit, onToggleActive, onDelete }) {
     return (
         <div className={`flex items-center gap-4 p-4 bg-white border rounded-lg transition-colors
             ${act.isActive ? 'border-neutral-200' : 'border-neutral-100 opacity-60'}`}>
@@ -891,7 +948,14 @@ function ActivityRow({ activity: act, onToggleActive, onDelete }) {
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+                <button type="button" onClick={onEdit} title="Editar" aria-label={`Editar "${act.title}"`}
+                    className="p-1.5 rounded text-neutral-400 hover:text-neutral-900 cursor-pointer transition-colors">
+                    <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536M4 20h4l10.5-10.5a2.5 2.5 0 00-3.536-3.536L4 16.5V20z" />
+                    </svg>
+                </button>
                 <button type="button" onClick={onToggleActive} title={act.isActive ? 'Desactivar' : 'Activar'}
+                    aria-label={`${act.isActive ? 'Desactivar' : 'Activar'} "${act.title}"`}
                     className={`p-1.5 rounded cursor-pointer transition-colors ${act.isActive ? 'text-green-500 hover:text-green-600' : 'text-neutral-300 hover:text-green-400'}`}>
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         {act.isActive
@@ -899,7 +963,7 @@ function ActivityRow({ activity: act, onToggleActive, onDelete }) {
                             : <path strokeLinecap="round" strokeLinejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />}
                     </svg>
                 </button>
-                <button type="button" onClick={onDelete} title="Eliminar"
+                <button type="button" onClick={onDelete} title="Eliminar" aria-label={`Eliminar "${act.title}"`}
                     className="p-1.5 rounded text-neutral-400 hover:text-red-500 cursor-pointer transition-colors">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
