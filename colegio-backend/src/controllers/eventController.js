@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Event from '../models/event.js';
 import { ROLE_LEVEL } from '../middleware/auth.js';
 
@@ -26,8 +27,7 @@ export const getAllEvents = async (req, res) => {
       limit = 100
     } = req.query;
 
-    // Construir filtros dinámicos. No pasan por sanitizeFilter: anularía el rango de
-    // fechas, y ningún valor llega directo de la petición (lista fija, booleano o Date).
+    // Construir filtros dinámicos
     const filters = {};
 
     if (category && VALID_CATEGORIES.includes(category)) {
@@ -38,19 +38,17 @@ export const getAllEvents = async (req, res) => {
       filters.isPublic = isPublic === 'true';
     }
 
-    // Filtrar por rango de fechas
+    // Filtrar por rango de fechas. trusted() marca los operadores como propios:
+    // sin eso, sanitizeFilter los anula y la consulta falla.
     if (startDate || endDate) {
-      filters.startDate = {};
-      if (startDate) {
-        filters.startDate.$gte = new Date(startDate);
-      }
-      if (endDate) {
-        filters.startDate.$lte = new Date(endDate);
-      }
+      filters.startDate = mongoose.trusted({
+        ...(startDate && { $gte: new Date(startDate) }),
+        ...(endDate && { $lte: new Date(endDate) }),
+      });
     }
 
     // Obtener eventos
-    const events = await Event.find(filters)
+    const events = await Event.find(mongoose.sanitizeFilter(filters))
       .populate('createdBy', 'name email')
       .sort({ startDate: 1 })
       .limit(parseInt(limit));
