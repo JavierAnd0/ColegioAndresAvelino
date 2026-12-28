@@ -1,19 +1,14 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import BlogCard from '@/components/molecules/BlogCard';
+import { blogCategories } from '@/lib/blogCategories';
 import {
     LuInbox, LuChevronLeft, LuChevronRight,
     LuSearch, LuX, LuArrowRight, LuNewspaper, LuCalendar,
 } from 'react-icons/lu';
 
-const blogCategories = [
-    { value: 'noticias',    label: 'Noticias' },
-    { value: 'eventos',     label: 'Eventos' },
-    { value: 'actividades', label: 'Actividades' },
-    { value: 'logros',      label: 'Logros' },
-    { value: 'anuncios',    label: 'Anuncios' },
-];
 
 const categoryBadge = {
     noticias:    'bg-blue-500/90 text-white',
@@ -136,41 +131,74 @@ function FeaturedPost({ post }) {
     );
 }
 
+/* ── URL del listado ── */
+function listHref({ category = 'all', search = '', tag = '', page = 1 }) {
+    const params = new URLSearchParams();
+    if (category !== 'all') params.set('categoria', category);
+    if (search) params.set('q', search);
+    if (tag) params.set('etiqueta', tag);
+    if (page > 1) params.set('pagina', String(page));
+    const qs = params.toString();
+    return qs ? `/blog?${qs}` : '/blog';
+}
+
+// Números de página visibles: 1 … 4 5 6 … 12
+function pageItems(page, pages) {
+    const set = new Set([1, pages, page - 1, page, page + 1].filter((p) => p >= 1 && p <= pages));
+    const sorted = [...set].sort((a, b) => a - b);
+    const items = [];
+    sorted.forEach((p, i) => {
+        if (i > 0 && p - sorted[i - 1] > 1) items.push(`gap-${p}`);
+        items.push(p);
+    });
+    return items;
+}
+
 /* ── Componente principal ── */
 export default function BlogList({
     posts = [],
-    loading = false,
     loadError = false,
-    onRetry,
     total = 0,
     page = 1,
     pages = 1,
-    onSearch,
-    onCategoryChange,
-    onPageChange,
     activeCategory = 'all',
+    search = '',
+    tag = '',
     showFilters = true,
 }) {
-    const [searchInput, setSearchInput] = useState('');
-    const [searchApplied, setSearchApplied] = useState(false);
+    const router = useRouter();
+    const [isPending, startTransition] = useTransition();
+    const [searchInput, setSearchInput] = useState(search);
+
+    // Si la búsqueda cambia desde la URL (atrás/adelante), el campo la refleja
+    useEffect(() => { setSearchInput(search); }, [search]);
+
+    const current = { category: activeCategory, search, tag, page };
+    const go = (changes, { scroll = true } = {}) => {
+        startTransition(() => router.push(listHref({ ...current, page: 1, ...changes }), { scroll }));
+    };
+    // Los filtros y páginas son enlaces reales; con clic normal se navega en transición
+    const onLinkClick = (changes, opts) => (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        go(changes, opts);
+    };
 
     const handleSearchSubmit = (e) => {
         e.preventDefault();
-        const val = searchInput.trim();
-        setSearchApplied(!!val);
-        onSearch?.(val);
+        go({ search: searchInput.trim() }, { scroll: false });
     };
-
     const clearSearch = () => {
         setSearchInput('');
-        setSearchApplied(false);
-        onSearch?.('');
+        go({ search: '' }, { scroll: false });
     };
+    const retry = () => startTransition(() => router.refresh());
 
-    const isFiltered = searchApplied || activeCategory !== 'all';
+    const isFiltered = !!search || !!tag || activeCategory !== 'all';
     const showFeatured = !isFiltered && page === 1 && posts.length > 0;
     const featuredPost = showFeatured ? posts[0] : null;
     const gridPosts   = showFeatured ? posts.slice(1) : posts;
+    const loading = isPending;
 
     return (
         <div>
@@ -197,13 +225,14 @@ export default function BlogList({
                         </p>
 
                         {/* Buscador integrado en el hero */}
-                        <form onSubmit={handleSearchSubmit}
+                        <form onSubmit={handleSearchSubmit} role="search"
                             className="flex items-center gap-3 max-w-sm
                                 bg-white/[0.07] backdrop-blur-md border border-white/10 rounded-2xl
                                 px-5 py-3.5 focus-within:border-white/25 transition-colors">
                             <LuSearch className="w-4 h-4 text-white/35 flex-shrink-0" />
                             <input
-                                type="text"
+                                type="search"
+                                aria-label="Buscar publicaciones"
                                 value={searchInput}
                                 onChange={(e) => setSearchInput(e.target.value)}
                                 placeholder="Buscar publicaciones..."
@@ -211,8 +240,8 @@ export default function BlogList({
                                     text-sm outline-none min-w-0"
                             />
                             {searchInput && (
-                                <button type="button" onClick={clearSearch}
-                                    className="text-white/25 hover:text-white/60 transition-colors cursor-pointer flex-shrink-0">
+                                <button type="button" onClick={clearSearch} aria-label="Borrar búsqueda"
+                                    className="text-white/60 hover:text-white transition-colors cursor-pointer flex-shrink-0">
                                     <LuX className="w-4 h-4" />
                                 </button>
                             )}
@@ -239,28 +268,66 @@ export default function BlogList({
             <section className="bg-neutral-50 min-h-screen">
                 <div className="max-w-6xl mx-auto px-4 py-12">
 
-                    {/* Filtros de categoría */}
+                    {/* Filtros de categoría: enlaces reales, el estado queda en la URL */}
                     {showFilters && (
-                        <div className="flex items-center justify-between gap-4 mb-10 border-b border-neutral-200">
-                            <div className="flex items-center gap-0 overflow-x-auto">
-                                {[{ value: 'all', label: 'Todas' }, ...blogCategories].map((cat) => (
-                                    <button
-                                        key={cat.value}
-                                        onClick={() => onCategoryChange?.(cat.value)}
-                                        className={`flex-shrink-0 px-4 py-3 text-sm border-b-2 -mb-px
-                                            transition-all duration-200 cursor-pointer whitespace-nowrap
-                                            ${activeCategory === cat.value
-                                                ? 'text-neutral-900 border-neutral-900 font-semibold'
-                                                : 'text-neutral-400 border-transparent hover:text-neutral-700 hover:border-neutral-300 font-medium'
-                                            }`}
-                                    >
-                                        {cat.label}
-                                    </button>
-                                ))}
+                        <div className="mb-10">
+                            <div className="flex items-end justify-between gap-4 border-b border-neutral-200">
+                                <nav aria-label="Categorías" className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center overflow-x-auto">
+                                    {[{ value: 'all', label: 'Todas' }, ...blogCategories].map((cat) => {
+                                        const active = activeCategory === cat.value;
+                                        return (
+                                            <Link
+                                                key={cat.value}
+                                                href={listHref({ ...current, category: cat.value, page: 1 })}
+                                                onClick={onLinkClick({ category: cat.value }, { scroll: false })}
+                                                aria-current={active ? 'page' : undefined}
+                                                className={`flex-shrink-0 px-4 py-3 text-sm border-b-2 -mb-px
+                                                    transition-colors duration-200 whitespace-nowrap
+                                                    ${active
+                                                        ? 'text-neutral-900 border-neutral-900 font-semibold'
+                                                        : 'text-neutral-600 border-transparent hover:text-neutral-900 hover:border-neutral-300 font-medium'
+                                                    }`}
+                                            >
+                                                {cat.label}
+                                            </Link>
+                                        );
+                                    })}
+                                </nav>
+                                {!loadError && (
+                                    <p className="hidden sm:block text-xs text-neutral-600 pb-3 flex-shrink-0">
+                                        {total} {total === 1 ? 'publicación' : 'publicaciones'}
+                                    </p>
+                                )}
                             </div>
-                            <p className="text-xs text-neutral-400 font-mono pb-3 flex-shrink-0">
-                                {loadError ? '' : `${total} ${total === 1 ? 'publicación' : 'publicaciones'}`}
-                            </p>
+                            {!loadError && (
+                                <p className="sm:hidden mt-3 text-xs text-neutral-600">
+                                    {total} {total === 1 ? 'publicación' : 'publicaciones'}
+                                </p>
+                            )}
+                            {(search || tag) && (
+                                <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-neutral-700">
+                                    {search && (
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-neutral-200">
+                                            Búsqueda: «{search}»
+                                            <button type="button" onClick={clearSearch} aria-label="Quitar búsqueda"
+                                                className="text-neutral-500 hover:text-neutral-900 cursor-pointer">
+                                                <LuX className="w-3.5 h-3.5" />
+                                            </button>
+                                        </span>
+                                    )}
+                                    {tag && (
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-neutral-200">
+                                            Etiqueta: #{tag}
+                                            <Link href={listHref({ ...current, tag: '', page: 1 })}
+                                                onClick={onLinkClick({ tag: '' }, { scroll: false })}
+                                                aria-label="Quitar etiqueta"
+                                                className="text-neutral-500 hover:text-neutral-900">
+                                                <LuX className="w-3.5 h-3.5" />
+                                            </Link>
+                                        </span>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -283,7 +350,7 @@ export default function BlogList({
                             <p className="text-neutral-600 text-sm max-w-xs leading-relaxed">
                                 El servidor no respondió. Revisa tu conexión e inténtalo de nuevo.
                             </p>
-                            <button type="button" onClick={onRetry}
+                            <button type="button" onClick={retry}
                                 className="mt-2 px-5 py-2.5 rounded-xl bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition-colors cursor-pointer">
                                 Reintentar
                             </button>
@@ -306,8 +373,8 @@ export default function BlogList({
                                 </p>
                             </div>
                             {isFiltered && (
-                                <button
-                                    onClick={() => { clearSearch(); onCategoryChange?.('all'); }}
+                                <button type="button"
+                                    onClick={() => { setSearchInput(''); go({ category: 'all', search: '', tag: '' }, { scroll: false }); }}
                                     className="text-sm text-brand-600 font-semibold hover:text-brand-700
                                         transition-colors cursor-pointer underline underline-offset-2">
                                     Limpiar filtros
@@ -343,51 +410,53 @@ export default function BlogList({
                                 </div>
                             )}
 
-                            {/* Paginación */}
+                            {/* Paginación: enlaces reales a ?pagina=N */}
                             {pages > 1 && (
-                                <div className="flex items-center justify-center gap-2 pt-6">
-                                    <button
-                                        onClick={() => onPageChange?.(page - 1)}
-                                        disabled={page <= 1}
-                                        className="h-10 w-10 rounded-xl bg-white border border-neutral-200
-                                            flex items-center justify-center text-neutral-500
-                                            hover:border-brand-400 hover:text-brand-600
-                                            disabled:opacity-30 disabled:cursor-not-allowed
-                                            transition-all cursor-pointer shadow-sm"
-                                    >
-                                        <LuChevronLeft className="w-4 h-4" />
-                                    </button>
-
-                                    <div className="flex items-center gap-1">
-                                        {Array.from({ length: Math.min(pages, 7) }, (_, i) => {
-                                            const p = i + 1;
-                                            return (
-                                                <button key={p} onClick={() => onPageChange?.(p)}
-                                                    className={`h-10 w-10 rounded-xl text-sm font-mono font-bold
-                                                        transition-all cursor-pointer shadow-sm
+                                <nav aria-label="Paginación" className="flex items-center justify-center gap-2 pt-6">
+                                    {page > 1 ? (
+                                        <Link href={listHref({ ...current, page: page - 1 })}
+                                            onClick={onLinkClick({ ...current, page: page - 1 })}
+                                            aria-label="Página anterior"
+                                            className="h-10 w-10 rounded-xl bg-white border border-neutral-200 flex items-center justify-center text-neutral-600 hover:border-brand-600 hover:text-brand-700 transition-colors">
+                                            <LuChevronLeft className="w-4 h-4" />
+                                        </Link>
+                                    ) : (
+                                        <span aria-hidden="true" className="h-10 w-10 rounded-xl border border-neutral-200 flex items-center justify-center text-neutral-300">
+                                            <LuChevronLeft className="w-4 h-4" />
+                                        </span>
+                                    )}
+                                    <ol className="flex items-center gap-1">
+                                        {pageItems(page, pages).map((p) => (typeof p === 'string' ? (
+                                            <li key={p} aria-hidden="true" className="w-6 text-center text-neutral-500">…</li>
+                                        ) : (
+                                            <li key={p}>
+                                                <Link href={listHref({ ...current, page: p })}
+                                                    onClick={onLinkClick({ ...current, page: p })}
+                                                    aria-label={`Página ${p}`}
+                                                    aria-current={p === page ? 'page' : undefined}
+                                                    className={`h-10 min-w-10 px-2 rounded-xl text-sm font-semibold tabular-nums flex items-center justify-center transition-colors
                                                         ${p === page
                                                             ? 'bg-neutral-900 text-white border border-neutral-900'
-                                                            : 'bg-white border border-neutral-200 text-neutral-500 hover:border-brand-400 hover:text-brand-600'
-                                                        }`}
-                                                >
+                                                            : 'bg-white border border-neutral-200 text-neutral-600 hover:border-brand-600 hover:text-brand-700'
+                                                        }`}>
                                                     {p}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-
-                                    <button
-                                        onClick={() => onPageChange?.(page + 1)}
-                                        disabled={page >= pages}
-                                        className="h-10 w-10 rounded-xl bg-white border border-neutral-200
-                                            flex items-center justify-center text-neutral-500
-                                            hover:border-brand-400 hover:text-brand-600
-                                            disabled:opacity-30 disabled:cursor-not-allowed
-                                            transition-all cursor-pointer shadow-sm"
-                                    >
-                                        <LuChevronRight className="w-4 h-4" />
-                                    </button>
-                                </div>
+                                                </Link>
+                                            </li>
+                                        )))}
+                                    </ol>
+                                    {page < pages ? (
+                                        <Link href={listHref({ ...current, page: page + 1 })}
+                                            onClick={onLinkClick({ ...current, page: page + 1 })}
+                                            aria-label="Página siguiente"
+                                            className="h-10 w-10 rounded-xl bg-white border border-neutral-200 flex items-center justify-center text-neutral-600 hover:border-brand-600 hover:text-brand-700 transition-colors">
+                                            <LuChevronRight className="w-4 h-4" />
+                                        </Link>
+                                    ) : (
+                                        <span aria-hidden="true" className="h-10 w-10 rounded-xl border border-neutral-200 flex items-center justify-center text-neutral-300">
+                                            <LuChevronRight className="w-4 h-4" />
+                                        </span>
+                                    )}
+                                </nav>
                             )}
                         </div>
                     )}

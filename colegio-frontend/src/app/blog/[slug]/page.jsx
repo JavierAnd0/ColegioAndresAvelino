@@ -92,6 +92,12 @@ const formatDateShort = (d) =>
         year: 'numeric', month: 'short', day: 'numeric',
     });
 
+// Proporciones que ofrece el editor (BlogEditor: cropRatios); cualquier otra cosa usa 16/9
+const IMAGE_RATIOS = ['16/9', '4/3', '3/2', '1/1'];
+const imageRatio = (r) => (IMAGE_RATIOS.includes(r) ? r.replace('/', ' / ') : '16 / 9');
+// Las proporciones altas a todo el ancho ocuparían toda la pantalla
+const isTall = (r) => r === '1/1' || r === '4/3';
+
 function capitalize(str) {
     return str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
 }
@@ -270,12 +276,14 @@ export default async function BlogPostPage({ params }) {
 
                             {/* Imagen destacada */}
                             {post.featuredImage?.url && (
-                                <div className="mb-9 rounded-2xl overflow-hidden bg-neutral-100">
+                                // La proporción es la que eligió el docente en el editor; reservar el
+                                // espacio evita que el texto salte cuando carga la imagen
+                                <div className={`mb-9 rounded-2xl overflow-hidden bg-neutral-100 ${isTall(post.featuredImage.cropRatio) ? 'max-w-[560px]' : ''}`}
+                                    style={{ aspectRatio: imageRatio(post.featuredImage.cropRatio) }}>
                                     <img
                                         src={post.featuredImage.url}
                                         alt={post.featuredImage.alt || post.title}
-                                        className="w-full object-cover"
-                                        style={{ maxHeight: '460px' }}
+                                        className="w-full h-full object-cover"
                                     />
                                 </div>
                             )}
@@ -288,13 +296,13 @@ export default async function BlogPostPage({ params }) {
                                 <div className="flex flex-wrap items-center gap-2 mt-12 pt-8 border-t border-neutral-100">
                                     <LuTag className="w-3.5 h-3.5 text-neutral-300 flex-shrink-0" />
                                     {post.tags.map((tag) => (
-                                        <span key={tag}
-                                            className="px-3 py-1 bg-neutral-50 text-neutral-500 text-xs
-                                                font-mono rounded-full border border-neutral-200
-                                                hover:border-brand-300 hover:text-brand-600
-                                                transition-colors cursor-default">
+                                        <Link key={tag} href={`/blog?etiqueta=${encodeURIComponent(tag)}`}
+                                            className="px-3 py-1 bg-neutral-50 text-neutral-700 text-xs
+                                                rounded-full border border-neutral-200
+                                                hover:border-brand-600 hover:text-brand-700
+                                                transition-colors">
                                             #{tag}
-                                        </span>
+                                        </Link>
                                     ))}
                                 </div>
                             )}
