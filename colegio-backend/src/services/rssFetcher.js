@@ -1,9 +1,9 @@
 import * as Sentry from '@sentry/node';
-import sanitizeHtml from 'sanitize-html';
 import Parser from 'rss-parser';
 import RssSource from '../models/rssSource.js';
 import Activity, { getWeekMonday } from '../models/activity.js';
 import { getActivityImagePool } from './imageSearch.js';
+import { stripHtml } from '../utils/stripHtml.js';
 
 const parser = new Parser({
     timeout: 15000,
@@ -41,15 +41,6 @@ function detectType(title, description, defaultType) {
         }
     }
     return defaultType || 'otro';
-}
-
-/**
- * Limpia HTML de un string usando un parser real (no regex).
- */
-function stripHtml(html) {
-    if (!html) return '';
-    const clean = sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} });
-    return clean.replace(/\s+/g, ' ').trim();
 }
 
 /**

@@ -4,7 +4,21 @@ import { ROLE_LEVEL } from '../middleware/auth.js';
 
 const VALID_CATEGORIES = ['academico', 'deportivo', 'cultural', 'reunion', 'festivo', 'otro'];
 
-// @desc    Obtener todos los eventos
+// Campos que se pueden cambiar al editar un evento
+const EDITABLE_FIELDS = [
+  'title', 'description', 'startDate', 'endDate', 'location',
+  'category', 'isAllDay', 'color', 'isPublic', 'participants',
+];
+
+// Colombia está siempre en UTC-5, sin horario de verano: su medianoche son las 05:00 UTC.
+// El servidor corre en UTC, así que el mes no se puede cortar con su hora local.
+const startOfMonthInColombia = (year, month) => new Date(Date.UTC(year, month - 1, 1, 5));
+
+// Los eventos privados solo los ven los administradores. req.user llega de optionalAuth:
+// es null si no hay sesión o si ya no es válida.
+const canSeePrivate = (user) => (ROLE_LEVEL[user?.role] || 0) >= ROLE_LEVEL['admin'];
+
+// @desc    Obtener todos los eventos (los privados, solo para administradores)
 // @route   GET /api/events
 // @access  Public
 export const getAllEvents = async (req, res) => {
@@ -24,19 +38,19 @@ export const getAllEvents = async (req, res) => {
       filters.category = category;
     }
 
-    if (isPublic !== undefined) {
+    if (!canSeePrivate(req.user)) {
+      filters.isPublic = true;
+    } else if (isPublic !== undefined) {
       filters.isPublic = isPublic === 'true';
     }
 
-    // Filtrar por rango de fechas
+    // Filtrar por rango de fechas. trusted() marca los operadores como propios:
+    // sin eso, sanitizeFilter los anula y la consulta falla.
     if (startDate || endDate) {
-      filters.startDate = {};
-      if (startDate) {
-        filters.startDate.$gte = new Date(startDate);
-      }
-      if (endDate) {
-        filters.startDate.$lte = new Date(endDate);
-      }
+      filters.startDate = mongoose.trusted({
+        ...(startDate && { $gte: new Date(startDate) }),
+        ...(endDate && { $lte: new Date(endDate) }),
+      });
     }
 
     // Obtener eventos
@@ -58,7 +72,7 @@ export const getAllEvents = async (req, res) => {
   }
 };
 
-// @desc    Obtener un evento por ID
+// @desc    Obtener un evento por ID (los privados, solo para administradores)
 // @route   GET /api/events/:id
 // @access  Public
 export const getEventById = async (req, res) => {
@@ -66,7 +80,8 @@ export const getEventById = async (req, res) => {
     const event = await Event.findById(req.params.id)
       .populate('createdBy', 'name email avatar');
 
-    if (!event) {
+    // Un privado responde igual que uno inexistente, para no revelar que existe
+    if (!event || (!event.isPublic && !canSeePrivate(req.user))) {
       return res.status(404).json({
         success: false,
         message: 'Evento no encontrado',
@@ -134,7 +149,7 @@ export const createEvent = async (req, res) => {
 // @access  Private (requiere autenticación)
 export const updateEvent = async (req, res) => {
   try {
-    let event = await Event.findById(req.params.id);
+    const event = await Event.findById(req.params.id);
 
     if (!event) {
       return res.status(404).json({
@@ -152,15 +167,11 @@ export const updateEvent = async (req, res) => {
     }
 
     // Actualizar el evento — solo campos permitidos para evitar inyección
-    const { title, description, startDate, endDate, location, category, isAllDay, color, isPublic, participants } = req.body;
-    event = await Event.findByIdAndUpdate(
-      req.params.id,
-      { $set: { title, description, startDate, endDate, location, category, isAllDay, color, isPublic, participants } },
-      {
-        new: true,
-        runValidators: true,
-      }
-    ).populate('createdBy', 'name email');
+    for (const field of EDITABLE_FIELDS) {
+      if (req.body[field] !== undefined) event[field] = req.body[field];
+    }
+    await event.save();
+    await event.populate('createdBy', 'name email');
 
     res.status(200).json({
       success: true,
@@ -322,11 +333,11 @@ export const getEventsByMonth = async (req, res) => {
     const monthNum = parseInt(month);
 
     // month llega como 1-12
-    const startOfMonth = new Date(yearNum, monthNum - 1, 1);
-    const endOfMonth = new Date(yearNum, monthNum, 0, 23, 59, 59);
-
     const events = await Event.find({
-      startDate: { $gte: startOfMonth, $lte: endOfMonth },
+      startDate: {
+        $gte: startOfMonthInColombia(yearNum, monthNum),
+        $lt: startOfMonthInColombia(yearNum, monthNum + 1),
+      },
       isPublic: true,
     })
       .populate('createdBy', 'name email')

@@ -2,8 +2,9 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from '@jest/glob
 import request from 'supertest';
 import app from '../../app.js';
 import Event from '../../models/event.js';
+import User from '../../models/user.js';
 import { setupDB, clearDB, closeDB } from '../setup.js';
-import { createAdminUser, createTestUser, createEditorUser } from '../helpers/auth.js';
+import { createAdminUser, createTestUser, createEditorUser, generateExpiredToken } from '../helpers/auth.js';
 import { validEvent, privateEvent, pastEvent } from '../helpers/fixtures.js';
 
 process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only';
@@ -58,6 +59,26 @@ describe('Events API - /api/events', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.data.every(e => e.isPublic === true)).toBe(true);
+    });
+
+    it('debería filtrar por rango de fechas', async () => {
+      const { user } = await createAdminUser();
+      for (const day of ['05', '15', '25']) {
+        await Event.create(validEvent(user._id, {
+          title: `Día ${day}`,
+          startDate: `2026-05-${day}T13:00:00.000Z`,
+          endDate: `2026-05-${day}T15:00:00.000Z`,
+        }));
+      }
+
+      const desde = await request(app).get('/api/events?startDate=2026-05-10T00:00:00.000Z');
+      const rango = await request(app)
+        .get('/api/events?startDate=2026-05-10T00:00:00.000Z&endDate=2026-05-20T00:00:00.000Z');
+
+      expect(desde.status).toBe(200);
+      expect(desde.body.data.map(e => e.title)).toEqual(['Día 15', 'Día 25']);
+      expect(rango.status).toBe(200);
+      expect(rango.body.data.map(e => e.title)).toEqual(['Día 15']);
     });
   });
 
@@ -143,6 +164,70 @@ describe('Events API - /api/events', () => {
       const res = await request(app).get('/api/events/id-invalido');
 
       expect(res.status).toBe(400);
+    });
+  });
+
+  // ==========================================
+  // Eventos privados: solo para administradores con la sesión vigente
+  // ==========================================
+  describe('Eventos privados', () => {
+    const crearAmbos = async (userId) => {
+      await Event.create(validEvent(userId, { title: 'Público' }));
+      return Event.create(privateEvent(userId, { title: 'Privado' }));
+    };
+
+    const pedir = (url, token) => {
+      const req = request(app).get(url);
+      return token ? req.set('Authorization', `Bearer ${token}`) : req;
+    };
+
+    const titulos = (res) => res.body.data.map(e => e.title).sort();
+
+    // Nadie de esta lista debe ver los privados
+    const sinAcceso = {
+      'un visitante sin sesión': async () => null,
+      'un token inválido': async () => 'token-invalido',
+      'un token vencido': async (user) => generateExpiredToken(user._id),
+      'una cuenta desactivada': async (user, token) => {
+        await User.updateOne({ _id: user._id }, { isActive: false });
+        return token;
+      },
+      'un token anterior al cambio de contraseña': async (user, token) => {
+        await User.updateOne({ _id: user._id }, { passwordChangedAt: new Date(Date.now() + 60000) });
+        return token;
+      },
+    };
+
+    it.each(Object.keys(sinAcceso))('no debería mostrarlos a %s', async (caso) => {
+      const { user, token } = await createAdminUser();
+      const privado = await crearAmbos(user._id);
+      const credencial = await sinAcceso[caso](user, token);
+
+      const lista = await pedir('/api/events', credencial);
+      const filtrada = await pedir('/api/events?isPublic=false', credencial);
+      const detalle = await pedir(`/api/events/${privado._id}`, credencial);
+
+      expect(lista.status).toBe(200);
+      expect(titulos(lista)).toEqual(['Público']);
+      expect(filtrada.status).toBe(200);
+      expect(titulos(filtrada)).not.toContain('Privado');
+      expect(detalle.status).toBe(404);
+      expect(detalle.body.message).toBe('Evento no encontrado');
+      expect(detalle.body.data).toBeUndefined();
+    });
+
+    it.each(['admin', 'superadmin'])('debería mostrarlos a un %s', async (role) => {
+      const { user, token } = await createTestUser({ role });
+      const privado = await crearAmbos(user._id);
+
+      const lista = await pedir('/api/events', token);
+      const filtrada = await pedir('/api/events?isPublic=false', token);
+      const detalle = await pedir(`/api/events/${privado._id}`, token);
+
+      expect(titulos(lista)).toEqual(['Privado', 'Público']);
+      expect(titulos(filtrada)).toEqual(['Privado']);
+      expect(detalle.status).toBe(200);
+      expect(detalle.body.data.title).toBe('Privado');
     });
   });
 
@@ -290,6 +375,54 @@ describe('Events API - /api/events', () => {
 
       expect(res.status).toBe(404);
     });
+
+    describe('fechas', () => {
+      const startDate = '2026-05-15T13:00:00.000Z';
+      const endDate = '2026-05-15T15:00:00.000Z';
+
+      async function putEvent(body) {
+        const { user, token } = await createAdminUser();
+        const event = await Event.create(validEvent(user._id, { startDate, endDate }));
+        const res = await request(app)
+          .put(`/api/events/${event._id}`)
+          .set('Authorization', `Bearer ${token}`)
+          .send(body);
+        return { res, saved: await Event.findById(event._id) };
+      }
+
+      it('debería aceptar el formulario completo, con inicio y fin', async () => {
+        const { res, saved } = await putEvent({
+          title: 'Nuevo título',
+          startDate: '2026-06-01T13:00:00.000Z',
+          endDate: '2026-06-01T14:00:00.000Z',
+        });
+
+        expect(res.status).toBe(200);
+        expect(res.body.data.title).toBe('Nuevo título');
+        expect(saved.startDate.toISOString()).toBe('2026-06-01T13:00:00.000Z');
+        expect(saved.endDate.toISOString()).toBe('2026-06-01T14:00:00.000Z');
+      });
+
+      it('no debería borrar los campos que no se envían', async () => {
+        const { res, saved } = await putEvent({ title: 'Solo título' });
+
+        expect(res.status).toBe(200);
+        expect(saved.description).toBeTruthy();
+        expect(saved.startDate.toISOString()).toBe(startDate);
+      });
+
+      it.each([
+        ['un fin anterior al inicio guardado', { endDate: '2026-05-14T15:00:00.000Z' }],
+        ['un inicio posterior al fin guardado', { startDate: '2026-05-16T13:00:00.000Z' }],
+      ])('debería rechazar %s', async (_, body) => {
+        const { res, saved } = await putEvent(body);
+
+        expect(res.status).toBe(400);
+        expect(res.body.errors).toEqual(['La fecha de fin debe ser posterior a la fecha de inicio']);
+        expect(saved.startDate.toISOString()).toBe(startDate);
+        expect(saved.endDate.toISOString()).toBe(endDate);
+      });
+    });
   });
 
   // ==========================================
@@ -371,6 +504,35 @@ describe('Events API - /api/events', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.count).toBeGreaterThanOrEqual(1);
+    });
+
+    it('debería cortar el mes con la hora de Colombia', async () => {
+      const { user } = await createAdminUser();
+      const events = {
+        'Abril 30, 11:30 p. m.': '2026-05-01T04:30:00.000Z',
+        'Mayo 1, 12:00 a. m.': '2026-05-01T05:00:00.000Z',
+        'Mayo 31, 11:30 p. m.': '2026-06-01T04:30:00.000Z',
+        'Junio 1, 12:00 a. m.': '2026-06-01T05:00:00.000Z',
+      };
+      for (const [title, date] of Object.entries(events)) {
+        await Event.create(validEvent(user._id, { title, startDate: date, endDate: date }));
+      }
+
+      const res = await request(app).get('/api/events/month/2026/5');
+
+      expect(res.body.data.map(e => e.title)).toEqual(['Mayo 1, 12:00 a. m.', 'Mayo 31, 11:30 p. m.']);
+    });
+
+    it('debería incluir el 31 de diciembre por la noche', async () => {
+      const { user } = await createAdminUser();
+      const date = '2027-01-01T03:00:00.000Z'; // 31 de diciembre, 10:00 p. m. en Colombia
+      await Event.create(validEvent(user._id, { startDate: date, endDate: date }));
+
+      const dic = await request(app).get('/api/events/month/2026/12');
+      const ene = await request(app).get('/api/events/month/2027/1');
+
+      expect(dic.body.count).toBe(1);
+      expect(ene.body.count).toBe(0);
     });
   });
 });

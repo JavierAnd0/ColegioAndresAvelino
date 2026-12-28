@@ -109,11 +109,10 @@ activitySchema.virtual('isNew').get(function () {
 });
 
 // Pre-save: calcular weekOf si no está definido
-activitySchema.pre('save', function (next) {
+activitySchema.pre('save', function () {
     if (!this.weekOf) {
         this.weekOf = getWeekMonday(new Date());
     }
-    next();
 });
 
 // Helper: obtener el lunes de la semana ISO

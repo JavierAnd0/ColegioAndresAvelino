@@ -46,7 +46,7 @@ export const updatePeriod = async (req, res) => {
         const period = await Period.findByIdAndUpdate(
             req.params.id,
             { $set: { name, year } },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
         if (!period) return res.status(404).json({ success: false, message: 'Periodo no encontrado' });
         res.json({ success: true, data: period });
@@ -67,7 +67,7 @@ export const activatePeriod = async (req, res) => {
         const period = await Period.findByIdAndUpdate(
             req.params.id,
             { $set: { isActive: true } },
-            { new: true }
+            { returnDocument: 'after' }
         );
         if (!period) return res.status(404).json({ success: false, message: 'Periodo no encontrado' });
         res.json({ success: true, data: period });

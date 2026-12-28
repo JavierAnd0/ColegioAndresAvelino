@@ -21,12 +21,6 @@ const eventSchema = new mongoose.Schema(
     endDate: {
       type: Date,
       required: [true, 'La fecha de fin es obligatoria'],
-      validate: {
-        validator: function(value) {
-          return value >= this.startDate;
-        },
-        message: 'La fecha de fin debe ser posterior a la fecha de inicio',
-      },
     },
     location: {
       type: String,
@@ -89,13 +83,12 @@ eventSchema.virtual('isActive').get(function() {
 eventSchema.set('toJSON', { virtuals: true });
 eventSchema.set('toObject', { virtuals: true });
 
-// Middleware pre-save para validaciones adicionales
-eventSchema.pre('save', function(next) {
-  // Asegurar que startDate es antes que endDate
+// El fin no puede ser anterior al inicio. Compara dos campos, así que solo funciona
+// sobre el documento completo: para actualizar hay que usar save(), no findByIdAndUpdate().
+eventSchema.pre('validate', function() {
   if (this.startDate > this.endDate) {
-    return next(new Error('La fecha de inicio debe ser anterior a la fecha de fin'));
+    this.invalidate('endDate', 'La fecha de fin debe ser posterior a la fecha de inicio', this.endDate);
   }
-  next();
 });
 
 const Event = mongoose.model('Event', eventSchema);

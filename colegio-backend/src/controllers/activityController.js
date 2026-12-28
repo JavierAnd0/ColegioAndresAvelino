@@ -157,7 +157,7 @@ export const updateActivity = async (req, res) => {
         }
 
         const activity = await Activity.findByIdAndUpdate(req.params.id, { $set: updateData }, {
-            new: true,
+            returnDocument: 'after',
             runValidators: true,
         });
         if (!activity) {
@@ -198,7 +198,7 @@ export const approveActivity = async (req, res) => {
         const activity = await Activity.findByIdAndUpdate(
             req.params.id,
             { status: 'approved' },
-            { new: true }
+            { returnDocument: 'after' }
         );
         if (!activity) {
             return res.status(404).json({ success: false, message: 'Actividad no encontrada' });
@@ -218,7 +218,7 @@ export const rejectActivity = async (req, res) => {
         const activity = await Activity.findByIdAndUpdate(
             req.params.id,
             { status: 'rejected' },
-            { new: true }
+            { returnDocument: 'after' }
         );
         if (!activity) {
             return res.status(404).json({ success: false, message: 'Actividad no encontrada' });
@@ -325,7 +325,7 @@ export const updateRssSource = async (req, res) => {
     try {
         const { name, url, defaultType, defaultGrades, isActive } = req.body;
         const source = await RssSource.findByIdAndUpdate(req.params.id, { $set: { name, url, defaultType, defaultGrades, isActive } }, {
-            new: true,
+            returnDocument: 'after',
             runValidators: true,
         });
         if (!source) {

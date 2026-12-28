@@ -55,7 +55,7 @@ export const updateSlide = async (req, res) => {
         const slide = await HeroSlide.findByIdAndUpdate(
             req.params.id,
             { $set: { image, title, subtitle, order, active } },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
         if (!slide) return res.status(404).json({ success: false, message: 'Slide no encontrado' });
         res.json({ success: true, data: slide });

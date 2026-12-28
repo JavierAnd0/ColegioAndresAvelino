@@ -26,7 +26,7 @@ router.get('/', validateEventQuery, optionalAuth, getAllEvents);
 router.get('/upcoming', getUpcomingEvents);
 router.get('/category/:category', validateEventCategory, getEventsByCategory);
 router.get('/month/:year/:month', validateEventMonth, getEventsByMonth);
-router.get('/:id', validateObjectId, getEventById);
+router.get('/:id', validateObjectId, optionalAuth, getEventById);
 
 // Rutas privadas (requieren autenticación)
 router.post('/', protect, authorize('admin'), validateCreateEvent, createEvent);

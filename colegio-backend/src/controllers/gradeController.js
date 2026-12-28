@@ -54,7 +54,7 @@ export const updateGrade = async (req, res) => {
     try {
         const { name, order, jornada, isActive } = req.body;
         const grade = await Grade.findByIdAndUpdate(req.params.id, { $set: { name, order, jornada, isActive } }, {
-            new: true,
+            returnDocument: 'after',
             runValidators: true,
         });
         if (!grade) {

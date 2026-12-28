@@ -241,7 +241,7 @@ export const updatePost = async (req, res) => {
       req.params.id,
       { $set: updateData },
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
       }
     ).populate('author', 'name email avatar');
