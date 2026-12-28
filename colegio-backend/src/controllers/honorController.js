@@ -67,7 +67,7 @@ export const updateHonorEntry = async (req, res) => {
         const entry = await HonorEntry.findByIdAndUpdate(
             req.params.id,
             { $set: { grade, period, position, studentName, jornada, photo } },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         )
             .populate('grade', 'name order')
             .populate('period', 'name year')

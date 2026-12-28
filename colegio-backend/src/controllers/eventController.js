@@ -157,7 +157,7 @@ export const updateEvent = async (req, res) => {
       req.params.id,
       { $set: { title, description, startDate, endDate, location, category, isAllDay, color, isPublic, participants } },
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
       }
     ).populate('createdBy', 'name email');

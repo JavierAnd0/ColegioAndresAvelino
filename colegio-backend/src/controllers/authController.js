@@ -187,7 +187,7 @@ export const updateProfile = async (req, res) => {
       req.user.id,
       { $set: updates },
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
       }
     );
@@ -355,7 +355,7 @@ export const updateUser = async (req, res) => {
     }
 
     const updated = await User.findByIdAndUpdate(req.params.id, { $set: updates }, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     }).select('-password');
 

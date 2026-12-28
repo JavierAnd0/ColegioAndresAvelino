@@ -90,12 +90,11 @@ eventSchema.set('toJSON', { virtuals: true });
 eventSchema.set('toObject', { virtuals: true });
 
 // Middleware pre-save para validaciones adicionales
-eventSchema.pre('save', function(next) {
+eventSchema.pre('save', function() {
   // Asegurar que startDate es antes que endDate
   if (this.startDate > this.endDate) {
-    return next(new Error('La fecha de inicio debe ser anterior a la fecha de fin'));
+    throw new Error('La fecha de inicio debe ser anterior a la fecha de fin');
   }
-  next();
 });
 
 const Event = mongoose.model('Event', eventSchema);

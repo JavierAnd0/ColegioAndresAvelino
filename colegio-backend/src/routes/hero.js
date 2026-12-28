@@ -21,7 +21,7 @@ router.put('/', protect, authorize('admin'), async (req, res) => {
         const doc = await HeroSettings.findByIdAndUpdate(
             'hero',
             { $set: { image } },
-            { new: true, upsert: true, setDefaultsOnInsert: true }
+            { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true }
         );
         res.json({ success: true, data: doc });
     } catch {

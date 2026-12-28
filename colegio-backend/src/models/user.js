@@ -102,34 +102,27 @@ userSchema.set('toJSON', {
 userSchema.set('toObject', { virtuals: true });
 
 // Middleware pre-save: Hashear contraseña
-userSchema.pre('save', async function(next) {
+userSchema.pre('save', async function() {
   // Solo hashear si la contraseña fue modificada
   if (!this.isModified('password')) {
-    return next();
+    return;
   }
-  
-  try {
-    // Generar salt y hashear contraseña
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-    
-    // Si la contraseña cambió (no es creación), actualizar passwordChangedAt
-    if (!this.isNew) {
-      this.passwordChangedAt = Date.now() - 1000; // Restar 1 seg para asegurar que el token JWT sea posterior
-    }
-    
-    next();
-  } catch (error) {
-    next(error);
+
+  // Generar salt y hashear contraseña
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
+
+  // Si la contraseña cambió (no es creación), actualizar passwordChangedAt
+  if (!this.isNew) {
+    this.passwordChangedAt = Date.now() - 1000; // Restar 1 seg para asegurar que el token JWT sea posterior
   }
 });
 
 // Middleware pre-save: Convertir email a minúsculas
-userSchema.pre('save', function(next) {
+userSchema.pre('save', function() {
   if (this.isModified('email')) {
     this.email = this.email.toLowerCase();
   }
-  next();
 });
 
 // Método de instancia: Comparar contraseñas

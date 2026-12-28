@@ -123,7 +123,7 @@ blogPostSchema.set('toJSON', { virtuals: true });
 blogPostSchema.set('toObject', { virtuals: true });
 
 // Middleware pre-save: Generar slug automáticamente si no existe
-blogPostSchema.pre('save', function(next) {
+blogPostSchema.pre('save', function() {
   if (!this.slug) {
     // Crear slug desde el título
     this.slug = this.title
@@ -140,19 +140,16 @@ blogPostSchema.pre('save', function(next) {
   if (this.status === 'publicado' && !this.publishedAt) {
     this.publishedAt = new Date();
   }
-  
-  next();
 });
 
 // Middleware pre-save: Generar SEO automático si no existe
-blogPostSchema.pre('save', function(next) {
+blogPostSchema.pre('save', function() {
   if (!this.seo.metaTitle) {
     this.seo.metaTitle = this.title.substring(0, 60);
   }
   if (!this.seo.metaDescription) {
     this.seo.metaDescription = this.excerpt.substring(0, 160);
   }
-  next();
 });
 
 // Método de instancia para incrementar vistas

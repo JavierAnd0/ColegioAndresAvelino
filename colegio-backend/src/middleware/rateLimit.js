@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 // Rate limiter para login - previene ataques de fuerza bruta
 // 10 intentos por IP cada 15 minutos
