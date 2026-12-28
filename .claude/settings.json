@@ -1,0 +1,11 @@
+{
+  "enabledPlugins": {
+    "cockroachdb@synced": false,
+    "brightdata-plugin@synced": false,
+    "pickedjobs@synced": false,
+    "cowork-plugin-management@synced": false,
+    "productivity@synced": false,
+    "design-skills@synced": false,
+    "figma@synced": false
+  }
+}
