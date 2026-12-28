@@ -7,6 +7,8 @@ export default async function sitemap() {
         { url: siteUrl,                   priority: 1.0,  changeFrequency: 'weekly' },
         { url: `${siteUrl}/actividades`,  priority: 0.8,  changeFrequency: 'weekly' },
         { url: `${siteUrl}/blog`,         priority: 0.8,  changeFrequency: 'daily'  },
+        { url: `${siteUrl}/calendario`,   priority: 0.7,  changeFrequency: 'weekly' },
+        { url: `${siteUrl}/cuadro-honor`, priority: 0.6,  changeFrequency: 'monthly'},
         { url: `${siteUrl}/nosotros`,     priority: 0.6,  changeFrequency: 'monthly'},
         { url: `${siteUrl}/contacto`,     priority: 0.6,  changeFrequency: 'monthly'},
     ].map(r => ({ ...r, lastModified: new Date() }));

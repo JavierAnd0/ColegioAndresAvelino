@@ -39,15 +39,17 @@ export default function AlertMessage({
   const style = types[type] || types.info;
 
   return (
-    <div className={`flex items-start gap-3 p-4 rounded-lg border ${style.container} ${className}`}>
-      <style.Icon className="w-5 h-5 flex-shrink-0" />
+    <div role={type === 'error' ? 'alert' : 'status'} className={`flex items-start gap-3 p-4 rounded-lg border ${style.container} ${className}`}>
+      <style.Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0" />
       <p className="text-sm font-medium flex-1">{message}</p>
       {onClose && (
         <button
+          type="button"
+          aria-label="Cerrar aviso"
           onClick={onClose}
           className="text-current opacity-60 hover:opacity-100 transition-opacity flex-shrink-0 cursor-pointer"
         >
-          <LuX className="w-4 h-4" />
+          <LuX aria-hidden="true" className="w-4 h-4" />
         </button>
       )}
     </div>

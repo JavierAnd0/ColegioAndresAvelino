@@ -1,201 +1,128 @@
 'use client';
 import { useState, useEffect } from 'react';
 import CategoryFilter from '@/components/molecules/CategoryFilter';
-import Heading from '@/components/atoms/Typography/Heading';
-import Paragraph from '@/components/atoms/Typography/Paragraph';
-import Button from '@/components/atoms/Button';
-import EventCardSkeleton from '@/components/molecules/EventCardSkeleton';
+import LoadError from '@/components/molecules/LoadError';
 import CalendarGrid from '@/components/organisms/CalendarGrid';
 import EventTimeline from '@/components/organisms/EventTimeline';
+import { eventCategories, eventCategory, MONTHS } from '@/lib/events';
+import { LuCalendarDays, LuChevronLeft, LuChevronRight, LuList } from 'react-icons/lu';
 
-const eventCategories = [
-    { value: 'academico', label: 'Académico' },
-    { value: 'deportivo', label: 'Deportivo' },
-    { value: 'cultural', label: 'Cultural' },
-    { value: 'reunion', label: 'Reuniones' },
-    { value: 'festivo', label: 'Festivos' },
+const VIEW_KEY = 'eventCalendarView';
+const VIEWS = [
+    { key: 'grid', label: 'Mes', Icon: LuCalendarDays },
+    { key: 'list', label: 'Lista', Icon: LuList },
 ];
 
-const MONTHS = [
-    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-];
+const navButton = `h-10 w-10 rounded-lg flex items-center justify-center text-neutral-700
+    hover:bg-neutral-100 hover:text-neutral-900 transition-colors cursor-pointer`;
 
-function ViewToggle({ viewMode, onChange }) {
-    return (
-        <div className="flex items-center bg-neutral-100 rounded-lg p-0.5">
-            <button
-                onClick={() => onChange('grid')}
-                className={`
-                    flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-medium transition-all duration-200
-                    ${viewMode === 'grid'
-                        ? 'bg-white text-neutral-900 shadow-sm'
-                        : 'text-neutral-500 hover:text-neutral-700'
-                    }
-                `}
-            >
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <rect x="1" y="1" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.5" />
-                    <rect x="8" y="1" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.5" />
-                    <rect x="1" y="8" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.5" />
-                    <rect x="8" y="8" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-                Grilla
-            </button>
-            <button
-                onClick={() => onChange('list')}
-                className={`
-                    flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-medium transition-all duration-200
-                    ${viewMode === 'list'
-                        ? 'bg-white text-neutral-900 shadow-sm'
-                        : 'text-neutral-500 hover:text-neutral-700'
-                    }
-                `}
-            >
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <path d="M1 3h12M1 7h12M1 11h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
-                Timeline
-            </button>
-        </div>
-    );
-}
-
+/** `month` va de 0 a 11, como en Date. */
 export default function EventCalendar({
     events = [],
+    month,
+    year,
     loading = false,
-    onCategoryChange,
+    loadError = false,
+    onRetry,
     onMonthChange,
-    activeCategory = 'all',
 }) {
-    const now = new Date();
-    const [currentMonth, setCurrentMonth] = useState(now.getMonth());
-    const [currentYear, setCurrentYear] = useState(now.getFullYear());
     const [viewMode, setViewMode] = useState('grid');
+    const [category, setCategory] = useState('all');
 
-    // Restore view mode from localStorage
     useEffect(() => {
-        const saved = localStorage.getItem('eventCalendarView');
-        if (saved === 'grid' || saved === 'list') {
-            setViewMode(saved);
-        }
+        const saved = localStorage.getItem(VIEW_KEY);
+        if (VIEWS.some((v) => v.key === saved)) setViewMode(saved);
     }, []);
 
     const handleViewChange = (mode) => {
         setViewMode(mode);
-        localStorage.setItem('eventCalendarView', mode);
+        localStorage.setItem(VIEW_KEY, mode);
     };
 
-    const handlePrevMonth = () => {
-        if (currentMonth === 0) {
-            setCurrentMonth(11);
-            setCurrentYear(y => y - 1);
-            onMonthChange?.(11, currentYear - 1);
-        } else {
-            setCurrentMonth(m => m - 1);
-            onMonthChange?.(currentMonth - 1, currentYear);
-        }
+    const goTo = (offset) => {
+        const d = new Date(year, month + offset, 1);
+        onMonthChange(d.getFullYear(), d.getMonth());
     };
 
-    const handleNextMonth = () => {
-        if (currentMonth === 11) {
-            setCurrentMonth(0);
-            setCurrentYear(y => y + 1);
-            onMonthChange?.(0, currentYear + 1);
-        } else {
-            setCurrentMonth(m => m + 1);
-            onMonthChange?.(currentMonth + 1, currentYear);
-        }
-    };
+    const now = new Date();
+    const isThisMonth = month === now.getMonth() && year === now.getFullYear();
+    const monthName = MONTHS[month].toLowerCase();
+    const visible = category === 'all' ? events : events.filter((e) => eventCategory(e.category).value === category);
+
+    let summary = `${visible.length} ${visible.length === 1 ? 'evento' : 'eventos'} en ${monthName}`;
+    if (loading) summary = 'Cargando eventos…';
+    else if (events.length === 0) summary = `No hay eventos programados en ${monthName}.`;
+    else if (visible.length === 0) summary = `Ningún evento de esta categoría en ${monthName}.`;
 
     return (
-        <section className="max-w-6xl mx-auto px-4 py-12">
-
-            {/* Header del calendario */}
-            <div className="flex flex-col gap-6 mb-8">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <span className="text-xs font-mono font-bold text-brand-600 uppercase tracking-widest block mb-1">
-                            Agenda mensual
-                        </span>
-                        <Heading level="h2">Eventos</Heading>
-                    </div>
-
-                    <div className="flex items-center gap-3 flex-wrap">
-                        {/* Toggle de vista */}
-                        <ViewToggle viewMode={viewMode} onChange={handleViewChange} />
-
-                        {/* Navegación de mes */}
-                        <div className="flex items-center gap-2 bg-white border border-neutral-200 rounded-xl p-1">
-                            <button
-                                onClick={handlePrevMonth}
-                                className="h-8 w-8 rounded-lg flex items-center justify-center text-neutral-500
-                                    hover:bg-neutral-100 hover:text-neutral-900 transition-colors cursor-pointer"
-                            >
-                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                    <path d="M10 4l-4 4 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                            </button>
-                            <span className="font-mono text-sm font-bold text-neutral-900 min-w-36 text-center">
-                                {MONTHS[currentMonth]} {currentYear}
-                            </span>
-                            <button
-                                onClick={handleNextMonth}
-                                className="h-8 w-8 rounded-lg flex items-center justify-center text-neutral-500
-                                    hover:bg-neutral-100 hover:text-neutral-900 transition-colors cursor-pointer"
-                            >
-                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                    <path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
+        <section className="max-w-6xl mx-auto px-4 pt-8 pb-20">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 mb-5">
+                <div className="flex items-center gap-1 -ml-2">
+                    <button type="button" onClick={() => goTo(-1)} aria-label="Mes anterior" className={navButton}>
+                        <LuChevronLeft aria-hidden="true" className="w-5 h-5" />
+                    </button>
+                    <button type="button" onClick={() => goTo(1)} aria-label="Mes siguiente" className={navButton}>
+                        <LuChevronRight aria-hidden="true" className="w-5 h-5" />
+                    </button>
+                    <h2 aria-live="polite" className="font-display text-2xl md:text-3xl font-bold text-neutral-900 ml-1">
+                        {MONTHS[month]} {year}
+                    </h2>
                 </div>
 
-                {/* Filtro de categorías */}
-                <CategoryFilter
-                    categories={eventCategories}
-                    activeCategory={activeCategory}
-                    onCategoryChange={onCategoryChange}
-                />
+                <div className="flex items-center gap-3">
+                    <button
+                        type="button"
+                        disabled={isThisMonth}
+                        onClick={() => onMonthChange(now.getFullYear(), now.getMonth())}
+                        className="h-11 px-4 rounded-xl border border-neutral-300 text-sm font-semibold text-neutral-800 hover:bg-neutral-100
+                            transition-colors cursor-pointer disabled:cursor-default disabled:text-neutral-400 disabled:border-neutral-200 disabled:hover:bg-transparent"
+                    >
+                        Mes actual
+                    </button>
+                    <div className="flex items-center bg-neutral-100 rounded-xl p-1">
+                        {VIEWS.map(({ key, label, Icon }) => (
+                            <button
+                                key={key}
+                                type="button"
+                                aria-pressed={viewMode === key}
+                                onClick={() => handleViewChange(key)}
+                                className={`h-9 flex items-center gap-1.5 px-3 rounded-lg text-sm font-semibold transition-colors cursor-pointer
+                                    ${viewMode === key ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-600 hover:text-neutral-900'}`}
+                            >
+                                <Icon aria-hidden="true" className="w-4 h-4" />
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
             </div>
 
-            {/* Estado de carga */}
-            {loading && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                        <EventCardSkeleton key={i} variant="full" />
-                    ))}
-                </div>
-            )}
+            <CategoryFilter categories={eventCategories} activeCategory={category} onCategoryChange={setCategory} />
 
-            {/* Contenido principal */}
-            {!loading && (
+            {loadError ? (
+                <LoadError title="No pudimos cargar los eventos" onRetry={onRetry} />
+            ) : (
                 <>
-                    {/* Contador de eventos */}
-                    {events.length > 0 && (
-                        <Paragraph color="muted" className="mb-4">
-                            {events.length} {events.length === 1 ? 'evento' : 'eventos'} en {MONTHS[currentMonth]}
-                        </Paragraph>
-                    )}
-
-                    {/* Vista de grilla */}
-                    {viewMode === 'grid' && (
-                        <CalendarGrid
-                            events={events}
-                            currentMonth={currentMonth}
-                            currentYear={currentYear}
-                        />
-                    )}
-
-                    {/* Vista de timeline */}
-                    {viewMode === 'list' && (
-                        <EventTimeline
-                            events={events}
-                            currentMonth={currentMonth}
-                            currentYear={currentYear}
-                        />
-                    )}
+                    <p role="status" className="mt-5 mb-3 text-sm text-neutral-600">
+                        {summary}
+                        {!loading && events.length > 0 && category !== 'all' && (
+                            <>
+                                {' '}
+                                <button type="button" onClick={() => setCategory('all')}
+                                    className="font-semibold text-brand-700 underline underline-offset-2 cursor-pointer">
+                                    Ver todos
+                                </button>
+                            </>
+                        )}
+                    </p>
+                    {/* El calendario no se quita al cargar: la página no salta al cambiar de mes */}
+                    <div aria-busy={loading} className={`transition-opacity ${loading ? 'opacity-60' : ''}`}>
+                        {viewMode === 'grid' ? (
+                            <CalendarGrid key={`${year}-${month}`} events={visible} currentMonth={month} currentYear={year} />
+                        ) : (
+                            visible.length > 0 && <EventTimeline events={visible} />
+                        )}
+                    </div>
                 </>
             )}
         </section>

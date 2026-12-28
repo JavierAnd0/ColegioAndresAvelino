@@ -2,74 +2,62 @@
 import * as Sentry from '@sentry/nextjs';
 import { useState, useEffect } from 'react';
 import MainLayout from '@/components/templates/MainLayout';
+import PageHero from '@/components/molecules/PageHero';
 import EventCalendar from '@/components/organisms/EventCalendar';
 import { eventService } from '@/services/eventService';
 
 export default function CalendarioPage() {
-    const now = new Date();
-    const [month, setMonth] = useState(now.getMonth() + 1);
-    const [year, setYear] = useState(now.getFullYear());
+    // El mes se fija en el navegador: el HTML se genera al publicar el sitio y
+    // traería el mes de ese día, no el de hoy.
+    const [period, setPeriod] = useState(null); // { year, month } con month de 0 a 11
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [activeCategory, setCategory] = useState('all');
+    const [loadError, setLoadError] = useState(false);
+    const [reloadKey, setReloadKey] = useState(0);
 
-    const fetchEvents = async (y, m) => {
+    useEffect(() => {
+        const now = new Date();
+        setPeriod({ year: now.getFullYear(), month: now.getMonth() });
+    }, []);
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey vuelve a pedir los eventos al pulsar Reintentar
+    useEffect(() => {
+        if (!period) return;
+        // Si se cambia de mes antes de que llegue la respuesta, la anterior se descarta
+        let current = true;
         setLoading(true);
-        try {
-            const data = await eventService.getByMonth(y, m);
-            let filtered = data.data || [];
-            if (activeCategory !== 'all') {
-                filtered = filtered.filter(e => e.category === activeCategory);
-            }
-            setEvents(filtered);
-        } catch (error) {
-            Sentry.captureException(error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => { fetchEvents(year, month); }, [month, year, activeCategory]);
-
-    const handleMonthChange = (monthIndex, newYear) => {
-        setMonth(monthIndex + 1);
-        setYear(newYear);
-    };
+        setLoadError(false);
+        setEvents([]);
+        eventService.getByMonth(period.year, period.month + 1)
+            .then((res) => { if (current) setEvents(res.data || []); })
+            .catch((error) => {
+                Sentry.captureException(error);
+                if (current) setLoadError(true);
+            })
+            .finally(() => { if (current) setLoading(false); });
+        return () => { current = false; };
+    }, [period, reloadKey]);
 
     return (
         <MainLayout>
-            {/* ── Hero ── */}
-            <section className="relative bg-neutral-950 overflow-hidden py-24">
-                <div className="absolute inset-0 dot-pattern opacity-10 pointer-events-none" />
-                <div className="absolute -top-32 -right-32 w-96 h-96 bg-brand-900 opacity-20 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-yellow-900 opacity-10 rounded-full blur-3xl pointer-events-none" />
-
-                <div className="max-w-6xl mx-auto px-4 relative z-10">
-                    <span className="text-xs font-mono font-bold text-brand-400 uppercase tracking-widest block mb-4">
-                        Agenda institucional
-                    </span>
-                    <h1 className="font-display text-5xl md:text-6xl font-black text-white mb-5">
-                        Calendario de <span className="gradient-text">Eventos</span>
-                    </h1>
-                    <p className="text-neutral-400 text-lg max-w-xl">
-                        Consulta todos los eventos, reuniones y actividades programadas por nuestra institución.
-                    </p>
-                </div>
-
-                <div className="absolute bottom-0 left-0 right-0 pointer-events-none leading-[0]">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 60" className="w-full fill-white">
-                        <path d="M0,60 L0,30 C360,0 720,60 1080,30 C1260,15 1380,30 1440,20 L1440,60 Z" />
-                    </svg>
-                </div>
-            </section>
-
-            <EventCalendar
-                events={events}
-                loading={loading}
-                activeCategory={activeCategory}
-                onCategoryChange={(cat) => setCategory(cat)}
-                onMonthChange={handleMonthChange}
+            <PageHero
+                title="Calendario de"
+                accent="eventos"
+                subtitle="Consulta los eventos, reuniones y actividades programados por la institución."
             />
+            {period ? (
+                <EventCalendar
+                    events={events}
+                    month={period.month}
+                    year={period.year}
+                    loading={loading}
+                    loadError={loadError}
+                    onRetry={() => setReloadKey((k) => k + 1)}
+                    onMonthChange={(year, month) => setPeriod({ year, month })}
+                />
+            ) : (
+                <div className="min-h-[60rem]" />
+            )}
         </MainLayout>
     );
 }

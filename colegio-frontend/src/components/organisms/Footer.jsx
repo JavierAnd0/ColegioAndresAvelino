@@ -41,7 +41,7 @@ export default function Footer() {
                         <div className="flex flex-col gap-2">
                             <span className="text-sm text-neutral-400 flex items-center gap-2">
                                 <LuMapPin className="w-3.5 h-3.5 flex-shrink-0 text-brand-400" />
-                                KR 8 # 5-51, HUILA, RIVERA.
+                                KR 8 # 5-51, Rivera, Huila
                             </span>
                             {/* Teléfono y correo: sin datos aún. Agregarlos aquí cuando estén confirmados. */}
                         </div>
