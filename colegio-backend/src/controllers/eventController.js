@@ -55,7 +55,7 @@ export const getAllEvents = async (req, res) => {
 
     // Obtener eventos
     const events = await Event.find(mongoose.sanitizeFilter(filters))
-      .populate('createdBy', 'name email')
+      .populate('createdBy', 'name')
       .sort({ startDate: 1 })
       .limit(parseInt(limit));
 
@@ -78,7 +78,7 @@ export const getAllEvents = async (req, res) => {
 export const getEventById = async (req, res) => {
   try {
     const event = await Event.findById(req.params.id)
-      .populate('createdBy', 'name email avatar');
+      .populate('createdBy', 'name avatar');
 
     // Un privado responde igual que uno inexistente, para no revelar que existe
     if (!event || (!event.isPublic && !canSeePrivate(req.user))) {
@@ -119,7 +119,7 @@ export const createEvent = async (req, res) => {
     const event = await Event.create(req.body);
 
     // Popular el campo createdBy antes de devolver
-    await event.populate('createdBy', 'name email');
+    await event.populate('createdBy', 'name');
 
     res.status(201).json({
       success: true,
@@ -171,7 +171,7 @@ export const updateEvent = async (req, res) => {
       if (req.body[field] !== undefined) event[field] = req.body[field];
     }
     await event.save();
-    await event.populate('createdBy', 'name email');
+    await event.populate('createdBy', 'name');
 
     res.status(200).json({
       success: true,
@@ -259,7 +259,7 @@ export const getUpcomingEvents = async (req, res) => {
       startDate: { $gte: now, $lte: nextMonth },
       isPublic: true,
     })
-      .populate('createdBy', 'name email')
+      .populate('createdBy', 'name')
       .sort({ startDate: 1 })
       .limit(10);
 
@@ -268,7 +268,7 @@ export const getUpcomingEvents = async (req, res) => {
       events = await Event.find({
         isPublic: true,
       })
-        .populate('createdBy', 'name email')
+        .populate('createdBy', 'name')
         .sort({ startDate: -1 })
         .limit(4);
     }
@@ -306,7 +306,7 @@ export const getEventsByCategory = async (req, res) => {
       category,
       isPublic: true
     })
-      .populate('createdBy', 'name email')
+      .populate('createdBy', 'name')
       .sort({ startDate: 1 });
 
     res.status(200).json({
@@ -340,7 +340,7 @@ export const getEventsByMonth = async (req, res) => {
       },
       isPublic: true,
     })
-      .populate('createdBy', 'name email')
+      .populate('createdBy', 'name')
       .sort({ startDate: 1 });
 
     res.status(200).json({
