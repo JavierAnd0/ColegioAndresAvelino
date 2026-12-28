@@ -1,10 +1,7 @@
-'use client';
-import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import MainLayout from '@/components/templates/MainLayout';
 import Badge from '@/components/atoms/Badge';
-import Spinner from '@/components/atoms/Spinner';
-import { activityService } from '@/services/activityService';
 import { LuChevronLeft, LuFileText, LuExternalLink, LuBookOpen } from 'react-icons/lu';
 
 const typeConfig = {
@@ -21,59 +18,47 @@ const gradeLabels = {
     0: 'Preescolar', 1: '1°', 2: '2°', 3: '3°', 4: '4°', 5: '5°',
 };
 
-export default function ActivityDetailPage() {
-    const { id } = useParams();
-    const router = useRouter();
-    const [activity, setActivity] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+// Devuelve { activity } si existe, { missing: true } si la API dice que no existe
+// (o el id no es válido) y lanza un error si la API no responde.
+async function getActivity(id) {
+    const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/activities/${encodeURIComponent(id)}`,
+        { next: { revalidate: 60 } }
+    );
+    if (res.status === 404 || res.status === 400) return { missing: true };
+    if (!res.ok) throw new Error(`La API respondió ${res.status} al pedir la actividad`);
+    const data = await res.json();
+    return data.data ? { activity: data.data } : { missing: true };
+}
 
-    useEffect(() => {
-        const load = async () => {
-            try {
-                const res = await activityService.getById(id);
-                setActivity(res.data);
-            } catch {
-                setError('No se encontró la actividad');
-            } finally {
-                setLoading(false);
-            }
-        };
-        load();
-    }, [id]);
-
-    if (loading) {
-        return (
-            <MainLayout>
-                <div className="flex justify-center py-24">
-                    <Spinner size="lg" />
-                </div>
-            </MainLayout>
-        );
+export async function generateMetadata({ params }) {
+    const { id } = await params;
+    let activity;
+    try {
+        ({ activity } = await getActivity(id));
+    } catch {
+        return { title: 'Actividades Educativas' };
     }
+    if (!activity) return { title: 'Actividad no encontrada' };
+    const label = typeConfig[activity.type]?.label;
+    const description = activity.description || `${label || 'Actividad'} para nuestros estudiantes.`;
+    return {
+        title: activity.title,
+        description,
+        openGraph: {
+            title: activity.title,
+            description,
+            url: `/actividades/${activity._id}`,
+            ...(activity.imageUrl && { images: [{ url: activity.imageUrl }] }),
+        },
+        alternates: { canonical: `/actividades/${activity._id}` },
+    };
+}
 
-    if (error || !activity) {
-        return (
-            <MainLayout>
-                <div className="max-w-3xl mx-auto px-4 py-24 text-center flex flex-col items-center gap-5">
-                    <div className="h-20 w-20 bg-neutral-100 rounded-2xl flex items-center justify-center">
-                        <LuBookOpen className="w-10 h-10 text-neutral-300" />
-                    </div>
-                    <div>
-                        <p className="font-display font-bold text-neutral-700 text-xl">Actividad no encontrada</p>
-                        <p className="text-neutral-400 text-sm mt-1">{error}</p>
-                    </div>
-                    <button
-                        onClick={() => router.push('/actividades')}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold
-                            hover:bg-brand-700 transition-colors cursor-pointer"
-                    >
-                        <LuChevronLeft className="w-4 h-4" /> Volver a actividades
-                    </button>
-                </div>
-            </MainLayout>
-        );
-    }
+export default async function ActivityDetailPage({ params }) {
+    const { id } = await params;
+    const { activity, missing } = await getActivity(id);
+    if (missing) notFound();
 
     const config = typeConfig[activity.type] || typeConfig.otro;
 
@@ -88,14 +73,14 @@ export default function ActivityDetailPage() {
 
                     <div className="max-w-3xl mx-auto px-4 relative z-10">
                         {/* Volver */}
-                        <button
-                            onClick={() => router.push('/actividades')}
+                        <Link
+                            href="/actividades"
                             className="inline-flex items-center gap-2 text-xs font-mono text-neutral-500 hover:text-neutral-300
                                 transition-colors mb-8 cursor-pointer group"
                         >
                             <LuChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
                             Actividades educativas
-                        </button>
+                        </Link>
 
                         {/* Badges */}
                         <div className="flex items-center gap-2 flex-wrap mb-5">
@@ -196,15 +181,15 @@ export default function ActivityDetailPage() {
 
                     {/* Volver */}
                     <div className="mt-10 pt-8 border-t border-neutral-100">
-                        <button
-                            onClick={() => router.push('/actividades')}
+                        <Link
+                            href="/actividades"
                             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-neutral-200
                                 text-sm font-semibold text-neutral-600 hover:border-brand-400 hover:text-brand-600
                                 transition-all duration-200 cursor-pointer group"
                         >
                             <LuChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
                             Volver a actividades
-                        </button>
+                        </Link>
                     </div>
                 </div>
 

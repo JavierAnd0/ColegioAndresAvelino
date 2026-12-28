@@ -1,10 +1,11 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
+import * as Sentry from '@sentry/nextjs';
 import MainLayout from '@/components/templates/MainLayout';
 import ActivityCard from '@/components/molecules/ActivityCard';
 import { activityService } from '@/services/activityService';
 import { gradeService } from '@/services/honorService';
-import { LuSearch, LuBookOpen, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
+import { LuSearch, LuBookOpen, LuChevronLeft, LuChevronRight, LuCloudOff } from 'react-icons/lu';
 
 const typeLabels = {
     cuento: 'Cuento',
@@ -37,6 +38,8 @@ export default function ActividadesPage() {
     const [grades, setGrades] = useState([]);
     const [types, setTypes] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const [filtersError, setFiltersError] = useState(false);
 
     const [selectedGrade, setSelectedGrade] = useState('');
     const [selectedType, setSelectedType] = useState('');
@@ -44,8 +47,8 @@ export default function ActividadesPage() {
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
 
-    useEffect(() => {
-        const loadFilters = async () => {
+    const loadFilters = useCallback(async () => {
+            setFiltersError(false);
             try {
                 const [gradesRes, typesRes] = await Promise.all([
                     gradeService.getAll(),
@@ -53,15 +56,17 @@ export default function ActividadesPage() {
                 ]);
                 setGrades((gradesRes.data || []).sort((a, b) => a.order - b.order));
                 setTypes(typesRes.data || []);
-            } catch {
-                // silenciar
+            } catch (err) {
+                Sentry.captureException(err);
+                setFiltersError(true);
             }
-        };
-        loadFilters();
     }, []);
+
+    useEffect(() => { loadFilters(); }, [loadFilters]);
 
     const fetchActivities = useCallback(async () => {
         setLoading(true);
+        setLoadError(false);
         try {
             const params = { page, limit: 12 };
             if (selectedGrade !== '') params.grade = selectedGrade;
@@ -70,14 +75,22 @@ export default function ActividadesPage() {
             const res = await activityService.getAll(params);
             setActivities(res.data || []);
             setTotalPages(res.pages || 1);
-        } catch {
+        } catch (err) {
+            // Un fallo no es "no hay actividades": se muestra como error con reintento
+            Sentry.captureException(err);
             setActivities([]);
+            setLoadError(true);
         } finally {
             setLoading(false);
         }
     }, [selectedGrade, selectedType, search, page]);
 
     useEffect(() => { fetchActivities(); }, [fetchActivities]);
+
+    const retry = () => {
+        if (filtersError) loadFilters();
+        fetchActivities();
+    };
 
     const handleGradeChange = (e) => { setSelectedGrade(e.target.value); setPage(1); };
     const handleTypeChange = (e) => { setSelectedType(e.target.value); setPage(1); };
@@ -155,10 +168,32 @@ export default function ActividadesPage() {
                         </div>
                     </div>
 
+                    {filtersError && !loadError && (
+                        <p role="status" className="-mt-4 mb-6 text-sm text-neutral-600">
+                            No se pudieron cargar los grados y tipos para filtrar.{' '}
+                            <button type="button" onClick={loadFilters}
+                                className="font-semibold text-brand-700 underline underline-offset-2 cursor-pointer">
+                                Reintentar
+                            </button>
+                        </p>
+                    )}
+
                     {/* Contenido */}
                     {loading ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                             {Array.from({ length: 6 }).map((_, i) => <ActivitySkeleton key={i} />)}
+                        </div>
+                    ) : loadError ? (
+                        <div role="alert" className="text-center py-24 flex flex-col items-center gap-4">
+                            <LuCloudOff aria-hidden="true" className="h-10 w-10 text-neutral-400" />
+                            <div>
+                                <p className="font-display font-bold text-neutral-900 text-lg">No pudimos cargar las actividades</p>
+                                <p className="text-neutral-600 text-sm mt-1">El servidor no respondió. Revisa tu conexión e inténtalo de nuevo.</p>
+                            </div>
+                            <button type="button" onClick={retry}
+                                className="px-5 py-2.5 rounded-xl bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition-colors cursor-pointer">
+                                Reintentar
+                            </button>
                         </div>
                     ) : activities.length === 0 ? (
                         <div className="text-center py-24 flex flex-col items-center gap-4">

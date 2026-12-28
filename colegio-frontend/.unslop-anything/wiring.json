@@ -1,159 +1,98 @@
 {
   "version": 1,
   "targets": [
-    "src/app/blog",
-    "src/components/organisms/BlogList.jsx",
-    "src/components/molecules/BlogCard.jsx"
+    "src/app/actividades",
+    "src/components/molecules/ActivityCard.jsx"
   ],
   "items": [
     {
       "kind": "file",
-      "value": "src/app/blog/[slug]/error.jsx",
-      "file": "src/app/blog/[slug]/error.jsx",
+      "value": "src/app/actividades/[id]/page.jsx",
+      "file": "src/app/actividades/[id]/page.jsx",
       "line": 1
     },
     {
       "kind": "link",
-      "value": "/blog",
-      "line": 27,
-      "file": "src/app/blog/[slug]/error.jsx"
+      "value": "/actividades",
+      "line": 67,
+      "file": "src/app/actividades/[id]/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/actividades",
+      "line": 92,
+      "file": "src/app/actividades/[id]/page.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/actividades",
+      "line": 200,
+      "file": "src/app/actividades/[id]/page.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick retry",
-      "line": 23,
-      "file": "src/app/blog/[slug]/error.jsx"
+      "value": "onClick router.push",
+      "line": 67,
+      "file": "src/app/actividades/[id]/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick router.push",
+      "line": 92,
+      "file": "src/app/actividades/[id]/page.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick router.push",
+      "line": 200,
+      "file": "src/app/actividades/[id]/page.jsx"
     },
     {
       "kind": "file",
-      "value": "src/app/blog/[slug]/not-found.jsx",
-      "file": "src/app/blog/[slug]/not-found.jsx",
-      "line": 1
-    },
-    {
-      "kind": "link",
-      "value": "/blog",
-      "line": 12,
-      "file": "src/app/blog/[slug]/not-found.jsx"
-    },
-    {
-      "kind": "file",
-      "value": "src/app/blog/[slug]/page.jsx",
-      "file": "src/app/blog/[slug]/page.jsx",
-      "line": 1
-    },
-    {
-      "kind": "link",
-      "value": "/",
-      "line": 176,
-      "file": "src/app/blog/[slug]/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/blog",
-      "line": 178,
-      "file": "src/app/blog/[slug]/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/blog",
-      "line": 210,
-      "file": "src/app/blog/[slug]/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/blog",
-      "line": 329,
-      "file": "src/app/blog/[slug]/page.jsx"
-    },
-    {
-      "kind": "file",
-      "value": "src/app/blog/layout.js",
-      "file": "src/app/blog/layout.js",
+      "value": "src/app/actividades/layout.js",
+      "file": "src/app/actividades/layout.js",
       "line": 1
     },
     {
       "kind": "file",
-      "value": "src/app/blog/page.jsx",
-      "file": "src/app/blog/page.jsx",
-      "line": 1
-    },
-    {
-      "kind": "file",
-      "value": "src/components/organisms/BlogList.jsx",
-      "file": "src/components/organisms/BlogList.jsx",
+      "value": "src/app/actividades/page.jsx",
+      "file": "src/app/actividades/page.jsx",
       "line": 1
     },
     {
       "kind": "handler",
-      "value": "onSubmit handleSearchSubmit",
-      "line": 228,
-      "file": "src/components/organisms/BlogList.jsx"
+      "value": "onChange handleGradeChange",
+      "line": 125,
+      "file": "src/app/actividades/page.jsx"
     },
     {
       "kind": "handler",
-      "value": "onChange setSearchInput",
-      "line": 237,
-      "file": "src/components/organisms/BlogList.jsx"
+      "value": "onChange handleTypeChange",
+      "line": 136,
+      "file": "src/app/actividades/page.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick clearSearch",
-      "line": 243,
-      "file": "src/components/organisms/BlogList.jsx"
+      "value": "onChange handleSearchChange",
+      "line": 149,
+      "file": "src/app/actividades/page.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick onLinkClick",
-      "line": 282,
-      "file": "src/components/organisms/BlogList.jsx"
+      "value": "onClick setPage",
+      "line": 185,
+      "file": "src/app/actividades/page.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick clearSearch",
-      "line": 312,
-      "file": "src/components/organisms/BlogList.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick onLinkClick",
-      "line": 322,
-      "file": "src/components/organisms/BlogList.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick retry",
-      "line": 353,
-      "file": "src/components/organisms/BlogList.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setSearchInput",
-      "line": 377,
-      "file": "src/components/organisms/BlogList.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick onLinkClick",
-      "line": 418,
-      "file": "src/components/organisms/BlogList.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick onLinkClick",
-      "line": 434,
-      "file": "src/components/organisms/BlogList.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick onLinkClick",
-      "line": 449,
-      "file": "src/components/organisms/BlogList.jsx"
+      "value": "onClick setPage",
+      "line": 198,
+      "file": "src/app/actividades/page.jsx"
     },
     {
       "kind": "file",
-      "value": "src/components/molecules/BlogCard.jsx",
-      "file": "src/components/molecules/BlogCard.jsx",
+      "value": "src/components/molecules/ActivityCard.jsx",
+      "file": "src/components/molecules/ActivityCard.jsx",
       "line": 1
     }
   ]
