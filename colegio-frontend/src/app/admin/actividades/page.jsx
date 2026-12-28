@@ -98,6 +98,8 @@ export default function AdminActividadesPage() {
         targetGrades: [], externalUrl: '', imageUrl: '',
     });
     const [createFile, setCreateFile] = useState(null);
+    // Si hay id, el formulario edita esa actividad en vez de crear una nueva
+    const [editingActivity, setEditingActivity] = useState(null);
     const fileInputRef = useRef(null);
 
     // Buscador de imágenes en el formulario
@@ -138,7 +140,7 @@ export default function AdminActividadesPage() {
     const loadActivities = async () => {
         setLoadingActs(true);
         try {
-            const res = await activityService.getAll({ limit: 100 });
+            const res = await activityService.getAdmin({ limit: 100 });
             setActivities(res.data || []);
         } catch {
             setAlert({ type: 'error', message: 'Error al cargar actividades' });
@@ -220,9 +222,29 @@ export default function AdminActividadesPage() {
     const resetCreateForm = () => {
         setCreateForm({ title: '', description: '', content: '', type: 'otro', targetGrades: [], externalUrl: '', imageUrl: '' });
         setCreateFile(null);
+        setEditingActivity(null);
         setImgSuggestions([]);
         if (fileInputRef.current) fileInputRef.current.value = '';
         setShowCreateForm(false);
+    };
+
+    const handleEditActivity = (act) => {
+        setCreateForm({
+            title: act.title || '',
+            description: act.description || '',
+            content: act.content || '',
+            type: act.type || 'otro',
+            targetGrades: act.targetGrades || [],
+            externalUrl: act.externalUrl || '',
+            imageUrl: act.imageUrl || '',
+        });
+        setCreateFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        setImgSuggestions([]);
+        setEditingActivity(act);
+        setShowBulkImport(false);
+        setShowCreateForm(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const toggleCreateGrade = (order) => {
@@ -257,22 +279,34 @@ export default function AdminActividadesPage() {
     const handleCreateSubmit = async (e) => {
         e.preventDefault();
         try {
+            const editing = Boolean(editingActivity);
             const formData = new FormData();
             formData.append('title', createForm.title);
-            if (createForm.description) formData.append('description', createForm.description);
-            if (createForm.content) formData.append('content', createForm.content);
+            // Al editar se envían también los campos vacíos, para poder borrarlos
+            if (editing || createForm.description) formData.append('description', createForm.description);
+            if (editing || createForm.content) formData.append('content', createForm.content);
             formData.append('type', createForm.type);
-            if (createForm.externalUrl) formData.append('externalUrl', createForm.externalUrl);
-            if (createForm.imageUrl) formData.append('imageUrl', createForm.imageUrl);
+            if (editing || createForm.externalUrl) formData.append('externalUrl', createForm.externalUrl);
+            if (editing || createForm.imageUrl) formData.append('imageUrl', createForm.imageUrl);
             createForm.targetGrades.forEach((g) => formData.append('targetGrades[]', g));
+            // Sin grados marcados: se envía vacío para que el backend los quite
+            if (editing && createForm.targetGrades.length === 0) formData.append('targetGrades[]', '');
             if (createFile) formData.append('file', createFile);
 
-            await activityService.create(formData);
-            setAlert({ type: 'success', message: 'Actividad creada' });
-            resetCreateForm();
-            await loadActivities();
+            if (editing) {
+                const res = await activityService.update(editingActivity._id, formData);
+                setActivities((prev) => prev.map((a) => (a._id === editingActivity._id ? res.data : a)));
+                setAlert({ type: 'success', message: 'Cambios guardados' });
+                resetCreateForm();
+            } else {
+                await activityService.create(formData);
+                setAlert({ type: 'success', message: 'Actividad creada' });
+                resetCreateForm();
+                await loadActivities();
+            }
         } catch (err) {
-            setAlert({ type: 'error', message: err.response?.data?.message || 'Error al crear actividad' });
+            const fallback = editingActivity ? 'No se pudieron guardar los cambios' : 'Error al crear actividad';
+            setAlert({ type: 'error', message: err.response?.data?.message || fallback });
         }
     };
 
@@ -483,7 +517,7 @@ export default function AdminActividadesPage() {
                 {/* ── Formulario crear actividad ── */}
                 {showCreateForm && (
                     <form onSubmit={handleCreateSubmit} className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5 mb-6 space-y-4">
-                        <Heading level="h5">Nueva Actividad</Heading>
+                        <Heading level="h5">{editingActivity ? 'Editar actividad' : 'Nueva actividad'}</Heading>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <FormField label="Título" value={createForm.title} required maxLength={200}
@@ -586,6 +620,14 @@ export default function AdminActividadesPage() {
                                         file:rounded-lg file:border-0 file:text-sm file:font-medium
                                         file:bg-neutral-100 file:text-neutral-700 hover:file:bg-neutral-200 file:cursor-pointer" />
                                 {createFile && <p className="text-xs text-neutral-400 mt-1">{createFile.name}</p>}
+                                {!createFile && editingActivity?.fileUrl && (
+                                    <p className="text-xs text-neutral-600 mt-1">
+                                        Ya tiene un archivo:{' '}
+                                        <a href={editingActivity.fileUrl} target="_blank" rel="noopener noreferrer"
+                                            className="font-medium text-brand-700 underline underline-offset-2">ver archivo actual</a>
+                                        . Si eliges otro, lo reemplaza.
+                                    </p>
+                                )}
                             </div>
                         )}
 
@@ -598,6 +640,7 @@ export default function AdminActividadesPage() {
                             <div className="flex flex-wrap gap-2">
                                 {grades.map((g) => (
                                     <button key={g._id} type="button" onClick={() => toggleCreateGrade(g.order)}
+                                        aria-pressed={createForm.targetGrades.includes(g.order)}
                                         className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer
                                             ${createForm.targetGrades.includes(g.order)
                                                 ? 'bg-neutral-900 text-white'
@@ -609,7 +652,9 @@ export default function AdminActividadesPage() {
                         </div>
 
                         <div className="flex gap-3 pt-2 border-t border-neutral-100">
-                            <Button type="submit" variant="primary" size="sm">Crear actividad</Button>
+                            <Button type="submit" variant="primary" size="sm">
+                                {editingActivity ? 'Guardar cambios' : 'Crear actividad'}
+                            </Button>
                             <Button type="button" variant="outline" size="sm" onClick={resetCreateForm}>Cancelar</Button>
                         </div>
                     </form>
@@ -656,6 +701,7 @@ export default function AdminActividadesPage() {
                             <div className="space-y-2">
                                 {activities.map((act) => (
                                     <ActivityRow key={act._id} activity={act}
+                                        onEdit={() => handleEditActivity(act)}
                                         onToggleActive={() => toggleActive(act._id, act.isActive)}
                                         onDelete={() => handleDeleteActivity(act._id)} />
                                 ))}
@@ -871,7 +917,7 @@ function ExternalLink({ href }) {
     );
 }
 
-function ActivityRow({ activity: act, onToggleActive, onDelete }) {
+function ActivityRow({ activity: act, onEdit, onToggleActive, onDelete }) {
     return (
         <div className={`flex items-center gap-4 p-4 bg-white border rounded-lg transition-colors
             ${act.isActive ? 'border-neutral-200' : 'border-neutral-100 opacity-60'}`}>
@@ -891,6 +937,12 @@ function ActivityRow({ activity: act, onToggleActive, onDelete }) {
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+                <button type="button" onClick={onEdit} title="Editar" aria-label={`Editar "${act.title}"`}
+                    className="p-1.5 rounded text-neutral-400 hover:text-neutral-900 cursor-pointer transition-colors">
+                    <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536M4 20h4l10.5-10.5a2.5 2.5 0 00-3.536-3.536L4 16.5V20z" />
+                    </svg>
+                </button>
                 <button type="button" onClick={onToggleActive} title={act.isActive ? 'Desactivar' : 'Activar'}
                     className={`p-1.5 rounded cursor-pointer transition-colors ${act.isActive ? 'text-green-500 hover:text-green-600' : 'text-neutral-300 hover:text-green-400'}`}>
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
