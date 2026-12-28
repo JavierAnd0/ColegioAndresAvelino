@@ -24,7 +24,7 @@ const sidebarLinks = [
 ];
 
 const ROLE_LABELS = {
-    superadmin: { label: 'Super Admin', className: 'bg-violet-100 text-violet-700' },
+    superadmin: { label: 'Super Admin', className: 'bg-brand-100 text-brand-800' },
     admin:      { label: 'Docente',     className: 'bg-neutral-200 text-neutral-600' },
 };
 

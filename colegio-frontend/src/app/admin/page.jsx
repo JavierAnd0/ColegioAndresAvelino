@@ -534,7 +534,7 @@ export default function AdminDashboard() {
                             <div>
                                 <div className="flex items-center justify-between mb-1.5">
                                     <span className="text-xs font-medium text-neutral-600 flex items-center gap-1.5">
-                                        <LuFileText className="w-3.5 h-3.5 text-blue-500" /> Blog
+                                        <LuFileText className="w-3.5 h-3.5 text-neutral-500" /> Blog
                                     </span>
                                     <span className="text-xs text-neutral-500">
                                         {failed.posts ? 'No se pudo cargar' : `${posts.published.length} / ${posts.all.length} publicados${posts.truncated ? ' (recientes)' : ''}`}
@@ -547,7 +547,7 @@ export default function AdminDashboard() {
                             <div>
                                 <div className="flex items-center justify-between mb-1.5">
                                     <span className="text-xs font-medium text-neutral-600 flex items-center gap-1.5">
-                                        <LuImages className="w-3.5 h-3.5 text-teal-500" /> Carousel
+                                        <LuImages className="w-3.5 h-3.5 text-neutral-500" /> Carousel
                                     </span>
                                     <span className="text-xs text-neutral-500">
                                         {failed.slides ? 'No se pudo cargar' : `${activeSlides.length} / ${slides.length} activos`}
@@ -560,15 +560,15 @@ export default function AdminDashboard() {
                             <div>
                                 <div className="flex items-center justify-between mb-1.5">
                                     <span className="text-xs font-medium text-neutral-600 flex items-center gap-1.5">
-                                        <LuBookOpen className="w-3.5 h-3.5 text-orange-500" /> Actividades
+                                        <LuBookOpen className="w-3.5 h-3.5 text-neutral-500" /> Actividades
                                     </span>
-                                    <span className="text-xs text-neutral-500">{failed.pending ? 'No se pudo cargar' : `${pending.length} pendientes`}</span>
+                                    <span className="text-xs text-neutral-500">{failed.pending ? 'No se pudo cargar' : `${pending.length} ${pending.length === 1 ? 'pendiente' : 'pendientes'}`}</span>
                                 </div>
                                 <div className="h-2 bg-neutral-100 rounded-full overflow-hidden">
                                     {failed.pending ? null : pending.length > 0 ? (
-                                        <div className="h-full bg-orange-400 rounded-full" style={{ width: '100%' }} />
+                                        <div className="h-full bg-orange-500 rounded-full" style={{ width: '100%' }} />
                                     ) : (
-                                        <div className="h-full bg-green-400 rounded-full" style={{ width: '100%' }} />
+                                        <div className="h-full bg-brand-600 rounded-full" style={{ width: '100%' }} />
                                     )}
                                 </div>
                                 <p className="text-xs text-neutral-500 mt-1">
@@ -580,7 +580,7 @@ export default function AdminDashboard() {
                             <div className="pt-3 border-t border-neutral-100">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-medium text-neutral-600 flex items-center gap-1.5">
-                                        <LuLayoutTemplate className="w-3.5 h-3.5 text-brand-500" /> Imagen del hero
+                                        <LuLayoutTemplate className="w-3.5 h-3.5 text-neutral-500" /> Imagen del hero
                                     </span>
                                     {failed.hero ? (
                                         <span className="text-xs font-bold bg-neutral-100 text-neutral-600 px-2 py-0.5 rounded-full">
