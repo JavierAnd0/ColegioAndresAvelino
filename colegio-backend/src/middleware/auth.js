@@ -45,7 +45,9 @@ export const optionalAuth = async (req, res, next) => {
         if (!token) { req.user = null; return next(); }
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         const user = await User.findById(decoded.id).select('-password');
-        req.user = user || null;
+        // Mismas condiciones que protect: si la sesión ya no es válida, es un visitante más
+        const isValid = user?.isActive && !user.changedPasswordAfter(decoded.iat);
+        req.user = isValid ? user : null;
         next();
     } catch (error) {
         req.user = null;

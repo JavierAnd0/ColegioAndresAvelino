@@ -14,7 +14,11 @@ const EDITABLE_FIELDS = [
 // El servidor corre en UTC, así que el mes no se puede cortar con su hora local.
 const startOfMonthInColombia = (year, month) => new Date(Date.UTC(year, month - 1, 1, 5));
 
-// @desc    Obtener todos los eventos
+// Los eventos privados solo los ven los administradores. req.user llega de optionalAuth:
+// es null si no hay sesión o si ya no es válida.
+const canSeePrivate = (user) => (ROLE_LEVEL[user?.role] || 0) >= ROLE_LEVEL['admin'];
+
+// @desc    Obtener todos los eventos (los privados, solo para administradores)
 // @route   GET /api/events
 // @access  Public
 export const getAllEvents = async (req, res) => {
@@ -34,7 +38,9 @@ export const getAllEvents = async (req, res) => {
       filters.category = category;
     }
 
-    if (isPublic !== undefined) {
+    if (!canSeePrivate(req.user)) {
+      filters.isPublic = true;
+    } else if (isPublic !== undefined) {
       filters.isPublic = isPublic === 'true';
     }
 
@@ -66,7 +72,7 @@ export const getAllEvents = async (req, res) => {
   }
 };
 
-// @desc    Obtener un evento por ID
+// @desc    Obtener un evento por ID (los privados, solo para administradores)
 // @route   GET /api/events/:id
 // @access  Public
 export const getEventById = async (req, res) => {
@@ -74,7 +80,8 @@ export const getEventById = async (req, res) => {
     const event = await Event.findById(req.params.id)
       .populate('createdBy', 'name email avatar');
 
-    if (!event) {
+    // Un privado responde igual que uno inexistente, para no revelar que existe
+    if (!event || (!event.isPublic && !canSeePrivate(req.user))) {
       return res.status(404).json({
         success: false,
         message: 'Evento no encontrado',

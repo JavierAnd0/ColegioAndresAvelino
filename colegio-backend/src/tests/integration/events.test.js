@@ -2,8 +2,9 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from '@jest/glob
 import request from 'supertest';
 import app from '../../app.js';
 import Event from '../../models/event.js';
+import User from '../../models/user.js';
 import { setupDB, clearDB, closeDB } from '../setup.js';
-import { createAdminUser, createTestUser, createEditorUser } from '../helpers/auth.js';
+import { createAdminUser, createTestUser, createEditorUser, generateExpiredToken } from '../helpers/auth.js';
 import { validEvent, privateEvent, pastEvent } from '../helpers/fixtures.js';
 
 process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only';
@@ -163,6 +164,70 @@ describe('Events API - /api/events', () => {
       const res = await request(app).get('/api/events/id-invalido');
 
       expect(res.status).toBe(400);
+    });
+  });
+
+  // ==========================================
+  // Eventos privados: solo para administradores con la sesión vigente
+  // ==========================================
+  describe('Eventos privados', () => {
+    const crearAmbos = async (userId) => {
+      await Event.create(validEvent(userId, { title: 'Público' }));
+      return Event.create(privateEvent(userId, { title: 'Privado' }));
+    };
+
+    const pedir = (url, token) => {
+      const req = request(app).get(url);
+      return token ? req.set('Authorization', `Bearer ${token}`) : req;
+    };
+
+    const titulos = (res) => res.body.data.map(e => e.title).sort();
+
+    // Nadie de esta lista debe ver los privados
+    const sinAcceso = {
+      'un visitante sin sesión': async () => null,
+      'un token inválido': async () => 'token-invalido',
+      'un token vencido': async (user) => generateExpiredToken(user._id),
+      'una cuenta desactivada': async (user, token) => {
+        await User.updateOne({ _id: user._id }, { isActive: false });
+        return token;
+      },
+      'un token anterior al cambio de contraseña': async (user, token) => {
+        await User.updateOne({ _id: user._id }, { passwordChangedAt: new Date(Date.now() + 60000) });
+        return token;
+      },
+    };
+
+    it.each(Object.keys(sinAcceso))('no debería mostrarlos a %s', async (caso) => {
+      const { user, token } = await createAdminUser();
+      const privado = await crearAmbos(user._id);
+      const credencial = await sinAcceso[caso](user, token);
+
+      const lista = await pedir('/api/events', credencial);
+      const filtrada = await pedir('/api/events?isPublic=false', credencial);
+      const detalle = await pedir(`/api/events/${privado._id}`, credencial);
+
+      expect(lista.status).toBe(200);
+      expect(titulos(lista)).toEqual(['Público']);
+      expect(filtrada.status).toBe(200);
+      expect(titulos(filtrada)).not.toContain('Privado');
+      expect(detalle.status).toBe(404);
+      expect(detalle.body.message).toBe('Evento no encontrado');
+      expect(detalle.body.data).toBeUndefined();
+    });
+
+    it.each(['admin', 'superadmin'])('debería mostrarlos a un %s', async (role) => {
+      const { user, token } = await createTestUser({ role });
+      const privado = await crearAmbos(user._id);
+
+      const lista = await pedir('/api/events', token);
+      const filtrada = await pedir('/api/events?isPublic=false', token);
+      const detalle = await pedir(`/api/events/${privado._id}`, token);
+
+      expect(titulos(lista)).toEqual(['Privado', 'Público']);
+      expect(titulos(filtrada)).toEqual(['Privado']);
+      expect(detalle.status).toBe(200);
+      expect(detalle.body.data.title).toBe('Privado');
     });
   });
 
