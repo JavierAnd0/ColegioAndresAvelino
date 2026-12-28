@@ -1,55 +1,49 @@
-'use client';
 import * as Sentry from '@sentry/nextjs';
-import { useState, useEffect } from 'react';
 import MainLayout from '@/components/templates/MainLayout';
 import BlogList from '@/components/organisms/BlogList';
-import { blogService } from '@/services/blogService';
+import { blogCategories } from '@/lib/blogCategories';
 
-export default function BlogPage() {
-    const [posts, setPosts] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [total, setTotal] = useState(0);
-    const [page, setPage] = useState(1);
-    const [pages, setPages] = useState(1);
-    const [search, setSearch] = useState('');
-    const [activeCategory, setCategory] = useState('all');
+const PER_PAGE = 9;
+const CATEGORY_VALUES = blogCategories.map((c) => c.value);
 
-    const fetchPosts = async () => {
-        setLoading(true);
-        try {
-            const params = { page, limit: 9 };
-            if (search) params.search = search;
-            if (activeCategory !== 'all') params.category = activeCategory;
+// El listado se pinta en el servidor y su estado vive en la URL:
+// /blog?categoria=logros&q=feria&etiqueta=ciencia&pagina=2
+export default async function BlogPage({ searchParams }) {
+    const sp = await searchParams;
+    const one = (v) => (Array.isArray(v) ? v[0] : v) || '';
 
-            const data = await blogService.getAll(params);
-            setPosts(data.data || []);
-            setTotal(data.total || 0);
-            setPages(data.pages || 1);
-        } catch (error) {
-            Sentry.captureException(error);
-        } finally {
-            setLoading(false);
-        }
-    };
+    const category = CATEGORY_VALUES.includes(one(sp.categoria)) ? one(sp.categoria) : 'all';
+    const search = one(sp.q).trim().slice(0, 100);
+    const tag = one(sp.etiqueta).trim().slice(0, 50);
+    const page = Math.max(1, Number.parseInt(one(sp.pagina), 10) || 1);
 
-    useEffect(() => { fetchPosts(); }, [page, search, activeCategory]);
+    const params = new URLSearchParams({ page: String(page), limit: String(PER_PAGE) });
+    if (category !== 'all') params.set('category', category);
+    if (search) params.set('search', search);
+    if (tag) params.set('tag', tag);
 
-    const handleSearch = (value) => { setSearch(value); setPage(1); };
-    const handleCategory = (cat) => { setCategory(cat); setPage(1); };
+    let data = null;
+    try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/blog?${params}`, {
+            next: { revalidate: 60 },
+        });
+        if (!res.ok) throw new Error(`La API respondió ${res.status} al pedir el listado del blog`);
+        data = await res.json();
+    } catch (error) {
+        Sentry.captureException(error);
+    }
 
     return (
         <MainLayout>
             <BlogList
-                posts={posts}
-                loading={loading}
-                total={total}
+                posts={data?.data || []}
+                loadError={!data}
+                total={data?.total || 0}
                 page={page}
-                pages={pages}
-                onSearch={handleSearch}
-                onCategoryChange={handleCategory}
-                onPageChange={setPage}
-                activeCategory={activeCategory}
-                showFilters={true}
+                pages={data?.pages || 1}
+                activeCategory={category}
+                search={search}
+                tag={tag}
             />
         </MainLayout>
     );

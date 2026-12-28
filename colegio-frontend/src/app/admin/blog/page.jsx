@@ -79,6 +79,7 @@ export default function AdminBlogPage() {
     const [deleting,       setDeleting      ] = useState(null);
     const [changingStatus, setChangingStatus] = useState(null);
     const [statusFilter,   setStatusFilter  ] = useState('all');
+    const [serverTotal,    setServerTotal   ] = useState(0);
 
     // DataTable state
     const [searchRaw,  setSearchRaw ] = useState('');
@@ -99,6 +100,7 @@ export default function AdminBlogPage() {
         try {
             const data = await blogService.getAll({ limit: 100, status: statusFilter });
             setPosts(data.data || []);
+            setServerTotal(data.total || 0);
             setPage(1);
         } catch {
             setAlert({ type: 'error', message: 'Error cargando posts.' });
@@ -313,8 +315,15 @@ export default function AdminBlogPage() {
 
                     {/* Toolbar */}
                     <div className="p-4 border-b border-neutral-100">
+                        {serverTotal > posts.length && (
+                            <p className="mb-3 text-xs text-neutral-600">
+                                Se muestran las {posts.length} publicaciones más recientes de {serverTotal}.
+                                La búsqueda solo revisa estas; usa las pestañas de estado para acotar.
+                            </p>
+                        )}
                         <input
-                            type="text"
+                            type="search"
+                            aria-label="Buscar por título o categoría"
                             placeholder="Buscar por título o categoría..."
                             value={searchRaw}
                             onChange={handleSearchChange}
@@ -381,7 +390,7 @@ export default function AdminBlogPage() {
 
                                         <button onClick={() => handleEdit(post)}
                                             className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors cursor-pointer"
-                                            title="Editar">
+                                            title="Editar" aria-label={`Editar "${post.title}"`}>
                                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                                 <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
@@ -389,7 +398,7 @@ export default function AdminBlogPage() {
                                         <button onClick={() => handleDelete(post._id)}
                                             disabled={deleting === post._id}
                                             className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-                                            title="Eliminar">
+                                            title="Eliminar" aria-label={`Eliminar "${post.title}"`}>
                                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                             </svg>
@@ -405,21 +414,33 @@ export default function AdminBlogPage() {
                         <table className="w-full text-sm">
                             <thead className="bg-neutral-50 border-b border-neutral-200">
                                 <tr>
-                                    <th className="px-4 py-3 text-left font-medium text-neutral-600 cursor-pointer select-none"
-                                        onClick={() => handleSort('title')}>
-                                        Título <SortIcon field="title" sortField={sortField} sortDir={sortDir} />
+                                    <th className="px-4 py-3 text-left font-medium text-neutral-600"
+                                        aria-sort={sortField === 'title' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                                        <button type="button" onClick={() => handleSort('title')}
+                                            className="inline-flex items-center gap-1 font-medium cursor-pointer hover:text-neutral-900">
+                                            Título <SortIcon field="title" sortField={sortField} sortDir={sortDir} />
+                                        </button>
                                     </th>
-                                    <th className="px-4 py-3 text-left font-medium text-neutral-600 cursor-pointer select-none"
-                                        onClick={() => handleSort('category')}>
-                                        Categoría <SortIcon field="category" sortField={sortField} sortDir={sortDir} />
+                                    <th className="px-4 py-3 text-left font-medium text-neutral-600"
+                                        aria-sort={sortField === 'category' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                                        <button type="button" onClick={() => handleSort('category')}
+                                            className="inline-flex items-center gap-1 font-medium cursor-pointer hover:text-neutral-900">
+                                            Categoría <SortIcon field="category" sortField={sortField} sortDir={sortDir} />
+                                        </button>
                                     </th>
-                                    <th className="px-4 py-3 text-left font-medium text-neutral-600 cursor-pointer select-none"
-                                        onClick={() => handleSort('status')}>
-                                        Estado <SortIcon field="status" sortField={sortField} sortDir={sortDir} />
+                                    <th className="px-4 py-3 text-left font-medium text-neutral-600"
+                                        aria-sort={sortField === 'status' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                                        <button type="button" onClick={() => handleSort('status')}
+                                            className="inline-flex items-center gap-1 font-medium cursor-pointer hover:text-neutral-900">
+                                            Estado <SortIcon field="status" sortField={sortField} sortDir={sortDir} />
+                                        </button>
                                     </th>
-                                    <th className="px-4 py-3 text-left font-medium text-neutral-600 cursor-pointer select-none"
-                                        onClick={() => handleSort('publishedAt')}>
-                                        Fecha <SortIcon field="publishedAt" sortField={sortField} sortDir={sortDir} />
+                                    <th className="px-4 py-3 text-left font-medium text-neutral-600"
+                                        aria-sort={sortField === 'publishedAt' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                                        <button type="button" onClick={() => handleSort('publishedAt')}
+                                            className="inline-flex items-center gap-1 font-medium cursor-pointer hover:text-neutral-900">
+                                            Fecha <SortIcon field="publishedAt" sortField={sortField} sortDir={sortDir} />
+                                        </button>
                                     </th>
                                     <th className="px-4 py-3 text-right font-medium text-neutral-600">
                                         Acciones
@@ -483,7 +504,7 @@ export default function AdminBlogPage() {
                                                 <div className="w-px h-5 bg-neutral-200" />
                                                 <button onClick={() => handleEdit(post)}
                                                     className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors cursor-pointer"
-                                                    title="Editar">
+                                                    title="Editar" aria-label={`Editar "${post.title}"`}>
                                                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                                         <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                     </svg>
@@ -491,7 +512,7 @@ export default function AdminBlogPage() {
                                                 <button onClick={() => handleDelete(post._id)}
                                                     disabled={deleting === post._id}
                                                     className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-                                                    title="Eliminar">
+                                                    title="Eliminar" aria-label={`Eliminar "${post.title}"`}>
                                                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                                         <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                     </svg>

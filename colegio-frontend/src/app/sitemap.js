@@ -12,18 +12,29 @@ export default async function sitemap() {
     ].map(r => ({ ...r, lastModified: new Date() }));
 
     // Posts del blog (dinámicos)
+    // El backend entrega como máximo 100 por página: se recorren todas las páginas
     let blogRoutes = [];
     try {
-        const res  = await fetch(`${apiUrl}/blog?status=publicado&limit=200`, { next: { revalidate: 3600 } });
-        const data = await res.json();
-        blogRoutes = (data.data || []).map(post => ({
+        const PER_PAGE = 100;
+        const posts = [];
+        for (let page = 1, pages = 1; page <= pages && page <= 50; page++) {
+            const res = await fetch(
+                `${apiUrl}/blog?status=publicado&limit=${PER_PAGE}&page=${page}`,
+                { next: { revalidate: 3600 } }
+            );
+            if (!res.ok) break;
+            const data = await res.json();
+            posts.push(...(data.data || []));
+            pages = data.pages || 1;
+        }
+        blogRoutes = posts.map(post => ({
             url:             `${siteUrl}/blog/${post.slug}`,
-            lastModified:    new Date(post.publishedAt || post.updatedAt),
+            lastModified:    new Date(post.updatedAt || post.publishedAt),
             changeFrequency: 'monthly',
             priority:        0.7,
         }));
     } catch {
-        // Si la API no responde, el sitemap solo incluye rutas estáticas
+        // Si la API no responde, el sitemap solo incluye las rutas estáticas
     }
 
     return [...staticRoutes, ...blogRoutes];

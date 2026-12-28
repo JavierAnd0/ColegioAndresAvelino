@@ -1,23 +1,27 @@
 import MainLayout from '@/components/templates/MainLayout';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import PostContent from '@/components/molecules/PostContent';
+import CategoryPill from '@/components/molecules/CategoryPill';
 import {
-    LuMailOpen, LuCalendar, LuEye, LuTimer,
-    LuChevronLeft, LuTag, LuNewspaper, LuArrowUpRight,
+    LuTimer,
+    LuChevronLeft, LuTag, LuNewspaper,
 } from 'react-icons/lu';
 
 /* ══════════════════════════════════════
    DATA FETCHING
 ══════════════════════════════════════ */
+// Devuelve { post } si existe, { missing: true } si la API dice que no existe
+// (o es un borrador) y lanza un error si la API no responde.
 async function getPost(slug) {
-    try {
-        const res = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/blog/${slug}`,
-            { next: { revalidate: 60 } }
-        );
-        if (!res.ok) return null;
-        const data = await res.json();
-        return data.data;
-    } catch { return null; }
+    const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/blog/${encodeURIComponent(slug)}`,
+        { next: { revalidate: 60 } }
+    );
+    if (res.status === 404 || res.status === 403) return { missing: true };
+    if (!res.ok) throw new Error(`La API respondió ${res.status} al pedir el post`);
+    const data = await res.json();
+    return data.data ? { post: data.data } : { missing: true };
 }
 
 async function getRecentPosts() {
@@ -37,8 +41,13 @@ async function getRecentPosts() {
 ══════════════════════════════════════ */
 export async function generateMetadata({ params }) {
     const { slug } = await params;
-    const post = await getPost(slug);
-    if (!post) return { title: 'Post no encontrado' };
+    let post;
+    try {
+        ({ post } = await getPost(slug));
+    } catch {
+        return { title: 'Blog' };
+    }
+    if (!post) return { title: 'Publicación no encontrada' };
     return {
         title: post.seo?.metaTitle || post.title,
         description: post.seo?.metaDescription || post.excerpt,
@@ -65,14 +74,6 @@ export async function generateMetadata({ params }) {
 /* ══════════════════════════════════════
    HELPERS
 ══════════════════════════════════════ */
-const categoryColors = {
-    noticias:    { bg: 'bg-blue-50',    text: 'text-blue-600',    dot: 'bg-blue-400' },
-    eventos:     { bg: 'bg-brand-50',   text: 'text-brand-600',   dot: 'bg-brand-500' },
-    actividades: { bg: 'bg-yellow-50',  text: 'text-yellow-700',  dot: 'bg-yellow-400' },
-    logros:      { bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' },
-    anuncios:    { bg: 'bg-red-50',     text: 'text-red-600',     dot: 'bg-red-400' },
-    general:     { bg: 'bg-neutral-100',text: 'text-neutral-600', dot: 'bg-neutral-400' },
-};
 
 const formatDateLong = (d) =>
     new Date(d).toLocaleDateString('es-CO', {
@@ -84,6 +85,12 @@ const formatDateShort = (d) =>
         year: 'numeric', month: 'short', day: 'numeric',
     });
 
+// Proporciones que ofrece el editor (BlogEditor: cropRatios); cualquier otra cosa usa 16/9
+const IMAGE_RATIOS = ['16/9', '4/3', '3/2', '1/1'];
+const imageRatio = (r) => (IMAGE_RATIOS.includes(r) ? r.replace('/', ' / ') : '16 / 9');
+// Las proporciones altas a todo el ancho ocuparían toda la pantalla
+const isTall = (r) => r === '1/1' || r === '4/3';
+
 function capitalize(str) {
     return str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
 }
@@ -92,142 +99,28 @@ function capitalize(str) {
    SIDEBAR: card de post reciente
 ══════════════════════════════════════ */
 function SidebarCard({ post }) {
-    const colors = categoryColors[post.category] || categoryColors.general;
     return (
         <Link href={`/blog/${post.slug}`} className="flex gap-3.5 py-5 group border-b border-neutral-100 last:border-0">
-            {/* Miniatura */}
             <div className="w-[72px] h-[72px] rounded-xl overflow-hidden flex-shrink-0 bg-neutral-100">
                 {post.featuredImage?.url ? (
-                    <img
-                        src={post.featuredImage.url}
-                        alt={post.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
+                    <img src={post.featuredImage.url} alt="" className="w-full h-full object-cover" />
                 ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-brand-50">
-                        <LuNewspaper className="w-5 h-5 text-brand-200" />
+                    <div className="w-full h-full flex items-center justify-center">
+                        <LuNewspaper className="w-5 h-5 text-neutral-300" aria-hidden="true" />
                     </div>
                 )}
             </div>
-
-            {/* Texto */}
             <div className="flex flex-col gap-1 min-w-0">
-                <span className={`text-[0.58rem] font-mono font-bold uppercase tracking-widest ${colors.text}`}>
-                    {capitalize(formatDateShort(post.publishedAt))}
-                </span>
-                <h4 className="font-display font-semibold text-neutral-800 text-[0.82rem] leading-snug
-                    line-clamp-2 group-hover:text-brand-600 transition-colors duration-200">
+                <time dateTime={post.publishedAt} className="text-xs text-neutral-600">
+                    {formatDateShort(post.publishedAt)}
+                </time>
+                <h3 className="font-display font-semibold text-neutral-900 text-sm leading-snug
+                    line-clamp-2 group-hover:text-brand-700 transition-colors duration-200">
                     {post.title}
-                </h4>
-                {post.excerpt && (
-                    <p className="text-[0.72rem] text-neutral-400 line-clamp-2 leading-relaxed mt-0.5">
-                        {post.excerpt}
-                    </p>
-                )}
-                {post.tags?.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-1">
-                        {post.tags.slice(0, 2).map((tag) => (
-                            <span key={tag}
-                                className="px-1.5 py-0.5 rounded text-[0.58rem] font-mono
-                                    bg-neutral-100 text-neutral-500 border border-neutral-200">
-                                {tag}
-                            </span>
-                        ))}
-                    </div>
-                )}
+                </h3>
             </div>
         </Link>
     );
-}
-
-/* ══════════════════════════════════════
-   ARTICLE CONTENT
-══════════════════════════════════════ */
-function ArticleContent({ content }) {
-    if (!content) return null;
-    const lines = content.split('\n');
-    const elements = [];
-    let listItems = [];
-
-    const flushList = (key) => {
-        if (listItems.length > 0) {
-            elements.push(
-                <ul key={`list-${key}`} className="space-y-2.5 my-6 pl-1">
-                    {listItems.map((item, i) => (
-                        <li key={i} className="flex items-start gap-3">
-                            <span className="mt-[0.45rem] h-1.5 w-1.5 rounded-full bg-brand-500 flex-shrink-0" />
-                            <span className="text-neutral-600 text-[1.0625rem] leading-[1.85]">{item}</span>
-                        </li>
-                    ))}
-                </ul>
-            );
-            listItems = [];
-        }
-    };
-
-    lines.forEach((line, i) => {
-        const trimmed = line.trim();
-        if (!trimmed) {
-            flushList(i);
-            return;
-        }
-
-        if (trimmed.startsWith('## ')) {
-            flushList(i);
-            elements.push(
-                <h2 key={i} className="font-display font-bold text-neutral-900 text-2xl md:text-3xl
-                    leading-tight mt-10 mb-4 first:mt-0">
-                    {trimmed.slice(3)}
-                </h2>
-            );
-            return;
-        }
-        if (trimmed.startsWith('# ')) {
-            flushList(i);
-            elements.push(
-                <h1 key={i} className="font-display font-bold text-neutral-900 text-3xl md:text-4xl
-                    leading-tight mt-10 mb-4 first:mt-0">
-                    {trimmed.slice(2)}
-                </h1>
-            );
-            return;
-        }
-        if (trimmed.startsWith('### ')) {
-            flushList(i);
-            elements.push(
-                <h3 key={i} className="font-display font-semibold text-neutral-900 text-xl
-                    leading-tight mt-8 mb-3">
-                    {trimmed.slice(4)}
-                </h3>
-            );
-            return;
-        }
-        if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-            listItems.push(trimmed.slice(2));
-            return;
-        }
-        if (trimmed.startsWith('> ')) {
-            flushList(i);
-            elements.push(
-                <blockquote key={i}
-                    className="border-l-4 border-brand-500 pl-5 py-1 my-7 italic
-                        text-neutral-500 text-lg leading-relaxed">
-                    {trimmed.slice(2)}
-                </blockquote>
-            );
-            return;
-        }
-
-        flushList(i);
-        elements.push(
-            <p key={i} className="text-neutral-600 text-[1.0625rem] leading-[1.85] my-4">
-                {trimmed}
-            </p>
-        );
-    });
-
-    flushList('end');
-    return <div>{elements}</div>;
 }
 
 /* ══════════════════════════════════════
@@ -235,32 +128,10 @@ function ArticleContent({ content }) {
 ══════════════════════════════════════ */
 export default async function BlogPostPage({ params }) {
     const { slug } = await params;
-    const [post, allPosts] = await Promise.all([getPost(slug), getRecentPosts()]);
+    const [{ post, missing }, allPosts] = await Promise.all([getPost(slug), getRecentPosts()]);
+    if (missing) notFound();
     const recentPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 5);
 
-    /* 404 */
-    if (!post) {
-        return (
-            <MainLayout>
-                <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center gap-6">
-                    <div className="h-20 w-20 bg-neutral-100 rounded-2xl flex items-center justify-center">
-                        <LuMailOpen className="w-10 h-10 text-neutral-300" />
-                    </div>
-                    <div>
-                        <p className="font-display font-bold text-neutral-800 text-xl">Publicación no encontrada</p>
-                        <p className="text-neutral-400 text-sm mt-1.5">Esta publicación no existe o fue eliminada.</p>
-                    </div>
-                    <Link href="/blog"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl
-                            bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition-colors">
-                        <LuChevronLeft className="w-4 h-4" /> Volver al blog
-                    </Link>
-                </div>
-            </MainLayout>
-        );
-    }
-
-    const colors = categoryColors[post.category] || categoryColors.general;
 
     return (
         <MainLayout>
@@ -269,12 +140,12 @@ export default async function BlogPostPage({ params }) {
                 {/* ── Breadcrumb ── */}
                 <div className="border-b border-neutral-100 bg-neutral-50/70">
                     <div className="max-w-6xl mx-auto px-4 py-3">
-                        <nav className="flex items-center gap-2 text-[0.7rem] font-mono text-neutral-400">
-                            <Link href="/" className="hover:text-neutral-700 transition-colors">Inicio</Link>
-                            <span className="text-neutral-300">/</span>
-                            <Link href="/blog" className="hover:text-neutral-700 transition-colors">Blog</Link>
-                            <span className="text-neutral-300">/</span>
-                            <span className="text-neutral-600 truncate max-w-[240px]">{post.title}</span>
+                        <nav aria-label="Ruta" className="flex items-center gap-2 text-sm text-neutral-600">
+                            <Link href="/" className="hover:text-neutral-900 transition-colors">Inicio</Link>
+                            <span aria-hidden="true" className="text-neutral-400">/</span>
+                            <Link href="/blog" className="hover:text-neutral-900 transition-colors">Blog</Link>
+                            <span aria-hidden="true" className="text-neutral-400">/</span>
+                            <span aria-current="page" className="text-neutral-900 truncate max-w-[240px]">{post.title}</span>
                         </nav>
                     </div>
                 </div>
@@ -288,13 +159,12 @@ export default async function BlogPostPage({ params }) {
                             (aparece abajo en mobile)
                         ════════════════════════════ */}
                         <aside className="order-2 lg:order-1 lg:sticky lg:top-24">
-                            <h2 className="font-display font-bold text-neutral-900 text-lg mb-1">
+                            <h2 className="font-display font-bold text-neutral-900 text-lg mb-2">
                                 Publicaciones recientes
                             </h2>
-                            <div className="h-0.5 w-10 bg-gradient-to-r from-brand-500 to-yellow-400 rounded-full mb-5" />
 
                             {recentPosts.length === 0 ? (
-                                <p className="text-sm text-neutral-400 font-mono">No hay publicaciones.</p>
+                                <p className="text-sm text-neutral-600">No hay otras publicaciones.</p>
                             ) : (
                                 <div>
                                     {recentPosts.map((p) => (
@@ -305,10 +175,8 @@ export default async function BlogPostPage({ params }) {
 
                             {/* Enlace ver todas */}
                             <Link href="/blog"
-                                className="inline-flex items-center gap-1.5 mt-5 text-xs font-semibold
-                                    text-brand-600 hover:text-brand-700 transition-colors group">
+                                className="inline-block mt-5 text-sm font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
                                 Ver todas las publicaciones
-                                <LuArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                             </Link>
                         </aside>
 
@@ -320,28 +188,22 @@ export default async function BlogPostPage({ params }) {
                             {/* Cabecera */}
                             <header className="mb-8">
                                 {/* Fecha + categoría */}
-                                <div className="flex items-center gap-3 mb-4">
-                                    <span className={`text-[0.65rem] font-mono font-bold uppercase tracking-widest ${colors.text}`}>
+                                <div className="flex flex-wrap items-center gap-3 mb-4">
+                                    <time dateTime={post.publishedAt} className="text-sm text-neutral-600">
                                         {capitalize(formatDateLong(post.publishedAt))}
-                                    </span>
-                                    <span className="text-neutral-200">·</span>
-                                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full
-                                        text-[0.6rem] font-mono font-bold uppercase tracking-widest
-                                        ${colors.bg} ${colors.text}`}>
-                                        <span className={`h-1.5 w-1.5 rounded-full ${colors.dot}`} />
-                                        {post.category}
-                                    </span>
+                                    </time>
+                                    <CategoryPill category={post.category} />
                                 </div>
 
                                 {/* Título */}
-                                <h1 className="font-display font-black text-neutral-900 leading-tight mb-5"
+                                <h1 className="font-display font-bold text-neutral-900 leading-tight mb-5"
                                     style={{ fontSize: 'clamp(1.75rem, 4vw, 2.75rem)' }}>
                                     {post.title}
                                 </h1>
 
                                 {/* Excerpt */}
                                 {post.excerpt && (
-                                    <p className="text-neutral-500 text-lg leading-relaxed mb-6">
+                                    <p className="text-neutral-600 text-lg leading-relaxed mb-6">
                                         {post.excerpt}
                                     </p>
                                 )}
@@ -351,7 +213,7 @@ export default async function BlogPostPage({ params }) {
                                     pb-7 border-b border-neutral-100">
                                     <div className="flex items-center gap-2.5">
                                         <div className="h-8 w-8 rounded-full bg-brand-100 flex items-center
-                                            justify-center text-xs font-black text-brand-700 font-display flex-shrink-0">
+                                            justify-center text-xs font-bold text-brand-800 font-display flex-shrink-0" aria-hidden="true">
                                             {post.author?.name?.[0]?.toUpperCase() || 'D'}
                                         </div>
                                         <span className="text-sm font-medium text-neutral-700">
@@ -361,19 +223,10 @@ export default async function BlogPostPage({ params }) {
 
                                     {post.readingTime && (
                                         <>
-                                            <span className="text-neutral-200 hidden sm:block">·</span>
-                                            <span className="flex items-center gap-1.5 text-xs text-neutral-400 font-mono">
-                                                <LuTimer className="w-3.5 h-3.5" />
+                                            <span aria-hidden="true" className="text-neutral-400 hidden sm:block">·</span>
+                                            <span className="flex items-center gap-1.5 text-sm text-neutral-600">
+                                                <LuTimer className="w-3.5 h-3.5" aria-hidden="true" />
                                                 {post.readingTime}
-                                            </span>
-                                        </>
-                                    )}
-                                    {post.views !== undefined && (
-                                        <>
-                                            <span className="text-neutral-200 hidden sm:block">·</span>
-                                            <span className="flex items-center gap-1.5 text-xs text-neutral-400 font-mono">
-                                                <LuEye className="w-3.5 h-3.5" />
-                                                {post.views} vistas
                                             </span>
                                         </>
                                     )}
@@ -382,58 +235,43 @@ export default async function BlogPostPage({ params }) {
 
                             {/* Imagen destacada */}
                             {post.featuredImage?.url && (
-                                <div className="mb-9 rounded-2xl overflow-hidden bg-neutral-100">
+                                // La proporción es la que eligió el docente en el editor; reservar el
+                                // espacio evita que el texto salte cuando carga la imagen
+                                <div className={`mb-9 rounded-2xl overflow-hidden bg-neutral-100 ${isTall(post.featuredImage.cropRatio) ? 'max-w-[560px]' : ''}`}
+                                    style={{ aspectRatio: imageRatio(post.featuredImage.cropRatio) }}>
                                     <img
                                         src={post.featuredImage.url}
                                         alt={post.featuredImage.alt || post.title}
-                                        className="w-full object-cover"
-                                        style={{ maxHeight: '460px' }}
+                                        className="w-full h-full object-cover"
                                     />
                                 </div>
                             )}
 
                             {/* Cuerpo */}
-                            <ArticleContent content={post.content} />
+                            <PostContent content={post.content} />
 
                             {/* Tags */}
                             {post.tags?.length > 0 && (
                                 <div className="flex flex-wrap items-center gap-2 mt-12 pt-8 border-t border-neutral-100">
-                                    <LuTag className="w-3.5 h-3.5 text-neutral-300 flex-shrink-0" />
+                                    <LuTag className="w-3.5 h-3.5 text-neutral-400 flex-shrink-0" aria-hidden="true" />
                                     {post.tags.map((tag) => (
-                                        <span key={tag}
-                                            className="px-3 py-1 bg-neutral-50 text-neutral-500 text-xs
-                                                font-mono rounded-full border border-neutral-200
-                                                hover:border-brand-300 hover:text-brand-600
-                                                transition-colors cursor-default">
+                                        <Link key={tag} href={`/blog?etiqueta=${encodeURIComponent(tag)}`}
+                                            className="px-3 py-1 bg-neutral-50 text-neutral-700 text-xs
+                                                rounded-full border border-neutral-200
+                                                hover:border-brand-600 hover:text-brand-700
+                                                transition-colors">
                                             #{tag}
-                                        </span>
+                                        </Link>
                                     ))}
                                 </div>
                             )}
-
-                            {/* Tarjeta de autor */}
-                            <div className="mt-10 p-5 bg-neutral-50 border border-neutral-100 rounded-2xl
-                                flex items-center gap-4">
-                                <div className="h-14 w-14 rounded-full bg-brand-100 flex items-center
-                                    justify-center text-2xl font-black text-brand-700 font-display flex-shrink-0">
-                                    {post.author?.name?.[0]?.toUpperCase() || 'D'}
-                                </div>
-                                <div>
-                                    <p className="font-display font-semibold text-neutral-900">
-                                        {post.author?.name || 'Docente'}
-                                    </p>
-                                    <p className="text-sm text-neutral-400 mt-0.5">
-                                        {capitalize(formatDateLong(post.publishedAt))}
-                                    </p>
-                                </div>
-                            </div>
 
                             {/* Volver */}
                             <div className="mt-8">
                                 <Link href="/blog"
                                     className="inline-flex items-center gap-2 text-sm font-semibold
-                                        text-neutral-400 hover:text-brand-600 transition-colors group">
-                                    <LuChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                                        text-neutral-600 hover:text-brand-700 transition-colors">
+                                    <LuChevronLeft className="w-4 h-4" aria-hidden="true" />
                                     Volver al blog
                                 </Link>
                             </div>

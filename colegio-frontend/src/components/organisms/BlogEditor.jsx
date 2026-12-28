@@ -369,7 +369,7 @@ export default function BlogEditor({ onSubmit, initialData = {}, loading = false
                                     <div className="flex-1 flex items-center gap-2 bg-white border border-neutral-200
                                         rounded-lg px-3 py-2 focus-within:border-neutral-400 transition-colors">
                                         <LuSearch className="w-3.5 h-3.5 text-neutral-400 flex-shrink-0" />
-                                        <input type="text" value={pexelsQuery}
+                                        <input type="search" aria-label="Buscar fotos en Pexels" value={pexelsQuery}
                                             onChange={e => setPexelsQuery(e.target.value)}
                                             onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handlePexelsSearch(1))}
                                             placeholder={form.title || 'Buscar fotos en Pexels...'}
@@ -472,7 +472,7 @@ export default function BlogEditor({ onSubmit, initialData = {}, loading = false
                         <div className="flex flex-col gap-5">
                             {/* Título grande */}
                             <div>
-                                <input name="title" value={form.title} onChange={handleChange}
+                                <input name="title" aria-label="Título" value={form.title} onChange={handleChange}
                                     placeholder="Escribe un título impactante..."
                                     className={`w-full font-display font-bold text-neutral-900
                                         text-2xl sm:text-3xl leading-tight bg-transparent outline-none
@@ -595,8 +595,8 @@ export default function BlogEditor({ onSubmit, initialData = {}, loading = false
 
                             {/* Tags */}
                             <div>
-                                <p className="text-xs font-semibold text-neutral-500 uppercase tracking-widest mb-3">Tags</p>
-                                <input type="text" name="tags" value={form.tags} onChange={handleChange}
+                                <label htmlFor="blog-tags" className="block text-xs font-semibold text-neutral-500 uppercase tracking-widest mb-3">Tags</label>
+                                <input type="text" id="blog-tags" name="tags" value={form.tags} onChange={handleChange}
                                     placeholder="deportes, cultura, noticias"
                                     className="w-full px-3 py-2 text-xs border border-neutral-200 rounded-lg
                                         bg-white text-neutral-700 placeholder-neutral-400
