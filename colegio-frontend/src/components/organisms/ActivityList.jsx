@@ -89,24 +89,17 @@ export default function ActivityList({
     return (
         <>
             {/* ── Hero ── */}
-            <section className="relative bg-neutral-950 overflow-hidden py-24">
-                <div className="absolute inset-0 dot-pattern opacity-10 pointer-events-none" />
-                <div className="absolute -top-32 -right-32 w-96 h-96 bg-brand-900 opacity-20 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-yellow-900 opacity-10 rounded-full blur-3xl pointer-events-none" />
-
+            <section className="relative bg-neutral-950 overflow-hidden pt-20 pb-24">
                 <div className="max-w-6xl mx-auto px-4 relative z-10">
-                    <span className="text-xs font-mono font-bold text-brand-400 uppercase tracking-widest block mb-4">
-                        Recursos educativos
-                    </span>
-                    <h1 className="font-display text-5xl md:text-6xl font-black text-white mb-5">
+                    <h1 className="font-display text-5xl md:text-6xl font-bold text-white mb-5">
                         Actividades <span className="gradient-text">educativas</span>
                     </h1>
-                    <p className="text-neutral-400 text-lg max-w-xl">
+                    <p className="text-neutral-300 text-lg max-w-xl">
                         Cuentos, juegos, materiales para colorear y mucho más. Recursos diseñados para aprender de forma divertida.
                     </p>
                 </div>
 
-                <div className="absolute bottom-0 left-0 right-0 pointer-events-none leading-[0]">
+                <div className="absolute -bottom-px left-0 right-0 pointer-events-none leading-[0]">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 60" className="w-full fill-white">
                         <path d="M0,60 L0,30 C360,0 720,60 1080,30 C1260,15 1380,30 1440,20 L1440,60 Z" />
                     </svg>

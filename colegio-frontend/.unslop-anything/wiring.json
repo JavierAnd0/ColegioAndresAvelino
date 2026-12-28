@@ -4,7 +4,8 @@
     "src/app/actividades",
     "src/app/admin/actividades",
     "src/components/molecules/ActivityCard.jsx",
-    "src/components/organisms/BlogList.jsx"
+    "src/components/organisms/ActivityList.jsx",
+    "src/components/molecules/BackToActivities.jsx"
   ],
   "items": [
     {
@@ -44,18 +45,6 @@
       "line": 1
     },
     {
-      "kind": "link",
-      "value": "/actividades",
-      "line": 77,
-      "file": "src/app/actividades/[id]/page.jsx"
-    },
-    {
-      "kind": "link",
-      "value": "/actividades",
-      "line": 185,
-      "file": "src/app/actividades/[id]/page.jsx"
-    },
-    {
       "kind": "file",
       "value": "src/app/actividades/layout.js",
       "file": "src/app/actividades/layout.js",
@@ -68,48 +57,6 @@
       "line": 1
     },
     {
-      "kind": "handler",
-      "value": "onChange handleGradeChange",
-      "line": 138,
-      "file": "src/app/actividades/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onChange handleTypeChange",
-      "line": 149,
-      "file": "src/app/actividades/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onChange handleSearchChange",
-      "line": 162,
-      "file": "src/app/actividades/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick loadFilters",
-      "line": 174,
-      "file": "src/app/actividades/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick retry",
-      "line": 193,
-      "file": "src/app/actividades/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setPage",
-      "line": 220,
-      "file": "src/app/actividades/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick setPage",
-      "line": 233,
-      "file": "src/app/actividades/page.jsx"
-    },
-    {
       "kind": "file",
       "value": "src/app/admin/actividades/page.jsx",
       "file": "src/app/admin/actividades/page.jsx",
@@ -118,253 +65,253 @@
     {
       "kind": "link",
       "value": "/plantilla_actividades_docente.xlsx",
-      "line": 360,
+      "line": 362,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick resetCreateForm",
-      "line": 436,
+      "line": 438,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick setShowBulkImport",
-      "line": 439,
+      "line": 441,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick handleFetch",
-      "line": 442,
+      "line": 444,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClose setAlert",
-      "line": 448,
+      "line": 450,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick downloadTemplate",
-      "line": 455,
+      "line": 457,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange handleCSVFile",
-      "line": 468,
+      "line": 470,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick handleBulkImport",
-      "line": 504,
+      "line": 506,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick setCsvRows",
-      "line": 508,
+      "line": 510,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onSubmit handleCreateSubmit",
-      "line": 519,
+      "line": 521,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setCreateForm",
-      "line": 524,
+      "line": 526,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setCreateForm",
-      "line": 527,
+      "line": 529,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setCreateForm",
-      "line": 532,
+      "line": 534,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick setCreateForm",
-      "line": 542,
+      "line": 544,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick handleSearchImages",
-      "line": 549,
+      "line": 551,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick setCreateForm",
-      "line": 572,
+      "line": 574,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setCreateForm",
-      "line": 600,
+      "line": 602,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setCreateFile",
-      "line": 618,
+      "line": 620,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setCreateForm",
-      "line": 635,
+      "line": 637,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick toggleCreateGrade",
-      "line": 642,
+      "line": 644,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick resetCreateForm",
-      "line": 658,
+      "line": 660,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setTab",
-      "line": 668,
+      "line": 671,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick setTab",
-      "line": 683,
+      "line": 686,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onEdit handleEditActivity",
-      "line": 704,
+      "line": 712,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onToggleActive toggleActive",
-      "line": 705,
+      "line": 713,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onDelete handleDeleteActivity",
-      "line": 706,
+      "line": 714,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick handleApprove",
-      "line": 740,
+      "line": 748,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick handleReject",
-      "line": 744,
+      "line": 752,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick resetSourceForm",
-      "line": 762,
+      "line": 770,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onSubmit handleSourceSubmit",
-      "line": 768,
+      "line": 776,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setSourceForm",
-      "line": 772,
+      "line": 780,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setSourceForm",
-      "line": 779,
+      "line": 787,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick handleValidateUrl",
-      "line": 783,
+      "line": 791,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setSourceForm",
-      "line": 810,
+      "line": 818,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setSourceForm",
-      "line": 815,
+      "line": 823,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick toggleSourceGrade",
-      "line": 828,
+      "line": 836,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick resetSourceForm",
-      "line": 839,
+      "line": 847,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick handleEditSource",
-      "line": 872,
+      "line": 880,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick handleDeleteSource",
-      "line": 878,
+      "line": 886,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick onEdit",
-      "line": 940,
+      "line": 948,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick onToggleActive",
-      "line": 946,
+      "line": 954,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick onDelete",
-      "line": 954,
+      "line": 963,
       "file": "src/app/admin/actividades/page.jsx"
     },
     {
@@ -375,75 +322,117 @@
     },
     {
       "kind": "file",
-      "value": "src/components/organisms/BlogList.jsx",
-      "file": "src/components/organisms/BlogList.jsx",
+      "value": "src/components/organisms/ActivityList.jsx",
+      "file": "src/components/organisms/ActivityList.jsx",
       "line": 1
     },
     {
-      "kind": "handler",
-      "value": "onSubmit handleSearchSubmit",
-      "line": 200,
-      "file": "src/components/organisms/BlogList.jsx"
+      "kind": "link",
+      "value": "/actividades",
+      "line": 182,
+      "file": "src/components/organisms/ActivityList.jsx"
+    },
+    {
+      "kind": "link",
+      "value": "/actividades",
+      "line": 225,
+      "file": "src/components/organisms/ActivityList.jsx"
     },
     {
       "kind": "handler",
-      "value": "onChange setSearchInput",
-      "line": 209,
-      "file": "src/components/organisms/BlogList.jsx"
+      "value": "onChange go",
+      "line": 124,
+      "file": "src/components/organisms/ActivityList.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange go",
+      "line": 134,
+      "file": "src/components/organisms/ActivityList.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit onSearchSubmit",
+      "line": 142,
+      "file": "src/components/organisms/ActivityList.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange onSearchChange",
+      "line": 150,
+      "file": "src/components/organisms/ActivityList.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick clearSearch",
-      "line": 215,
-      "file": "src/components/organisms/BlogList.jsx"
+      "line": 157,
+      "file": "src/components/organisms/ActivityList.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick onLinkClick",
-      "line": 254,
-      "file": "src/components/organisms/BlogList.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick clearSearch",
-      "line": 284,
-      "file": "src/components/organisms/BlogList.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick onLinkClick",
-      "line": 294,
-      "file": "src/components/organisms/BlogList.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick retry",
-      "line": 325,
-      "file": "src/components/organisms/BlogList.jsx"
+      "value": "onClick startTransition",
+      "line": 169,
+      "file": "src/components/organisms/ActivityList.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick setSearchInput",
-      "line": 346,
-      "file": "src/components/organisms/BlogList.jsx"
+      "line": 182,
+      "file": "src/components/organisms/ActivityList.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick onLinkClick",
-      "line": 381,
-      "file": "src/components/organisms/BlogList.jsx"
+      "value": "onClick startTransition",
+      "line": 200,
+      "file": "src/components/organisms/ActivityList.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick onLinkClick",
-      "line": 397,
-      "file": "src/components/organisms/BlogList.jsx"
+      "value": "onClick setSearchInput",
+      "line": 225,
+      "file": "src/components/organisms/ActivityList.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick onLinkClick",
-      "line": 412,
-      "file": "src/components/organisms/BlogList.jsx"
+      "value": "onClick onPageClick",
+      "line": 244,
+      "file": "src/components/organisms/ActivityList.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPageClick",
+      "line": 259,
+      "file": "src/components/organisms/ActivityList.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPageClick",
+      "line": 272,
+      "file": "src/components/organisms/ActivityList.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "filtro-grado",
+      "line": 124,
+      "file": "src/components/organisms/ActivityList.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "filtro-tipo",
+      "line": 134,
+      "file": "src/components/organisms/ActivityList.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "filtro-busqueda",
+      "line": 147,
+      "file": "src/components/organisms/ActivityList.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/molecules/BackToActivities.jsx",
+      "file": "src/components/molecules/BackToActivities.jsx",
+      "line": 1
     }
   ]
 }

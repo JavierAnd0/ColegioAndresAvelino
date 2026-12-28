@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Badge from '@/components/atoms/Badge';
+import ActivityTypePill from '@/components/molecules/ActivityTypePill';
 import { gradesLabel } from '@/lib/activityLabels';
 
 const typeConfig = {
@@ -146,28 +146,28 @@ export default function ActivityCard({ activity }) {
     return (
         <CardWrapper
             {...wrapperProps}
-            className="group block bg-white rounded-xl border border-neutral-200/60
-                hover:border-neutral-300 hover:shadow-md transition-all duration-200 overflow-hidden h-full"
+            className="group flex flex-col bg-white rounded-2xl border border-neutral-200
+                hover:border-neutral-400 transition-colors duration-200 overflow-hidden h-full"
         >
             {/* Imagen o placeholder */}
             <div className="relative h-36 bg-neutral-100 overflow-hidden">
                 {imageUrl ? (
                     <img
                         src={imageUrl}
-                        alt={title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        alt=""
+                        className="w-full h-full object-cover"
                         loading="lazy"
                     />
                 ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-neutral-50">
-                        <IconComponent className="h-12 w-12 text-neutral-300" />
+                    <div className="w-full h-full flex items-center justify-center">
+                        <IconComponent aria-hidden="true" className="h-10 w-10 text-neutral-300" />
                     </div>
                 )}
 
                 {/* Badge "Nuevo" */}
                 {isNew && (
                     <div className="absolute top-2 left-2">
-                        <span className="px-2 py-0.5 text-[0.6rem] font-mono font-bold uppercase bg-green-500 text-white rounded-full">
+                        <span className="inline-flex px-2 py-0.5 text-xs font-semibold bg-white text-brand-800 rounded-md">
                             Nuevo
                         </span>
                     </div>
@@ -176,8 +176,8 @@ export default function ActivityCard({ activity }) {
                 {/* Adónde lleva la tarjeta: se lee aquí, abre un PDF o sale a otro sitio */}
                 {action.hint && (
                     <div className="absolute top-2 right-2">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-white/90 text-neutral-800 rounded-full">
-                            {HintIcon && <HintIcon className="h-3 w-3" />}
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-white text-neutral-800 rounded-md">
+                            {HintIcon && <HintIcon aria-hidden="true" className="h-3 w-3" />}
                             {action.hint}
                         </span>
                     </div>
@@ -185,27 +185,26 @@ export default function ActivityCard({ activity }) {
             </div>
 
             {/* Contenido */}
-            <div className="p-4 flex flex-col gap-2">
+            <div className="p-4 flex flex-col gap-2 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant={config.variant} size="sm">{config.label}</Badge>
-                    {grades && <Badge variant="default" size="sm">{grades}</Badge>}
+                    <ActivityTypePill type={type} />
+                    {grades && <span className="text-xs text-neutral-600">{grades}</span>}
                 </div>
 
-                <h3 className="font-semibold text-sm text-neutral-900 leading-snug line-clamp-2
-                    group-hover:text-neutral-600 transition-colors">
+                <h3 className="font-semibold text-base text-neutral-900 leading-snug line-clamp-2 group-hover:underline">
                     {title}
                     {action.isExternal && <span className="sr-only"> (se abre en otra pestaña)</span>}
                 </h3>
 
                 {description && (
-                    <p className="text-xs text-neutral-400 leading-relaxed line-clamp-2">
+                    <p className="text-sm text-neutral-600 leading-relaxed line-clamp-2">
                         {description}
                     </p>
                 )}
 
                 {source && (
-                    <p className="text-[0.65rem] text-neutral-400 mt-auto pt-1 truncate">
-                        {source}
+                    <p className="text-xs text-neutral-500 mt-auto pt-1 truncate">
+                        Fuente: {source}
                     </p>
                 )}
             </div>

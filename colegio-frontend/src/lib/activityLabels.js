@@ -23,3 +23,14 @@ export function gradesLabel(grades = []) {
     const labels = sorted.map(gradeLabel);
     return `${labels.slice(0, -1).join(', ')} y ${labels[labels.length - 1]}`;
 }
+
+// Mismo estilo de etiqueta que las categorías del blog: fondo claro, texto oscuro
+export const activityTypePillStyle = {
+    cuento: 'bg-blue-50 text-blue-800',
+    lectura: 'bg-blue-50 text-blue-800',
+    colorear: 'bg-yellow-50 text-yellow-800',
+    numeros: 'bg-emerald-50 text-emerald-800',
+    rompecabezas: 'bg-brand-50 text-brand-800',
+    juego: 'bg-red-50 text-red-800',
+    otro: 'bg-neutral-100 text-neutral-700',
+};

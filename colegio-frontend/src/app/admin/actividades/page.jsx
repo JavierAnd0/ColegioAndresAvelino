@@ -573,7 +573,7 @@ export default function AdminActividadesPage() {
                                                     <button key={i} type="button"
                                                         onClick={() => { setCreateForm((f) => ({ ...f, imageUrl: img.url })); setImgSuggestions([]); }}
                                                         className="relative group rounded-lg overflow-hidden border-2 border-transparent
-                                                            hover:border-neutral-900 transition-all cursor-pointer aspect-square">
+                                                            hover:border-neutral-900 transition-colors cursor-pointer aspect-square">
                                                         <img src={img.thumbnailUrl || img.url} alt={img.alt || ''}
                                                             className="w-full h-full object-cover" loading="lazy" />
                                                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors
@@ -799,7 +799,10 @@ export default function AdminActividadesPage() {
                                         <div className={`rounded-lg p-3 text-sm ${validateResult.valid ? 'bg-green-50 border border-green-200 text-green-800' : 'bg-red-50 border border-red-200 text-red-800'}`}>
                                             {validateResult.valid ? (
                                                 <div className="flex flex-col gap-1">
-                                                    <p className="font-medium">✓ Feed válido — {validateResult.itemCount} artículo(s){validateResult.feedTitle && ` · "${validateResult.feedTitle}"`}</p>
+                                                    <p className="font-medium">
+                                                        Feed válido: {validateResult.itemCount} {validateResult.itemCount === 1 ? 'artículo' : 'artículos'}
+                                                        {validateResult.feedTitle && ` en "${validateResult.feedTitle}"`}
+                                                    </p>
                                                     {validateResult.sampleItems.length > 0 && (
                                                         <ul className="text-xs text-green-700 mt-1 space-y-0.5 list-disc list-inside">
                                                             {validateResult.sampleItems.map((t, i) => <li key={i} className="truncate">{t}</li>)}
