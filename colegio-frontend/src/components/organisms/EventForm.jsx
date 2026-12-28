@@ -43,6 +43,10 @@ function toLocalParts(isoStr) {
     };
 }
 
+// Al enviar la fecha sin zona horaria, el servidor la lee como UTC y el evento queda
+// cinco horas antes. toISOString() la manda con la zona de quien llena el formulario.
+const toISO = (date, time) => new Date(`${date}T${time}`).toISOString();
+
 export default function EventForm({ onSubmit, initialData = {}, loading = false }) {
     const startParts = toLocalParts(initialData.startDate);
     const endParts = toLocalParts(initialData.endDate);
@@ -95,8 +99,8 @@ export default function EventForm({ onSubmit, initialData = {}, loading = false 
             const payload = {
                 title: form.title,
                 description: form.description,
-                startDate: `${form.startDate}T${form.isAllDay ? '00:00' : (form.startTime || '00:00')}`,
-                endDate: `${form.endDate}T${form.isAllDay ? '23:59' : (form.endTime || '23:59')}`,
+                startDate: toISO(form.startDate, form.isAllDay ? '00:00' : (form.startTime || '00:00')),
+                endDate: toISO(form.endDate, form.isAllDay ? '23:59' : (form.endTime || '23:59')),
                 location: form.location,
                 category: form.category,
                 color: form.color,

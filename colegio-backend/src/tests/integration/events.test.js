@@ -59,6 +59,26 @@ describe('Events API - /api/events', () => {
       expect(res.status).toBe(200);
       expect(res.body.data.every(e => e.isPublic === true)).toBe(true);
     });
+
+    it('debería filtrar por rango de fechas', async () => {
+      const { user } = await createAdminUser();
+      for (const day of ['05', '15', '25']) {
+        await Event.create(validEvent(user._id, {
+          title: `Día ${day}`,
+          startDate: `2026-05-${day}T13:00:00.000Z`,
+          endDate: `2026-05-${day}T15:00:00.000Z`,
+        }));
+      }
+
+      const desde = await request(app).get('/api/events?startDate=2026-05-10T00:00:00.000Z');
+      const rango = await request(app)
+        .get('/api/events?startDate=2026-05-10T00:00:00.000Z&endDate=2026-05-20T00:00:00.000Z');
+
+      expect(desde.status).toBe(200);
+      expect(desde.body.data.map(e => e.title)).toEqual(['Día 15', 'Día 25']);
+      expect(rango.status).toBe(200);
+      expect(rango.body.data.map(e => e.title)).toEqual(['Día 15']);
+    });
   });
 
   // ==========================================
@@ -290,6 +310,54 @@ describe('Events API - /api/events', () => {
 
       expect(res.status).toBe(404);
     });
+
+    describe('fechas', () => {
+      const startDate = '2026-05-15T13:00:00.000Z';
+      const endDate = '2026-05-15T15:00:00.000Z';
+
+      async function putEvent(body) {
+        const { user, token } = await createAdminUser();
+        const event = await Event.create(validEvent(user._id, { startDate, endDate }));
+        const res = await request(app)
+          .put(`/api/events/${event._id}`)
+          .set('Authorization', `Bearer ${token}`)
+          .send(body);
+        return { res, saved: await Event.findById(event._id) };
+      }
+
+      it('debería aceptar el formulario completo, con inicio y fin', async () => {
+        const { res, saved } = await putEvent({
+          title: 'Nuevo título',
+          startDate: '2026-06-01T13:00:00.000Z',
+          endDate: '2026-06-01T14:00:00.000Z',
+        });
+
+        expect(res.status).toBe(200);
+        expect(res.body.data.title).toBe('Nuevo título');
+        expect(saved.startDate.toISOString()).toBe('2026-06-01T13:00:00.000Z');
+        expect(saved.endDate.toISOString()).toBe('2026-06-01T14:00:00.000Z');
+      });
+
+      it('no debería borrar los campos que no se envían', async () => {
+        const { res, saved } = await putEvent({ title: 'Solo título' });
+
+        expect(res.status).toBe(200);
+        expect(saved.description).toBeTruthy();
+        expect(saved.startDate.toISOString()).toBe(startDate);
+      });
+
+      it.each([
+        ['un fin anterior al inicio guardado', { endDate: '2026-05-14T15:00:00.000Z' }],
+        ['un inicio posterior al fin guardado', { startDate: '2026-05-16T13:00:00.000Z' }],
+      ])('debería rechazar %s', async (_, body) => {
+        const { res, saved } = await putEvent(body);
+
+        expect(res.status).toBe(400);
+        expect(res.body.errors).toEqual(['La fecha de fin debe ser posterior a la fecha de inicio']);
+        expect(saved.startDate.toISOString()).toBe(startDate);
+        expect(saved.endDate.toISOString()).toBe(endDate);
+      });
+    });
   });
 
   // ==========================================
@@ -371,6 +439,35 @@ describe('Events API - /api/events', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.count).toBeGreaterThanOrEqual(1);
+    });
+
+    it('debería cortar el mes con la hora de Colombia', async () => {
+      const { user } = await createAdminUser();
+      const events = {
+        'Abril 30, 11:30 p. m.': '2026-05-01T04:30:00.000Z',
+        'Mayo 1, 12:00 a. m.': '2026-05-01T05:00:00.000Z',
+        'Mayo 31, 11:30 p. m.': '2026-06-01T04:30:00.000Z',
+        'Junio 1, 12:00 a. m.': '2026-06-01T05:00:00.000Z',
+      };
+      for (const [title, date] of Object.entries(events)) {
+        await Event.create(validEvent(user._id, { title, startDate: date, endDate: date }));
+      }
+
+      const res = await request(app).get('/api/events/month/2026/5');
+
+      expect(res.body.data.map(e => e.title)).toEqual(['Mayo 1, 12:00 a. m.', 'Mayo 31, 11:30 p. m.']);
+    });
+
+    it('debería incluir el 31 de diciembre por la noche', async () => {
+      const { user } = await createAdminUser();
+      const date = '2027-01-01T03:00:00.000Z'; // 31 de diciembre, 10:00 p. m. en Colombia
+      await Event.create(validEvent(user._id, { startDate: date, endDate: date }));
+
+      const dic = await request(app).get('/api/events/month/2026/12');
+      const ene = await request(app).get('/api/events/month/2027/1');
+
+      expect(dic.body.count).toBe(1);
+      expect(ene.body.count).toBe(0);
     });
   });
 });

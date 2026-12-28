@@ -1,8 +1,17 @@
-import mongoose from 'mongoose';
 import Event from '../models/event.js';
 import { ROLE_LEVEL } from '../middleware/auth.js';
 
 const VALID_CATEGORIES = ['academico', 'deportivo', 'cultural', 'reunion', 'festivo', 'otro'];
+
+// Campos que se pueden cambiar al editar un evento
+const EDITABLE_FIELDS = [
+  'title', 'description', 'startDate', 'endDate', 'location',
+  'category', 'isAllDay', 'color', 'isPublic', 'participants',
+];
+
+// Colombia está siempre en UTC-5, sin horario de verano: su medianoche son las 05:00 UTC.
+// El servidor corre en UTC, así que el mes no se puede cortar con su hora local.
+const startOfMonthInColombia = (year, month) => new Date(Date.UTC(year, month - 1, 1, 5));
 
 // @desc    Obtener todos los eventos
 // @route   GET /api/events
@@ -17,7 +26,8 @@ export const getAllEvents = async (req, res) => {
       limit = 100
     } = req.query;
 
-    // Construir filtros dinámicos
+    // Construir filtros dinámicos. No pasan por sanitizeFilter: anularía el rango de
+    // fechas, y ningún valor llega directo de la petición (lista fija, booleano o Date).
     const filters = {};
 
     if (category && VALID_CATEGORIES.includes(category)) {
@@ -40,7 +50,7 @@ export const getAllEvents = async (req, res) => {
     }
 
     // Obtener eventos
-    const events = await Event.find(mongoose.sanitizeFilter(filters))
+    const events = await Event.find(filters)
       .populate('createdBy', 'name email')
       .sort({ startDate: 1 })
       .limit(parseInt(limit));
@@ -134,7 +144,7 @@ export const createEvent = async (req, res) => {
 // @access  Private (requiere autenticación)
 export const updateEvent = async (req, res) => {
   try {
-    let event = await Event.findById(req.params.id);
+    const event = await Event.findById(req.params.id);
 
     if (!event) {
       return res.status(404).json({
@@ -152,15 +162,11 @@ export const updateEvent = async (req, res) => {
     }
 
     // Actualizar el evento — solo campos permitidos para evitar inyección
-    const { title, description, startDate, endDate, location, category, isAllDay, color, isPublic, participants } = req.body;
-    event = await Event.findByIdAndUpdate(
-      req.params.id,
-      { $set: { title, description, startDate, endDate, location, category, isAllDay, color, isPublic, participants } },
-      {
-        returnDocument: 'after',
-        runValidators: true,
-      }
-    ).populate('createdBy', 'name email');
+    for (const field of EDITABLE_FIELDS) {
+      if (req.body[field] !== undefined) event[field] = req.body[field];
+    }
+    await event.save();
+    await event.populate('createdBy', 'name email');
 
     res.status(200).json({
       success: true,
@@ -322,11 +328,11 @@ export const getEventsByMonth = async (req, res) => {
     const monthNum = parseInt(month);
 
     // month llega como 1-12
-    const startOfMonth = new Date(yearNum, monthNum - 1, 1);
-    const endOfMonth = new Date(yearNum, monthNum, 0, 23, 59, 59);
-
     const events = await Event.find({
-      startDate: { $gte: startOfMonth, $lte: endOfMonth },
+      startDate: {
+        $gte: startOfMonthInColombia(yearNum, monthNum),
+        $lt: startOfMonthInColombia(yearNum, monthNum + 1),
+      },
       isPublic: true,
     })
       .populate('createdBy', 'name email')
