@@ -13,9 +13,12 @@ export default function BlogPage() {
     const [pages, setPages] = useState(1);
     const [search, setSearch] = useState('');
     const [activeCategory, setCategory] = useState('all');
+    const [loadError, setLoadError] = useState(false);
+    const [reloadKey, setReloadKey] = useState(0);
 
     const fetchPosts = async () => {
         setLoading(true);
+        setLoadError(false);
         try {
             const params = { page, limit: 9 };
             if (search) params.search = search;
@@ -27,12 +30,14 @@ export default function BlogPage() {
             setPages(data.pages || 1);
         } catch (error) {
             Sentry.captureException(error);
+            setLoadError(true);
         } finally {
             setLoading(false);
         }
     };
 
-    useEffect(() => { fetchPosts(); }, [page, search, activeCategory]);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey fuerza el reintento
+    useEffect(() => { fetchPosts(); }, [page, search, activeCategory, reloadKey]);
 
     const handleSearch = (value) => { setSearch(value); setPage(1); };
     const handleCategory = (cat) => { setCategory(cat); setPage(1); };
@@ -42,6 +47,8 @@ export default function BlogPage() {
             <BlogList
                 posts={posts}
                 loading={loading}
+                loadError={loadError}
+                onRetry={() => setReloadKey(k => k + 1)}
                 total={total}
                 page={page}
                 pages={pages}

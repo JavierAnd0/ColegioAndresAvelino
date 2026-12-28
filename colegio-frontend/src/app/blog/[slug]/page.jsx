@@ -1,23 +1,26 @@
 import MainLayout from '@/components/templates/MainLayout';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import PostContent from '@/components/molecules/PostContent';
 import {
-    LuMailOpen, LuCalendar, LuEye, LuTimer,
+    LuTimer,
     LuChevronLeft, LuTag, LuNewspaper, LuArrowUpRight,
 } from 'react-icons/lu';
 
 /* ══════════════════════════════════════
    DATA FETCHING
 ══════════════════════════════════════ */
+// Devuelve { post } si existe, { missing: true } si la API dice que no existe
+// (o es un borrador) y lanza un error si la API no responde.
 async function getPost(slug) {
-    try {
-        const res = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/blog/${slug}`,
-            { next: { revalidate: 60 } }
-        );
-        if (!res.ok) return null;
-        const data = await res.json();
-        return data.data;
-    } catch { return null; }
+    const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/blog/${encodeURIComponent(slug)}`,
+        { next: { revalidate: 60 } }
+    );
+    if (res.status === 404 || res.status === 403) return { missing: true };
+    if (!res.ok) throw new Error(`La API respondió ${res.status} al pedir el post`);
+    const data = await res.json();
+    return data.data ? { post: data.data } : { missing: true };
 }
 
 async function getRecentPosts() {
@@ -37,8 +40,13 @@ async function getRecentPosts() {
 ══════════════════════════════════════ */
 export async function generateMetadata({ params }) {
     const { slug } = await params;
-    const post = await getPost(slug);
-    if (!post) return { title: 'Post no encontrado' };
+    let post;
+    try {
+        ({ post } = await getPost(slug));
+    } catch {
+        return { title: 'Blog' };
+    }
+    if (!post) return { title: 'Publicación no encontrada' };
     return {
         title: post.seo?.metaTitle || post.title,
         description: post.seo?.metaDescription || post.excerpt,
@@ -141,124 +149,13 @@ function SidebarCard({ post }) {
 }
 
 /* ══════════════════════════════════════
-   ARTICLE CONTENT
-══════════════════════════════════════ */
-function ArticleContent({ content }) {
-    if (!content) return null;
-    const lines = content.split('\n');
-    const elements = [];
-    let listItems = [];
-
-    const flushList = (key) => {
-        if (listItems.length > 0) {
-            elements.push(
-                <ul key={`list-${key}`} className="space-y-2.5 my-6 pl-1">
-                    {listItems.map((item, i) => (
-                        <li key={i} className="flex items-start gap-3">
-                            <span className="mt-[0.45rem] h-1.5 w-1.5 rounded-full bg-brand-500 flex-shrink-0" />
-                            <span className="text-neutral-600 text-[1.0625rem] leading-[1.85]">{item}</span>
-                        </li>
-                    ))}
-                </ul>
-            );
-            listItems = [];
-        }
-    };
-
-    lines.forEach((line, i) => {
-        const trimmed = line.trim();
-        if (!trimmed) {
-            flushList(i);
-            return;
-        }
-
-        if (trimmed.startsWith('## ')) {
-            flushList(i);
-            elements.push(
-                <h2 key={i} className="font-display font-bold text-neutral-900 text-2xl md:text-3xl
-                    leading-tight mt-10 mb-4 first:mt-0">
-                    {trimmed.slice(3)}
-                </h2>
-            );
-            return;
-        }
-        if (trimmed.startsWith('# ')) {
-            flushList(i);
-            elements.push(
-                <h1 key={i} className="font-display font-bold text-neutral-900 text-3xl md:text-4xl
-                    leading-tight mt-10 mb-4 first:mt-0">
-                    {trimmed.slice(2)}
-                </h1>
-            );
-            return;
-        }
-        if (trimmed.startsWith('### ')) {
-            flushList(i);
-            elements.push(
-                <h3 key={i} className="font-display font-semibold text-neutral-900 text-xl
-                    leading-tight mt-8 mb-3">
-                    {trimmed.slice(4)}
-                </h3>
-            );
-            return;
-        }
-        if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-            listItems.push(trimmed.slice(2));
-            return;
-        }
-        if (trimmed.startsWith('> ')) {
-            flushList(i);
-            elements.push(
-                <blockquote key={i}
-                    className="border-l-4 border-brand-500 pl-5 py-1 my-7 italic
-                        text-neutral-500 text-lg leading-relaxed">
-                    {trimmed.slice(2)}
-                </blockquote>
-            );
-            return;
-        }
-
-        flushList(i);
-        elements.push(
-            <p key={i} className="text-neutral-600 text-[1.0625rem] leading-[1.85] my-4">
-                {trimmed}
-            </p>
-        );
-    });
-
-    flushList('end');
-    return <div>{elements}</div>;
-}
-
-/* ══════════════════════════════════════
    PAGE
 ══════════════════════════════════════ */
 export default async function BlogPostPage({ params }) {
     const { slug } = await params;
-    const [post, allPosts] = await Promise.all([getPost(slug), getRecentPosts()]);
+    const [{ post, missing }, allPosts] = await Promise.all([getPost(slug), getRecentPosts()]);
+    if (missing) notFound();
     const recentPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 5);
-
-    /* 404 */
-    if (!post) {
-        return (
-            <MainLayout>
-                <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center gap-6">
-                    <div className="h-20 w-20 bg-neutral-100 rounded-2xl flex items-center justify-center">
-                        <LuMailOpen className="w-10 h-10 text-neutral-300" />
-                    </div>
-                    <div>
-                        <p className="font-display font-bold text-neutral-800 text-xl">Publicación no encontrada</p>
-                        <p className="text-neutral-400 text-sm mt-1.5">Esta publicación no existe o fue eliminada.</p>
-                    </div>
-                    <Link href="/blog"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl
-                            bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition-colors">
-                        <LuChevronLeft className="w-4 h-4" /> Volver al blog
-                    </Link>
-                </div>
-            </MainLayout>
-        );
-    }
 
     const colors = categoryColors[post.category] || categoryColors.general;
 
@@ -368,15 +265,6 @@ export default async function BlogPostPage({ params }) {
                                             </span>
                                         </>
                                     )}
-                                    {post.views !== undefined && (
-                                        <>
-                                            <span className="text-neutral-200 hidden sm:block">·</span>
-                                            <span className="flex items-center gap-1.5 text-xs text-neutral-400 font-mono">
-                                                <LuEye className="w-3.5 h-3.5" />
-                                                {post.views} vistas
-                                            </span>
-                                        </>
-                                    )}
                                 </div>
                             </header>
 
@@ -393,7 +281,7 @@ export default async function BlogPostPage({ params }) {
                             )}
 
                             {/* Cuerpo */}
-                            <ArticleContent content={post.content} />
+                            <PostContent content={post.content} />
 
                             {/* Tags */}
                             {post.tags?.length > 0 && (

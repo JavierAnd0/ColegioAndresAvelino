@@ -140,6 +140,8 @@ function FeaturedPost({ post }) {
 export default function BlogList({
     posts = [],
     loading = false,
+    loadError = false,
+    onRetry,
     total = 0,
     page = 1,
     pages = 1,
@@ -257,7 +259,7 @@ export default function BlogList({
                                 ))}
                             </div>
                             <p className="text-xs text-neutral-400 font-mono pb-3 flex-shrink-0">
-                                {total} {total === 1 ? 'publicación' : 'publicaciones'}
+                                {loadError ? '' : `${total} ${total === 1 ? 'publicación' : 'publicaciones'}`}
                             </p>
                         </div>
                     )}
@@ -272,8 +274,24 @@ export default function BlogList({
                         </div>
                     )}
 
+                    {/* ── Error ── */}
+                    {!loading && loadError && (
+                        <div role="alert" className="flex flex-col items-center justify-center py-28 gap-3 text-center">
+                            <p className="font-display font-bold text-neutral-800 text-lg">
+                                No pudimos cargar las publicaciones
+                            </p>
+                            <p className="text-neutral-600 text-sm max-w-xs leading-relaxed">
+                                El servidor no respondió. Revisa tu conexión e inténtalo de nuevo.
+                            </p>
+                            <button type="button" onClick={onRetry}
+                                className="mt-2 px-5 py-2.5 rounded-xl bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition-colors cursor-pointer">
+                                Reintentar
+                            </button>
+                        </div>
+                    )}
+
                     {/* ── Empty ── */}
-                    {!loading && posts.length === 0 && (
+                    {!loading && !loadError && posts.length === 0 && (
                         <div className="flex flex-col items-center justify-center py-36 gap-5">
                             <div className="h-20 w-20 bg-white border border-neutral-200 rounded-2xl
                                 flex items-center justify-center shadow-sm">
