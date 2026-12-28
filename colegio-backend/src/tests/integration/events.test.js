@@ -472,6 +472,17 @@ describe('Events API - /api/events', () => {
       expect(res.body.data.every(e => e.category === 'deportivo')).toBe(true);
     });
 
+    it('debería excluir eventos privados', async () => {
+      const { user } = await createAdminUser();
+      await Event.create(validEvent(user._id, { title: 'Público', category: 'deportivo' }));
+      await Event.create(privateEvent(user._id, { title: 'Privado', category: 'deportivo' }));
+
+      const res = await request(app).get('/api/events/category/deportivo');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.map(e => e.title)).toEqual(['Público']);
+    });
+
     it('debería rechazar categoría inválida', async () => {
       const res = await request(app).get('/api/events/category/invalida');
 
@@ -504,6 +515,18 @@ describe('Events API - /api/events', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.count).toBeGreaterThanOrEqual(1);
+    });
+
+    it('debería excluir eventos privados', async () => {
+      const { user } = await createAdminUser();
+      const fechas = { startDate: '2026-05-15T13:00:00.000Z', endDate: '2026-05-15T15:00:00.000Z' };
+      await Event.create(validEvent(user._id, { title: 'Público', ...fechas }));
+      await Event.create(privateEvent(user._id, { title: 'Privado', ...fechas }));
+
+      const res = await request(app).get('/api/events/month/2026/5');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.map(e => e.title)).toEqual(['Público']);
     });
 
     it('debería cortar el mes con la hora de Colombia', async () => {
