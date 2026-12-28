@@ -24,7 +24,7 @@ const sidebarLinks = [
 ];
 
 const ROLE_LABELS = {
-    superadmin: { label: 'Super Admin', className: 'bg-violet-100 text-violet-700' },
+    superadmin: { label: 'Super Admin', className: 'bg-brand-100 text-brand-800' },
     admin:      { label: 'Docente',     className: 'bg-neutral-200 text-neutral-600' },
 };
 
@@ -132,7 +132,11 @@ export default function AdminLayout({ children }) {
                 </Link>
 
                 <button
+                    type="button"
                     onClick={() => setMobileMenuOpen(p => !p)}
+                    aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+                    aria-expanded={mobileMenuOpen}
+                    aria-controls="menu-admin-movil"
                     className="p-2 rounded-lg hover:bg-neutral-100 transition-colors cursor-pointer"
                 >
                     {mobileMenuOpen ? (
@@ -149,14 +153,19 @@ export default function AdminLayout({ children }) {
 
             {/* Mobile overlay */}
             {mobileMenuOpen && (
+                // biome-ignore lint/a11y/useKeyWithClickEvents: el fondo solo cierra con el ratón; el botón del menú es la vía de teclado
                 <div
+                    aria-hidden="true"
                     className="md:hidden fixed inset-0 z-40 bg-black/30"
                     onClick={() => setMobileMenuOpen(false)}
                 />
             )}
 
             {/* ── Mobile slide-out ── */}
-            <div className={`
+            <div
+                id="menu-admin-movil"
+                inert={!mobileMenuOpen}
+                className={`
                 md:hidden fixed top-14 left-0 bottom-0 z-40 w-64 bg-white border-r border-neutral-200
                 flex flex-col transform transition-transform duration-200 ease-in-out
                 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
@@ -166,9 +175,10 @@ export default function AdminLayout({ children }) {
                         <Link
                             key={link.href}
                             href={link.href}
+                            aria-current={pathname === link.href ? 'page' : undefined}
                             className={`
                                 flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
-                                transition-all duration-200
+                                transition-colors duration-200
                                 ${pathname === link.href
                                     ? 'bg-neutral-900 text-white'
                                     : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
@@ -203,9 +213,10 @@ export default function AdminLayout({ children }) {
                         <Link
                             key={link.href}
                             href={link.href}
+                            aria-current={pathname === link.href ? 'page' : undefined}
                             className={`
                                 flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
-                                transition-all duration-200
+                                transition-colors duration-200
                                 ${pathname === link.href
                                     ? 'bg-neutral-900 text-white'
                                     : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'

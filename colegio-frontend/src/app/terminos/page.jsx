@@ -11,7 +11,7 @@ const sections = [
         Icon: LuFileText,
         title: '1. Objeto del Sitio Web',
         content: [
-            'El presente sitio web es propiedad del Colegio Andrés Avelino, institución educativa legalmente constituida en Colombia de conformidad con la Ley 115 de 1994 (Ley General de Educación) y las disposiciones del Ministerio de Educación Nacional.',
+            'El presente sitio web es propiedad de la Institución Educativa Misael Pastrana Borrero, sede Longas, institución educativa legalmente constituida en Colombia de conformidad con la Ley 115 de 1994 (Ley General de Educación) y las disposiciones del Ministerio de Educación Nacional.',
             'Este portal tiene como finalidad brindar información institucional a estudiantes, padres de familia, acudientes, docentes y comunidad en general sobre las actividades, eventos, noticias y servicios de la institución educativa.',
         ],
     },
@@ -36,7 +36,7 @@ const sections = [
         Icon: LuBookOpen,
         title: '3. Propiedad Intelectual',
         content: [
-            'Todos los contenidos publicados en este sitio web — incluyendo textos, imágenes, logotipos, gráficos, videos y diseño — son propiedad del Colegio Andrés Avelino o de sus respectivos titulares, y están protegidos por la Ley 23 de 1982 y la Decisión Andina 351 de 1993 sobre derechos de autor.',
+            'Todos los contenidos publicados en este sitio web — incluyendo textos, imágenes, logotipos, gráficos, videos y diseño — son propiedad de la Institución Educativa Misael Pastrana Borrero o de sus respectivos titulares, y están protegidos por la Ley 23 de 1982 y la Decisión Andina 351 de 1993 sobre derechos de autor.',
             'Queda expresamente prohibida su reproducción total o parcial sin previa autorización escrita de la institución, salvo los usos permitidos por la ley colombiana.',
         ],
     },
@@ -45,7 +45,7 @@ const sections = [
         Icon: LuLink,
         title: '4. Enlaces a Sitios Externos',
         content: [
-            'Este sitio puede contener enlaces a páginas web de terceros (entidades gubernamentales, aliados académicos, etc.). El Colegio Andrés Avelino no es responsable del contenido, veracidad ni disponibilidad de dichos sitios externos, y no implica ningún tipo de respaldo o recomendación de su parte.',
+            'Este sitio puede contener enlaces a páginas web de terceros (entidades gubernamentales, aliados académicos, etc.). La Institución Educativa Misael Pastrana Borrero no es responsable del contenido, veracidad ni disponibilidad de dichos sitios externos, y no implica ningún tipo de respaldo o recomendación de su parte.',
         ],
     },
     {
@@ -53,7 +53,7 @@ const sections = [
         Icon: LuTriangleAlert,
         title: '5. Limitación de Responsabilidad',
         content: [
-            'El Colegio Andrés Avelino realiza todos los esfuerzos razonables para mantener la información actualizada y correcta, pero no garantiza la ausencia de errores, interrupciones técnicas ni la disponibilidad continua del servicio.',
+            'La Institución Educativa Misael Pastrana Borrero realiza todos los esfuerzos razonables para mantener la información actualizada y correcta, pero no garantiza la ausencia de errores, interrupciones técnicas ni la disponibilidad continua del servicio.',
             'La institución no será responsable por daños directos o indirectos derivados del acceso, uso o imposibilidad de uso de este sitio web, en la medida permitida por la legislación colombiana vigente.',
         ],
     },
@@ -80,7 +80,7 @@ const sections = [
         Icon: LuGlobe,
         title: '8. Modificaciones',
         content: [
-            'El Colegio Andrés Avelino se reserva el derecho de modificar estos términos en cualquier momento. Los cambios entrarán en vigor desde su publicación en este sitio web. El uso continuado del sitio tras la publicación de modificaciones implica la aceptación de las nuevas condiciones.',
+            'La Institución Educativa Misael Pastrana Borrero se reserva el derecho de modificar estos términos en cualquier momento. Los cambios entrarán en vigor desde su publicación en este sitio web. El uso continuado del sitio tras la publicación de modificaciones implica la aceptación de las nuevas condiciones.',
             'Fecha de última actualización: 2 de abril de 2026.',
         ],
     },

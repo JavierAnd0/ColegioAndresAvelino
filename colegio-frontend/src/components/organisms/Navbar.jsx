@@ -47,7 +47,7 @@ export default function Navbar() {
     };
 
     return (
-        <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300
+        <header className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow,border-color] duration-300
             ${scrolled
                 ? 'bg-white/90 backdrop-blur-lg shadow-sm border-b border-brand-100/60'
                 : 'bg-white/80 backdrop-blur-sm border-b border-neutral-100'
@@ -60,7 +60,7 @@ export default function Navbar() {
                     <img 
                         src="/logo.png" 
                         alt="Logo Institución Educativa Misael Pastrana Borrero" 
-                        className="h-10 sm:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-105 origin-left"
+                        className="h-10 sm:h-12 w-auto object-contain"
                     />
                 </Link>
 
@@ -73,7 +73,7 @@ export default function Navbar() {
                                 <Link
                                     href={link.href}
                                     onClick={link.href === '/' ? handleHomeClick : undefined}
-                                    className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200
+                                    className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200
                                         ${active
                                             ? 'text-brand-700 bg-brand-50'
                                             : 'text-neutral-500 hover:text-brand-700 hover:bg-brand-50'
@@ -91,14 +91,17 @@ export default function Navbar() {
 
                 {/* Admin - Desktop */}
                 <div className="hidden md:flex items-center">
-                    <Link href="/admin" title={isAuthenticated ? 'Panel admin (sesión activa)' : 'Acceder al panel admin'}>
-                        <button className={`p-2 rounded-lg transition-colors cursor-pointer
+                    <Link
+                        href="/admin"
+                        title={isAuthenticated ? 'Panel admin (sesión activa)' : 'Acceder al panel admin'}
+                        aria-label={isAuthenticated ? 'Panel admin (sesión activa)' : 'Acceder al panel admin'}
+                        className={`p-2 rounded-lg transition-colors
                             ${isAuthenticated
-                                ? 'text-brand-600 hover:bg-brand-50'
+                                ? 'text-brand-700 hover:bg-brand-50'
                                 : 'text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100'
-                            }`}>
-                            <LockIcon open={isAuthenticated} />
-                        </button>
+                            }`}
+                    >
+                        <LockIcon open={isAuthenticated} />
                     </Link>
                 </div>
 
@@ -106,18 +109,24 @@ export default function Navbar() {
                 <button
                     onClick={() => setIsOpen(!isOpen)}
                     className="md:hidden p-2 rounded-lg text-neutral-600 hover:bg-brand-50 hover:text-brand-700 transition-colors"
-                    aria-label="Abrir menú"
+                    aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
+                    aria-expanded={isOpen}
+                    aria-controls="menu-movil"
                 >
                     <div className="flex flex-col gap-1.5 w-5">
-                        <span className={`block h-0.5 bg-current rounded-full transition-all duration-300 ${isOpen ? 'rotate-45 translate-y-2' : ''}`} />
-                        <span className={`block h-0.5 bg-current rounded-full transition-all duration-300 ${isOpen ? 'opacity-0 scale-x-0' : ''}`} />
-                        <span className={`block h-0.5 bg-current rounded-full transition-all duration-300 ${isOpen ? '-rotate-45 -translate-y-2' : ''}`} />
+                        <span className={`block h-0.5 bg-current rounded-full transition-[transform,opacity] duration-300 ${isOpen ? 'rotate-45 translate-y-2' : ''}`} />
+                        <span className={`block h-0.5 bg-current rounded-full transition-[transform,opacity] duration-300 ${isOpen ? 'opacity-0 scale-x-0' : ''}`} />
+                        <span className={`block h-0.5 bg-current rounded-full transition-[transform,opacity] duration-300 ${isOpen ? '-rotate-45 -translate-y-2' : ''}`} />
                     </div>
                 </button>
             </nav>
 
             {/* Menú Mobile */}
-            <div className={`md:hidden overflow-hidden transition-all duration-300 ease-out ${isOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
+            <div
+                id="menu-movil"
+                inert={!isOpen}
+                className={`md:hidden overflow-hidden transition-opacity duration-200 ease-out ${isOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}
+            >
                 <div className="bg-white border-t border-brand-50 px-4 py-3 flex flex-col gap-1">
                     {navLinks.map((link) => {
                         const active = pathname === link.href;
@@ -129,9 +138,9 @@ export default function Navbar() {
                                     if (link.href === '/') handleHomeClick(e);
                                     else setIsOpen(false);
                                 }}
-                                className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200
+                                className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200
                                     ${active
-                                        ? 'bg-brand-600 text-white shadow-sm'
+                                        ? 'bg-brand-700 text-white shadow-sm'
                                         : 'text-neutral-600 hover:bg-brand-50 hover:text-brand-700'
                                     }`}
                             >
@@ -141,9 +150,9 @@ export default function Navbar() {
                     })}
                     <div className="pt-2 border-t border-neutral-100 mt-1">
                         <Link href="/admin" onClick={() => setIsOpen(false)}
-                            className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200
+                            className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200
                                 ${isAuthenticated
-                                    ? 'text-brand-600 hover:bg-brand-50'
+                                    ? 'text-brand-700 hover:bg-brand-50'
                                     : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700'
                                 }`}>
                             <LockIcon open={isAuthenticated} />
