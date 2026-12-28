@@ -86,6 +86,7 @@ export default function AdminActividadesPage() {
 
     // Actividades
     const [activities, setActivities] = useState([]);
+    const [activitiesTotal, setActivitiesTotal] = useState(0);
     const [pendingActivities, setPendingActivities] = useState([]);
     const [loadingActs, setLoadingActs] = useState(true);
     const [loadingPending, setLoadingPending] = useState(true);
@@ -142,6 +143,7 @@ export default function AdminActividadesPage() {
         try {
             const res = await activityService.getAdmin({ limit: 100 });
             setActivities(res.data || []);
+            setActivitiesTotal(res.total || 0);
         } catch {
             setAlert({ type: 'error', message: 'Error al cargar actividades' });
         } finally { setLoadingActs(false); }
@@ -664,6 +666,7 @@ export default function AdminActividadesPage() {
                 {/* Mobile: select dropdown */}
                 <div className="mb-6 md:hidden">
                     <select
+                        aria-label="Sección"
                         value={tab}
                         onChange={(e) => setTab(e.target.value)}
                         className="w-full px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white text-neutral-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
@@ -674,13 +677,13 @@ export default function AdminActividadesPage() {
                     </select>
                 </div>
                 {/* Desktop: pill buttons */}
-                <div className="hidden md:flex gap-1 mb-6 bg-neutral-100 rounded-lg p-1">
+                <div role="tablist" aria-label="Secciones de actividades" className="hidden md:flex gap-1 mb-6 bg-neutral-100 rounded-lg p-1">
                     {[
                         { key: 'actividades', label: `Aprobadas (${activities.length})` },
                         { key: 'pendientes', label: `Pendientes (${pendingActivities.length})` },
                         { key: 'fuentes', label: `RSS (${sources.length})` },
                     ].map((t) => (
-                        <button key={t.key} type="button" onClick={() => setTab(t.key)}
+                        <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
                             className={`flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer
                                 ${tab === t.key ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-700'}`}>
                             {t.label}
@@ -699,6 +702,11 @@ export default function AdminActividadesPage() {
                             </div>
                         ) : (
                             <div className="space-y-2">
+                                {activitiesTotal > activities.length && (
+                                    <p className="text-sm text-neutral-600">
+                                        Se muestran las {activities.length} actividades más recientes de {activitiesTotal}.
+                                    </p>
+                                )}
                                 {activities.map((act) => (
                                     <ActivityRow key={act._id} activity={act}
                                         onEdit={() => handleEditActivity(act)}
@@ -869,13 +877,13 @@ export default function AdminActividadesPage() {
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-1 shrink-0">
-                                            <button type="button" onClick={() => handleEditSource(src)}
+                                            <button type="button" onClick={() => handleEditSource(src)} aria-label={`Editar fuente "${src.name}"`}
                                                 className="p-1.5 rounded text-neutral-400 hover:text-neutral-700 cursor-pointer transition-colors">
                                                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                                     <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                 </svg>
                                             </button>
-                                            <button type="button" onClick={() => handleDeleteSource(src._id)}
+                                            <button type="button" onClick={() => handleDeleteSource(src._id)} aria-label={`Eliminar fuente "${src.name}"`}
                                                 className="p-1.5 rounded text-neutral-400 hover:text-red-500 cursor-pointer transition-colors">
                                                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -908,7 +916,7 @@ function PlaceholderIcon() {
 
 function ExternalLink({ href }) {
     return (
-        <a href={href} target="_blank" rel="noopener noreferrer" title="Ver recurso"
+        <a href={href} target="_blank" rel="noopener noreferrer" title="Ver recurso" aria-label="Ver recurso (se abre en otra pestaña)"
             className="p-1.5 rounded text-neutral-300 hover:text-blue-500 transition-colors">
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -944,6 +952,7 @@ function ActivityRow({ activity: act, onEdit, onToggleActive, onDelete }) {
                     </svg>
                 </button>
                 <button type="button" onClick={onToggleActive} title={act.isActive ? 'Desactivar' : 'Activar'}
+                    aria-label={`${act.isActive ? 'Desactivar' : 'Activar'} "${act.title}"`}
                     className={`p-1.5 rounded cursor-pointer transition-colors ${act.isActive ? 'text-green-500 hover:text-green-600' : 'text-neutral-300 hover:text-green-400'}`}>
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         {act.isActive
@@ -951,7 +960,7 @@ function ActivityRow({ activity: act, onEdit, onToggleActive, onDelete }) {
                             : <path strokeLinecap="round" strokeLinejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />}
                     </svg>
                 </button>
-                <button type="button" onClick={onDelete} title="Eliminar"
+                <button type="button" onClick={onDelete} title="Eliminar" aria-label={`Eliminar "${act.title}"`}
                     className="p-1.5 rounded text-neutral-400 hover:text-red-500 cursor-pointer transition-colors">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

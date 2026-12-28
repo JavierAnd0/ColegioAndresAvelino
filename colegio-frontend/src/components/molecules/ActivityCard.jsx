@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Badge from '@/components/atoms/Badge';
+import { gradesLabel } from '@/lib/activityLabels';
 
 const typeConfig = {
     cuento: { label: 'Cuento', variant: 'info', icon: BookIcon, actionLabel: 'Leer cuento' },
@@ -11,10 +12,6 @@ const typeConfig = {
     otro: { label: 'Otro', variant: 'default', icon: StarIcon, actionLabel: 'Ver' },
 };
 
-const gradeLabels = {
-    0: 'Pre', 1: '1°', 2: '2°', 3: '3°', 4: '4°', 5: '5°',
-    6: '6°', 7: '7°', 8: '8°', 9: '9°', 10: '10°', 11: '11°',
-};
 
 /* --- SVG Icons --- */
 function BookIcon({ className }) {
@@ -116,17 +113,17 @@ function getCardAction(activity) {
 
     // Colorear con PDF → abrir PDF
     if (type === 'colorear' && fileUrl) {
-        return { href: fileUrl, target: '_blank', isExternal: true, icon: PdfIcon };
+        return { href: fileUrl, target: '_blank', isExternal: true, icon: PdfIcon, hint: 'PDF' };
     }
 
     // Cuento/lectura con contenido → página detalle in-app
     if ((type === 'cuento' || type === 'lectura') && content) {
-        return { href: `/actividades/${_id}`, target: '_self', isExternal: false, icon: BookIcon };
+        return { href: `/actividades/${_id}`, target: '_self', isExternal: false, icon: BookIcon, hint: 'Leer aquí' };
     }
 
     // Fallback → link externo
     if (externalUrl) {
-        return { href: externalUrl, target: '_blank', isExternal: true, icon: ExternalLinkIcon };
+        return { href: externalUrl, target: '_blank', isExternal: true, icon: ExternalLinkIcon, hint: 'Sitio externo' };
     }
 
     // Sin URL ni contenido → página detalle
@@ -134,10 +131,12 @@ function getCardAction(activity) {
 }
 
 export default function ActivityCard({ activity }) {
-    const { title, description, type, targetGrades, imageUrl, source, isNew, fileUrl, content } = activity;
+    const { title, description, type, targetGrades = [], imageUrl, source, isNew } = activity;
     const config = typeConfig[type] || typeConfig.otro;
     const IconComponent = config.icon;
     const action = getCardAction(activity);
+    const HintIcon = action.icon;
+    const grades = gradesLabel(targetGrades);
 
     const CardWrapper = action.isExternal ? 'a' : Link;
     const wrapperProps = action.isExternal
@@ -174,12 +173,12 @@ export default function ActivityCard({ activity }) {
                     </div>
                 )}
 
-                {/* Indicador de tipo de contenido */}
-                {(fileUrl || content) && (
+                {/* Adónde lleva la tarjeta: se lee aquí, abre un PDF o sale a otro sitio */}
+                {action.hint && (
                     <div className="absolute top-2 right-2">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[0.6rem] font-mono font-medium uppercase bg-white/90 text-neutral-700 rounded-full backdrop-blur-sm">
-                            {fileUrl ? <PdfIcon className="h-3 w-3" /> : <BookIcon className="h-3 w-3" />}
-                            {fileUrl ? 'PDF' : 'In-app'}
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-white/90 text-neutral-800 rounded-full">
+                            {HintIcon && <HintIcon className="h-3 w-3" />}
+                            {action.hint}
                         </span>
                     </div>
                 )}
@@ -189,19 +188,13 @@ export default function ActivityCard({ activity }) {
             <div className="p-4 flex flex-col gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant={config.variant} size="sm">{config.label}</Badge>
-                    {targetGrades.length > 0 && targetGrades.length <= 3 && (
-                        targetGrades.map((g) => (
-                            <Badge key={g} variant="default" size="sm">{gradeLabels[g] || `${g}°`}</Badge>
-                        ))
-                    )}
-                    {targetGrades.length > 3 && (
-                        <Badge variant="default" size="sm">{targetGrades.length} grados</Badge>
-                    )}
+                    {grades && <Badge variant="default" size="sm">{grades}</Badge>}
                 </div>
 
                 <h3 className="font-semibold text-sm text-neutral-900 leading-snug line-clamp-2
                     group-hover:text-neutral-600 transition-colors">
                     {title}
+                    {action.isExternal && <span className="sr-only"> (se abre en otra pestaña)</span>}
                 </h3>
 
                 {description && (

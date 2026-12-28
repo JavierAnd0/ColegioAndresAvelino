@@ -1,7 +1,8 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import MainLayout from '@/components/templates/MainLayout';
 import Badge from '@/components/atoms/Badge';
+import BackToActivities from '@/components/molecules/BackToActivities';
+import { gradeLabel } from '@/lib/activityLabels';
 import { LuChevronLeft, LuFileText, LuExternalLink, LuBookOpen } from 'react-icons/lu';
 
 const typeConfig = {
@@ -14,9 +15,6 @@ const typeConfig = {
     otro:         { label: 'Otro',          variant: 'default' },
 };
 
-const gradeLabels = {
-    0: 'Preescolar', 1: '1°', 2: '2°', 3: '3°', 4: '4°', 5: '5°',
-};
 
 // Devuelve { activity } si existe, { missing: true } si la API dice que no existe
 // (o el id no es válido) y lanza un error si la API no responde.
@@ -73,20 +71,19 @@ export default async function ActivityDetailPage({ params }) {
 
                     <div className="max-w-3xl mx-auto px-4 relative z-10">
                         {/* Volver */}
-                        <Link
-                            href="/actividades"
+                        <BackToActivities
                             className="inline-flex items-center gap-2 text-xs font-mono text-neutral-500 hover:text-neutral-300
                                 transition-colors mb-8 cursor-pointer group"
                         >
                             <LuChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
                             Actividades educativas
-                        </Link>
+                        </BackToActivities>
 
                         {/* Badges */}
                         <div className="flex items-center gap-2 flex-wrap mb-5">
                             <Badge variant={config.variant}>{config.label}</Badge>
                             {activity.targetGrades?.map((g) => (
-                                <Badge key={g} variant="default">{gradeLabels[g] || `${g}°`}</Badge>
+                                <Badge key={g} variant="default">{gradeLabel(g)}</Badge>
                             ))}
                         </div>
 
@@ -114,10 +111,11 @@ export default async function ActivityDetailPage({ params }) {
                 {/* ── Imagen ── */}
                 {activity.imageUrl && (
                     <div className="max-w-3xl mx-auto px-4 -mt-8 relative z-10 mb-10">
+                        {/* Sin recorte: los dibujos para colorear se tienen que ver completos */}
                         <img
                             src={activity.imageUrl}
-                            alt={activity.title}
-                            className="w-full h-auto max-h-96 object-cover rounded-2xl shadow-xl"
+                            alt=""
+                            className="w-full h-auto max-h-[36rem] object-contain bg-neutral-100 rounded-2xl shadow-xl"
                         />
                     </div>
                 )}
@@ -181,15 +179,14 @@ export default async function ActivityDetailPage({ params }) {
 
                     {/* Volver */}
                     <div className="mt-10 pt-8 border-t border-neutral-100">
-                        <Link
-                            href="/actividades"
+                        <BackToActivities
                             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-neutral-200
                                 text-sm font-semibold text-neutral-600 hover:border-brand-400 hover:text-brand-600
                                 transition-all duration-200 cursor-pointer group"
                         >
                             <LuChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
                             Volver a actividades
-                        </Link>
+                        </BackToActivities>
                     </div>
                 </div>
 
