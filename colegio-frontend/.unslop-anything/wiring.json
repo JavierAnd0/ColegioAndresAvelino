@@ -3,9 +3,39 @@
   "targets": [
     "src/app/blog",
     "src/components/organisms/BlogList.jsx",
-    "src/app/sitemap.js"
+    "src/components/molecules/BlogCard.jsx"
   ],
   "items": [
+    {
+      "kind": "file",
+      "value": "src/app/blog/[slug]/error.jsx",
+      "file": "src/app/blog/[slug]/error.jsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/blog",
+      "line": 27,
+      "file": "src/app/blog/[slug]/error.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick retry",
+      "line": 23,
+      "file": "src/app/blog/[slug]/error.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/app/blog/[slug]/not-found.jsx",
+      "file": "src/app/blog/[slug]/not-found.jsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/blog",
+      "line": 12,
+      "file": "src/app/blog/[slug]/not-found.jsx"
+    },
     {
       "kind": "file",
       "value": "src/app/blog/[slug]/page.jsx",
@@ -14,32 +44,26 @@
     },
     {
       "kind": "link",
-      "value": "/blog",
-      "line": 253,
-      "file": "src/app/blog/[slug]/page.jsx"
-    },
-    {
-      "kind": "link",
       "value": "/",
-      "line": 273,
+      "line": 176,
       "file": "src/app/blog/[slug]/page.jsx"
     },
     {
       "kind": "link",
       "value": "/blog",
-      "line": 275,
+      "line": 178,
       "file": "src/app/blog/[slug]/page.jsx"
     },
     {
       "kind": "link",
       "value": "/blog",
-      "line": 307,
+      "line": 210,
       "file": "src/app/blog/[slug]/page.jsx"
     },
     {
       "kind": "link",
       "value": "/blog",
-      "line": 433,
+      "line": 329,
       "file": "src/app/blog/[slug]/page.jsx"
     },
     {
@@ -55,24 +79,6 @@
       "line": 1
     },
     {
-      "kind": "handler",
-      "value": "onSearch handleSearch",
-      "line": 48,
-      "file": "src/app/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onCategoryChange handleCategory",
-      "line": 49,
-      "file": "src/app/blog/page.jsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onPageChange setPage",
-      "line": 50,
-      "file": "src/app/blog/page.jsx"
-    },
-    {
       "kind": "file",
       "value": "src/components/organisms/BlogList.jsx",
       "file": "src/components/organisms/BlogList.jsx",
@@ -81,55 +87,73 @@
     {
       "kind": "handler",
       "value": "onSubmit handleSearchSubmit",
-      "line": 198,
+      "line": 228,
       "file": "src/components/organisms/BlogList.jsx"
     },
     {
       "kind": "handler",
       "value": "onChange setSearchInput",
-      "line": 206,
+      "line": 237,
       "file": "src/components/organisms/BlogList.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick clearSearch",
-      "line": 212,
+      "line": 243,
       "file": "src/components/organisms/BlogList.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick onCategoryChange",
-      "line": 247,
+      "value": "onClick onLinkClick",
+      "line": 282,
       "file": "src/components/organisms/BlogList.jsx"
     },
     {
       "kind": "handler",
       "value": "onClick clearSearch",
-      "line": 292,
+      "line": 312,
       "file": "src/components/organisms/BlogList.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick onPageChange",
-      "line": 332,
+      "value": "onClick onLinkClick",
+      "line": 322,
       "file": "src/components/organisms/BlogList.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick onPageChange",
-      "line": 347,
+      "value": "onClick retry",
+      "line": 353,
       "file": "src/components/organisms/BlogList.jsx"
     },
     {
       "kind": "handler",
-      "value": "onClick onPageChange",
-      "line": 362,
+      "value": "onClick setSearchInput",
+      "line": 377,
+      "file": "src/components/organisms/BlogList.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onLinkClick",
+      "line": 418,
+      "file": "src/components/organisms/BlogList.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onLinkClick",
+      "line": 434,
+      "file": "src/components/organisms/BlogList.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onLinkClick",
+      "line": 449,
       "file": "src/components/organisms/BlogList.jsx"
     },
     {
       "kind": "file",
-      "value": "src/app/sitemap.js",
-      "file": "src/app/sitemap.js",
+      "value": "src/components/molecules/BlogCard.jsx",
+      "file": "src/components/molecules/BlogCard.jsx",
       "line": 1
     }
   ]
