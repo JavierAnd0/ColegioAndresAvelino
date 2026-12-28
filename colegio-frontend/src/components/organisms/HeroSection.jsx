@@ -92,13 +92,12 @@ export default function HeroSection({
                             <div className="flex flex-col gap-1">
                                 <p className="font-display font-semibold text-white/80 mb-1"
                                     style={{ fontSize: 'clamp(0.95rem, 1.5vw, 1.15rem)' }}>
-                                    Misael Pastrana Borrero
-                                    <span className="block text-brand-400">Sede</span>
+                                    Institución Educativa Misael Pastrana Borrero
                                 </p>
-                                {/* El apellido en verde es la firma del sitio: se mantiene, en color sólido */}
+                                {/* El nombre de la sede en verde es la firma del sitio: se mantiene, en color sólido */}
                                 <h1 className="font-display font-bold leading-[1.02] tracking-tight flex flex-col"
                                     style={{ fontSize: 'clamp(2.5rem, 6vw, 5.5rem)' }}>
-                                    <span className="text-white">Andrés Avelino</span>
+                                    <span className="text-white">Sede</span>
                                     {/* unslop-anything-ignore accent-word */}
                                     <span className="text-brand-500">Longas</span>
                                 </h1>
