@@ -13,7 +13,8 @@ export const getTeachers = async (req, res) => {
             filter.$or = [{ jornada }, { jornada: 'ambas' }];
         }
 
-        const teachers = await Teacher.find(filter).sort({ order: 1, name: 1 });
+        // Sin el correo: con él entran al panel los docentes que tienen cuenta
+        const teachers = await Teacher.find(filter).select('-email').sort({ order: 1, name: 1 });
         res.json({ success: true, count: teachers.length, data: teachers });
     } catch (error) {
         res.status(500).json({ success: false, message: 'Error al obtener los docentes' });
