@@ -21,7 +21,7 @@ export default function Textarea({
                 rows={rows}
                 disabled={disabled}
                 className={`
-                    w-full px-3 py-2.5 text-sm resize-none
+                    w-full px-3 py-2.5 text-base sm:text-sm resize-none
                     bg-white border rounded-lg
                     text-neutral-900 placeholder-neutral-400
                     transition-[border-color,box-shadow] duration-200 outline-none

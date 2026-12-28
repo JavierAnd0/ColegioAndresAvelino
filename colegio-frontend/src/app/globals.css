@@ -50,7 +50,7 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  overflow-x: hidden;
+  overflow-x: clip; /* con `hidden`, body pasa a ser contenedor de scroll y anula position: sticky */
 }
 
 /* Selección de texto en verde */
@@ -70,11 +70,6 @@ body {
   to   { transform: scaleX(1); }
 }
 
-@keyframes shimmer {
-  from { background-position: -200% center; }
-  to   { background-position:  200% center; }
-}
-
 /* ── Utilidades de animación ───────────────────────────── */
 @layer utilities {
   .animate-fade-in-up {
@@ -88,11 +83,6 @@ body {
     opacity: 0;
     animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.30s forwards;
   }
-  .animate-shimmer {
-    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
-    background-size: 200% auto;
-    animation: shimmer 2s linear infinite;
-  }
 
   /* Tipografía de display */
   .font-display {
@@ -102,20 +92,6 @@ body {
   /* Texto de acento: verde de marca sólido (≥3:1 sobre blanco y sobre negro en títulos grandes) */
   .gradient-text {
     color: var(--color-brand-600);
-  }
-
-  /* Patrón de puntos para fondos */
-  .dot-pattern {
-    background-image: radial-gradient(circle, #16a34a1a 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
-  /* Patrón de grid para fondos */
-  .grid-pattern {
-    background-image:
-      linear-gradient(#16a34a0d 1px, transparent 1px),
-      linear-gradient(90deg, #16a34a0d 1px, transparent 1px);
-    background-size: 32px 32px;
   }
 }
 

@@ -1,68 +1,66 @@
 'use client';
+import { eventCategory } from '@/lib/events';
 
-const categoryColors = {
-    academico: 'bg-blue-500',
-    deportivo: 'bg-green-500',
-    cultural: 'bg-yellow-500',
-    reunion: 'bg-neutral-500',
-    festivo: 'bg-red-500',
-    otro: 'bg-neutral-400',
-};
+const MAX_VISIBLE = 3;
 
 export default function CalendarDayCell({
     day,
+    date,
     isCurrentMonth = true,
     isToday = false,
     isSelected = false,
     events = [],
     onClick,
 }) {
-    if (!day) {
-        return <div className="min-h-[80px] sm:min-h-[100px] bg-neutral-50/50" />;
+    const size = 'min-h-16 sm:min-h-28 p-1.5 sm:p-2';
+
+    // Los días de relleno no hacen nada: no son botones
+    if (!isCurrentMonth) {
+        return (
+            <div aria-hidden="true" className={`${size} bg-neutral-50 border-b border-r border-neutral-200 text-sm text-neutral-400 tabular-nums`}>
+                {day}
+            </div>
+        );
     }
 
-    const hasEvents = events.length > 0;
-    const visibleDots = events.slice(0, 3);
-    const extraCount = events.length - 3;
+    const extra = events.length - MAX_VISIBLE;
+    const count = events.length === 0 ? 'sin eventos' : `${events.length} ${events.length === 1 ? 'evento' : 'eventos'}`;
+    const label = `${date.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}, ${count}`;
 
     return (
         <button
+            type="button"
             onClick={() => onClick?.(day)}
-            className={`
-                min-h-[80px] sm:min-h-[100px] p-1.5 sm:p-2 flex flex-col items-start
-                border border-neutral-100 transition-all duration-150 cursor-pointer text-left
-                ${!isCurrentMonth ? 'bg-neutral-50 opacity-40' : 'bg-white hover:bg-neutral-50'}
-                ${isSelected ? 'ring-2 ring-neutral-900 bg-neutral-50 z-10' : ''}
-                ${isToday && !isSelected ? 'bg-blue-50/50' : ''}
-            `}
+            aria-label={label}
+            aria-pressed={isSelected}
+            aria-current={isToday ? 'date' : undefined}
+            className={`${size} min-w-0 flex flex-col items-start gap-1 text-left border-b border-r border-neutral-200
+                transition-colors cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700
+                ${isSelected ? 'bg-brand-50 inset-ring-2 inset-ring-brand-700' : 'bg-white hover:bg-neutral-50'}`}
         >
-            {/* Número del día */}
-            <span className={`
-                font-mono text-sm font-semibold leading-none
-                ${isToday ? 'bg-neutral-900 text-white w-6 h-6 rounded-full flex items-center justify-center' : ''}
-                ${!isCurrentMonth ? 'text-neutral-300' : 'text-neutral-700'}
-                ${isSelected && !isToday ? 'text-neutral-900 font-bold' : ''}
-            `}>
+            <span className={`text-sm font-semibold tabular-nums leading-6
+                ${isToday ? 'bg-brand-700 text-white w-6 h-6 rounded-full text-center' : 'text-neutral-800'}`}>
                 {day}
             </span>
 
-            {/* Dots de eventos */}
-            {hasEvents && (
-                <div className="flex flex-wrap gap-0.5 mt-auto pt-1">
-                    {visibleDots.map((event, i) => (
-                        <span
-                            key={i}
-                            className={`w-1.5 h-1.5 rounded-full ${categoryColors[event.category] || 'bg-neutral-400'}`}
-                            title={event.title}
-                        />
+            {/* Teléfono: un punto por evento. Pantallas grandes: el título. */}
+            {events.length > 0 && (
+                <span className="flex sm:hidden flex-wrap items-center gap-1 mt-auto">
+                    {events.slice(0, MAX_VISIBLE).map((event) => (
+                        <span key={event._id} className={`w-2 h-2 rounded-full ${eventCategory(event.category).dot}`} />
                     ))}
-                    {extraCount > 0 && (
-                        <span className="text-[0.55rem] font-mono text-neutral-400 leading-none ml-0.5">
-                            +{extraCount}
-                        </span>
-                    )}
-                </div>
+                    {extra > 0 && <span className="text-xs leading-none text-neutral-700">+{extra}</span>}
+                </span>
             )}
+            <span className="hidden sm:flex flex-col gap-1 w-full min-w-0">
+                {events.slice(0, extra > 0 ? MAX_VISIBLE - 1 : MAX_VISIBLE).map((event) => (
+                    <span key={event._id} title={event.title}
+                        className={`block truncate rounded px-1.5 py-0.5 text-xs font-medium ${eventCategory(event.category).pill}`}>
+                        {event.title}
+                    </span>
+                ))}
+                {extra > 0 && <span className="px-1.5 text-xs font-medium text-neutral-700">{extra + 1} más</span>}
+            </span>
         </button>
     );
 }

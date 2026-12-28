@@ -6,108 +6,79 @@ import EventDetailPanel from '@/components/molecules/EventDetailPanel';
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
 function getCalendarDays(year, month) {
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const daysInMonth = lastDay.getDate();
-
-    // Monday = 0, Sunday = 6
-    let startWeekday = firstDay.getDay() - 1;
-    if (startWeekday < 0) startWeekday = 6;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const prevMonthLastDay = new Date(year, month, 0).getDate();
+    // Lunes = 0, domingo = 6
+    const startWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
 
     const days = [];
-
-    // Previous month filler days
-    const prevMonthLastDay = new Date(year, month, 0).getDate();
     for (let i = startWeekday - 1; i >= 0; i--) {
-        days.push({ day: prevMonthLastDay - i, isCurrentMonth: false });
+        days.push({ key: `prev-${i}`, day: prevMonthLastDay - i, isCurrentMonth: false });
     }
-
-    // Current month days
     for (let d = 1; d <= daysInMonth; d++) {
-        days.push({ day: d, isCurrentMonth: true });
+        days.push({ key: `day-${d}`, day: d, isCurrentMonth: true });
     }
-
-    // Next month filler days to complete the grid (always 6 rows = 42 cells)
-    const remaining = 42 - days.length;
-    for (let d = 1; d <= remaining; d++) {
-        days.push({ day: d, isCurrentMonth: false });
+    // Completa solo la última semana, sin filas vacías de más
+    for (let d = 1; days.length % 7 !== 0; d++) {
+        days.push({ key: `next-${d}`, day: d, isCurrentMonth: false });
     }
-
     return days;
 }
 
+/** Usar con `key` por mes: el día elegido no pasa de un mes a otro. */
 export default function CalendarGrid({ events = [], currentMonth, currentYear }) {
     const [selectedDay, setSelectedDay] = useState(null);
     const today = new Date();
+    const isThisMonth = currentMonth === today.getMonth() && currentYear === today.getFullYear();
 
     const calendarDays = useMemo(
         () => getCalendarDays(currentYear, currentMonth),
         [currentYear, currentMonth]
     );
 
-    // Map events to days
     const eventsByDay = useMemo(() => {
         const map = {};
-        events.forEach((event) => {
+        for (const event of events) {
             const d = new Date(event.startDate);
-            if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
-                const day = d.getDate();
-                if (!map[day]) map[day] = [];
-                map[day].push(event);
-            }
-        });
+            if (d.getMonth() !== currentMonth || d.getFullYear() !== currentYear) continue;
+            const day = d.getDate();
+            if (!map[day]) map[day] = [];
+            map[day].push(event);
+        }
         return map;
     }, [events, currentMonth, currentYear]);
 
-    const handleDayClick = (day) => {
-        setSelectedDay(selectedDay === day ? null : day);
-    };
-
-    const selectedDate = selectedDay
-        ? new Date(currentYear, currentMonth, selectedDay)
-        : null;
-
-    const selectedEvents = selectedDay ? (eventsByDay[selectedDay] || []) : [];
-
     return (
         <div className="flex flex-col gap-4">
-            {/* Weekday headers */}
-            <div className="grid grid-cols-7">
-                {WEEKDAYS.map((day) => (
-                    <div
-                        key={day}
-                        className="py-2 text-center font-mono text-[0.65rem] font-semibold text-neutral-400 uppercase tracking-wider"
-                    >
-                        {day}
-                    </div>
-                ))}
+            <div>
+                <div aria-hidden="true" className="grid grid-cols-7">
+                    {WEEKDAYS.map((day) => (
+                        <div key={day} className="py-2 px-1.5 sm:px-2 text-xs sm:text-sm font-medium text-neutral-600">
+                            {day}
+                        </div>
+                    ))}
+                </div>
+
+                <div className="grid grid-cols-7 border-t border-l border-neutral-200 rounded-xl overflow-hidden">
+                    {calendarDays.map((cell) => (
+                        <CalendarDayCell
+                            key={cell.key}
+                            day={cell.day}
+                            date={new Date(currentYear, currentMonth, cell.day)}
+                            isCurrentMonth={cell.isCurrentMonth}
+                            isToday={cell.isCurrentMonth && isThisMonth && cell.day === today.getDate()}
+                            isSelected={cell.isCurrentMonth && cell.day === selectedDay}
+                            events={cell.isCurrentMonth ? eventsByDay[cell.day] : undefined}
+                            onClick={(day) => setSelectedDay((prev) => (prev === day ? null : day))}
+                        />
+                    ))}
+                </div>
             </div>
 
-            {/* Calendar grid */}
-            <div className="grid grid-cols-7 border-t border-l border-neutral-100 rounded-xl overflow-hidden">
-                {calendarDays.map((cell, i) => (
-                    <CalendarDayCell
-                        key={i}
-                        day={cell.day}
-                        isCurrentMonth={cell.isCurrentMonth}
-                        isToday={
-                            cell.isCurrentMonth &&
-                            cell.day === today.getDate() &&
-                            currentMonth === today.getMonth() &&
-                            currentYear === today.getFullYear()
-                        }
-                        isSelected={cell.isCurrentMonth && cell.day === selectedDay}
-                        events={cell.isCurrentMonth ? (eventsByDay[cell.day] || []) : []}
-                        onClick={cell.isCurrentMonth ? handleDayClick : undefined}
-                    />
-                ))}
-            </div>
-
-            {/* Detail panel */}
             {selectedDay && (
                 <EventDetailPanel
-                    date={selectedDate}
-                    events={selectedEvents}
+                    date={new Date(currentYear, currentMonth, selectedDay)}
+                    events={eventsByDay[selectedDay]}
                     onClose={() => setSelectedDay(null)}
                 />
             )}

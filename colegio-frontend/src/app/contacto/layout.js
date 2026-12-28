@@ -4,7 +4,7 @@ export const metadata = {
         'Comunícate con nosotros. Envía tus preguntas, solicitudes o comentarios y nuestro equipo te responderá a la brevedad.',
     openGraph: {
         title: 'Contacto',
-        description: 'Contáctanos en Rivera, Huila. Teléfono, correo y formulario de contacto.',
+        description: 'Dirección, horario y formulario de contacto en Rivera, Huila.',
         url: '/contacto',
     },
     alternates: { canonical: '/contacto' },
