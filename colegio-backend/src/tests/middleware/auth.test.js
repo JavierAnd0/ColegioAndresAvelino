@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from '@jest/glob
 import request from 'supertest';
 import app from '../../app.js';
 import { setupDB, clearDB, closeDB } from '../setup.js';
-import { createTestUser, createAdminUser, generateExpiredToken } from '../helpers/auth.js';
+import { createTestUser, createAdminUser, createLegacyUser, generateExpiredToken } from '../helpers/auth.js';
 
 process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only';
 process.env.NODE_ENV = 'test';
@@ -113,8 +113,8 @@ describe('Auth Middleware', () => {
       expect(res.status).toBe(201);
     });
 
-    it('debería rechazar al author crear eventos', async () => {
-      const { token } = await createTestUser({ role: 'author' });
+    it('debería impedir que una cuenta sin permisos cree eventos', async () => {
+      const { token } = await createLegacyUser();
 
       const res = await request(app)
         .post('/api/events')
@@ -130,20 +130,37 @@ describe('Auth Middleware', () => {
       expect(res.body.message).toContain('permiso');
     });
 
-    it('debería permitir al author crear blog posts', async () => {
-      const { token } = await createTestUser({ role: 'author' });
+    it.each(['admin', 'superadmin'])('debería permitir a un %s crear blog posts', async (role) => {
+      const { token } = await createTestUser({ role });
 
       const res = await request(app)
         .post('/api/blog')
         .set('Authorization', `Bearer ${token}`)
         .send({
-          title: 'Post de author',
-          excerpt: 'Author puede crear posts.',
-          content: 'Este contenido es creado por un author con permisos suficientes.',
+          title: 'Post con permisos',
+          excerpt: 'Los administradores pueden crear posts.',
+          content: 'Este contenido lo crea una cuenta con permisos suficientes.',
           category: 'general',
         });
 
       expect(res.status).toBe(201);
+    });
+
+    it('debería impedir que una cuenta sin permisos cree blog posts', async () => {
+      const { token } = await createLegacyUser();
+
+      const res = await request(app)
+        .post('/api/blog')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          title: 'Post sin permiso',
+          excerpt: 'No debería poder.',
+          content: 'Este contenido no debería guardarse.',
+          category: 'general',
+        });
+
+      expect(res.status).toBe(403);
+      expect(res.body.message).toContain('permiso');
     });
   });
 

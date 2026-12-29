@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import BlogPost from '../models/blogpost.js';
+import { isAdmin } from '../middleware/auth.js';
 import { suggestBlogImages, getAutoImage } from '../services/imageSearch.js';
 
 const VALID_STATUSES = ['publicado', 'borrador', 'archivado', 'all'];
@@ -22,7 +23,7 @@ export const getAllPosts = async (req, res) => {
     // Construir filtros del usuario (sanitizables)
     const userFilters = {};
 
-    if (!req.user || req.user.role !== 'admin') {
+    if (!isAdmin(req.user)) {
       userFilters.status = 'publicado';
     } else if (status && VALID_STATUSES.includes(status) && status !== 'all') {
       userFilters.status = status;
@@ -52,7 +53,7 @@ export const getAllPosts = async (req, res) => {
 
     // Sanitizar solo los filtros del usuario, luego agregar operadores internos
     const safeFilters = mongoose.sanitizeFilter(userFilters);
-    if (!req.user || req.user.role !== 'admin') {
+    if (!isAdmin(req.user)) {
       safeFilters.publishedAt = { $lte: new Date() };
     }
 
@@ -109,7 +110,7 @@ export const getPostByIdOrSlug = async (req, res) => {
 
     // Verificar si el post está publicado (a menos que sea el autor o admin)
     if (post.status !== 'publicado' || post.publishedAt > new Date()) {
-      if (!req.user || (req.user.id !== post.author.toString() && req.user.role !== 'admin')) {
+      if (!req.user || (req.user.id !== post.author.toString() && !isAdmin(req.user))) {
         return res.status(403).json({
           success: false,
           message: 'Este post no está disponible',
@@ -209,13 +210,8 @@ export const updatePost = async (req, res) => {
       });
     }
 
-    // Verificar permisos: solo el autor, editor o admin pueden editar
-    const canEdit = 
-      post.author.toString() === req.user.id || 
-      req.user.role === 'admin' || 
-      req.user.role === 'editor';
-
-    if (!canEdit) {
+    // Verificar permisos: solo el autor o admin/superadmin pueden editar
+    if (post.author.toString() !== req.user.id && !isAdmin(req.user)) {
       return res.status(403).json({
         success: false,
         message: 'No tienes permisos para editar este post',
@@ -296,8 +292,8 @@ export const deletePost = async (req, res) => {
       });
     }
 
-    // Verificar permisos: solo el autor o admin pueden eliminar
-    if (post.author.toString() !== req.user.id && req.user.role !== 'admin') {
+    // Verificar permisos: solo el autor o admin/superadmin pueden eliminar
+    if (post.author.toString() !== req.user.id && !isAdmin(req.user)) {
       return res.status(403).json({
         success: false,
         message: 'No tienes permisos para eliminar este post',

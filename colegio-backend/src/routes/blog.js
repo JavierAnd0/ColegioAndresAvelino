@@ -27,7 +27,7 @@ import {
 const router = express.Router();
 
 // Rutas privadas — antes de rutas dinámicas
-router.get('/suggest-images', protect, authorize('admin', 'editor', 'author'), suggestImages);
+router.get('/suggest-images', protect, authorize('admin'), suggestImages);
 
 // Rutas públicas
 router.get('/', validateBlogQuery, optionalAuth, getAllPosts);
@@ -40,8 +40,8 @@ router.post('/:id/like', validateObjectId, likeLimiter, likePost);
 router.get('/:identifier', optionalAuth, getPostByIdOrSlug);
 
 // Rutas privadas
-router.post('/', protect, authorize('admin', 'editor', 'author'), validateCreatePost, createPost);
-router.put('/:id', protect, authorize('admin', 'editor', 'author'), validateUpdatePost, updatePost);
-router.delete('/:id', protect, authorize('admin', 'editor'), validateObjectId, deletePost);
+router.post('/', protect, authorize('admin'), validateCreatePost, createPost);
+router.put('/:id', protect, authorize('admin'), validateUpdatePost, updatePost);
+router.delete('/:id', protect, authorize('admin'), validateObjectId, deletePost);
 
 export default router;
