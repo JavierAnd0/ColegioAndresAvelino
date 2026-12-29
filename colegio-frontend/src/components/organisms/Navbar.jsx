@@ -9,6 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 const navLinks = [
     { label: 'Inicio',      href: '/' },
     { label: 'Actividades', href: '/actividades' },
+    { label: 'Calendario',  href: '/calendario' },
     { label: 'Blog',        href: '/blog' },
     { label: 'Nosotros',    href: '/nosotros' },
     { label: 'Contacto',    href: '/contacto' },
