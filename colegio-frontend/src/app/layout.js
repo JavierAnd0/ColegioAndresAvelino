@@ -1,4 +1,4 @@
-import { DM_Sans, Syne, Martian_Mono } from 'next/font/google';
+import { DM_Sans, Martian_Mono } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -7,11 +7,6 @@ import { Analytics } from '@vercel/analytics/next';
 const dmSans = DM_Sans({
   subsets: ['latin'],
   variable: '--font-dm-sans',
-});
-
-const syne = Syne({
-  subsets: ['latin'],
-  variable: '--font-syne',
 });
 
 const martianMono = Martian_Mono({
@@ -61,7 +56,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="es">
-      <body className={`${dmSans.variable} ${syne.variable} ${martianMono.variable} font-sans antialiased`}>
+      <body className={`${dmSans.variable} ${martianMono.variable} font-sans antialiased`}>
         <AuthProvider>
           {children}
           <SpeedInsights />

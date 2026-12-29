@@ -24,7 +24,7 @@ module.exports = {
       },
       fontFamily: {
         sans:    ['var(--font-dm-sans)',  'DM Sans',       'sans-serif'],
-        display: ['var(--font-syne)',     'Syne',          'sans-serif'],
+        display: ['var(--font-dm-sans)', 'sans-serif'],
         mono:    ['var(--font-martian)',  'Martian Mono',  'monospace'],
       },
       boxShadow: {

@@ -8,26 +8,11 @@ import HomeBlogSection from '@/components/organisms/HomeBlogSection';
 export default function HomePage() {
   return (
     <MainLayout>
-      {/* Hero */}
       <HeroSection />
-
-      {/* Eventos */}
       <HomeEventsSection />
-
-      {/* Transición oscuro → verde */}
-      <div className="h-0 overflow-visible relative z-10 pointer-events-none">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 64" className="w-full fill-brand-900 -mt-1">
-          <path d="M0,0 C480,64 960,64 1440,0 L1440,64 L0,64 Z" />
-        </svg>
-      </div>
-
-      {/* Cuadro de Honor */}
       <HomeHonorSection />
-
-      {/* Carousel de imágenes — solo aparece si hay slides; incluye sus transiciones */}
+      {/* Solo aparece si hay fotos en el carrusel del panel */}
       <ImageCarousel />
-
-      {/* Blog */}
       <HomeBlogSection />
     </MainLayout>
   );
