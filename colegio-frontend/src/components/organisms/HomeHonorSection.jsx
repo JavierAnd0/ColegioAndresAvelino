@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { honorService } from '@/services/honorService';
 import { periodService } from '@/services/periodService';
+import { photoSources } from '@/lib/photoSources';
 import HomeSection, { HomeSectionError, HomeSectionSkeleton } from '@/components/molecules/HomeSection';
 
 const PLACES = [
@@ -20,7 +21,7 @@ function Student({ entry, label }) {
     return (
         <li className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2.5 min-w-0">
             {entry.photo?.url ? (
-                <img src={entry.photo.url} alt="" loading="lazy" className="w-14 h-14 sm:w-full sm:h-auto sm:aspect-square flex-shrink-0 object-cover bg-neutral-200" />
+                <img {...photoSources(entry.photo.url, [160, 320, 560])} sizes="(min-width: 640px) 30vw, 56px" alt="" loading="lazy" className="w-14 h-14 sm:w-full sm:h-auto sm:aspect-square flex-shrink-0 object-cover bg-neutral-200" />
             ) : (
                 <span aria-hidden="true" className="w-14 h-14 sm:w-full sm:h-auto sm:aspect-square flex-shrink-0 flex items-center justify-center bg-brand-800 text-white text-lg sm:text-4xl font-bold">
                     {initials(entry.studentName)}

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { blogService } from '@/services/blogService';
 import { categoryLabel } from '@/lib/blogCategories';
+import { photoSources } from '@/lib/photoSources';
 import HomeSection, { HomeSectionError, HomeSectionSkeleton } from '@/components/molecules/HomeSection';
 
 function Meta({ post }) {
@@ -23,7 +24,7 @@ function LeadPost({ post }) {
         <article>
             <Link href={`/blog/${post.slug}`} className="group block">
                 {post.featuredImage?.url && (
-                    <img src={post.featuredImage.url} alt="" loading="lazy" className="w-full aspect-[16/9] object-cover bg-neutral-100 mb-5" />
+                    <img {...photoSources(post.featuredImage.url, [640, 960, 1600])} sizes="(min-width: 1024px) 784px, 100vw" alt="" loading="lazy" className="w-full aspect-[16/9] object-cover bg-neutral-100 mb-5" />
                 )}
                 <h3 className="text-2xl md:text-3xl font-bold tracking-[-0.02em] leading-tight text-neutral-900 text-balance break-words group-hover:underline underline-offset-4 decoration-2">
                     {post.title}
@@ -48,7 +49,7 @@ function PostRow({ post }) {
                     <div className="mt-1"><Meta post={post} /></div>
                 </div>
                 {post.featuredImage?.url && (
-                    <img src={post.featuredImage.url} alt="" loading="lazy" className="w-24 h-[4.5rem] sm:w-36 sm:h-24 flex-shrink-0 object-cover bg-neutral-100" />
+                    <img {...photoSources(post.featuredImage.url, [160, 320])} sizes="144px" alt="" loading="lazy" className="w-24 h-[4.5rem] sm:w-36 sm:h-24 flex-shrink-0 object-cover bg-neutral-100" />
                 )}
             </Link>
         </li>

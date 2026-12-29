@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
+import { photoSources } from '@/lib/photoSources';
 
 /**
  * Fila de fotos que se desliza a mano: sin cambio automático y sin velos sobre la imagen.
@@ -54,8 +55,9 @@ export default function PhotoStrip({ photos, label, heightClass, renderCaption, 
                         className={`snap-start flex-shrink-0 ${whole ? 'max-w-full' : single ? 'w-full' : 'w-[88%] md:w-[72%]'}`}
                     >
                         <img
-                            src={photo.image.url}
-                            alt={photo.title || `Foto del colegio ${i + 1} de ${photos.length}`}
+                            {...photoSources(photo.image.url, [640, 960, 1280, 1920])}
+                            sizes={whole ? '(min-width: 640px) 552px, 100vw' : single ? '100vw' : '(min-width: 768px) 72vw, 88vw'}
+                            alt={photo.title || `${whole ? 'Cartel' : 'Foto del colegio'} ${i + 1} de ${photos.length}`}
                             loading={priority && i === 0 ? 'eager' : 'lazy'}
                             fetchPriority={priority && i === 0 ? 'high' : undefined}
                             className={`block bg-neutral-100 ${heightClass} ${whole ? 'w-auto max-w-full object-contain border border-neutral-200' : 'w-full object-cover'}`}
