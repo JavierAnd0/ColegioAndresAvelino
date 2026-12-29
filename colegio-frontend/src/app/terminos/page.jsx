@@ -79,8 +79,7 @@ export default function TerminosPage() {
     return (
         <MainLayout>
             <PageHero
-                title="Términos de"
-                accent="uso"
+                title="Términos de uso"
                 subtitle="Condiciones que rigen el acceso y uso de este sitio web institucional, conforme a la legislación colombiana vigente."
             />
             <LegalDocument

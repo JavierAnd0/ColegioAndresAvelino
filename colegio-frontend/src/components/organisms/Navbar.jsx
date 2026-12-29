@@ -1,9 +1,7 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import Button from '@/components/atoms/Button';
-import { LuGraduationCap } from 'react-icons/lu';
 import { useAuth } from '@/context/AuthContext';
 
 const navLinks = [
@@ -29,15 +27,11 @@ function LockIcon({ open }) {
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
     const pathname = usePathname();
     const { isAuthenticated } = useAuth();
 
-    useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 16);
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
-    }, []);
+    // Una publicación o una actividad también marcan su sección
+    const isActive = (href) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
 
     const handleHomeClick = (e) => {
         if (pathname === '/') {
@@ -48,12 +42,7 @@ export default function Navbar() {
     };
 
     return (
-        <header className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow,border-color] duration-300
-            ${scrolled
-                ? 'bg-white/90 backdrop-blur-lg shadow-sm border-b border-brand-100/60'
-                : 'bg-white/80 backdrop-blur-sm border-b border-neutral-100'
-            }`}
-        >
+        <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-neutral-300">
             <nav className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
 
                 {/* Logo */}
@@ -66,24 +55,20 @@ export default function Navbar() {
                 </Link>
 
                 {/* Links Desktop */}
-                <ul className="hidden md:flex items-center gap-0.5">
+                <ul className="hidden md:flex items-center gap-1 lg:gap-3">
                     {navLinks.map((link) => {
-                        const active = pathname === link.href;
+                        const active = isActive(link.href);
                         return (
                             <li key={link.href}>
                                 <Link
                                     href={link.href}
                                     onClick={link.href === '/' ? handleHomeClick : undefined}
-                                    className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200
-                                        ${active
-                                            ? 'text-brand-700 bg-brand-50'
-                                            : 'text-neutral-500 hover:text-brand-700 hover:bg-brand-50'
-                                        }`}
+                                    aria-current={active ? 'page' : undefined}
+                                    className={`inline-flex items-center h-16 px-3 border-b-4 border-t-4 border-t-transparent font-semibold ${active
+                                        ? 'border-b-brand-800 text-brand-900'
+                                        : 'border-b-transparent text-neutral-700 hover:text-brand-800 hover:border-b-neutral-400'}`}
                                 >
                                     {link.label}
-                                    {active && (
-                                        <span className="absolute bottom-1 left-1/2 -translate-x-1/2 h-0.5 w-4 bg-brand-500 rounded-full" />
-                                    )}
                                 </Link>
                             </li>
                         );
@@ -96,10 +81,10 @@ export default function Navbar() {
                         href="/admin"
                         title={isAuthenticated ? 'Panel admin (sesión activa)' : 'Acceder al panel admin'}
                         aria-label={isAuthenticated ? 'Panel admin (sesión activa)' : 'Acceder al panel admin'}
-                        className={`p-2 rounded-lg transition-colors
+                        className={`w-11 h-11 flex items-center justify-center
                             ${isAuthenticated
-                                ? 'text-brand-700 hover:bg-brand-50'
-                                : 'text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100'
+                                ? 'text-brand-800 hover:bg-neutral-100'
+                                : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100'
                             }`}
                     >
                         <LockIcon open={isAuthenticated} />
@@ -109,15 +94,15 @@ export default function Navbar() {
                 {/* Hamburguesa */}
                 <button
                     onClick={() => setIsOpen(!isOpen)}
-                    className="md:hidden p-2 rounded-lg text-neutral-600 hover:bg-brand-50 hover:text-brand-700 transition-colors"
+                    className="md:hidden w-11 h-11 -mr-2 flex items-center justify-center text-neutral-800 hover:bg-neutral-100 cursor-pointer"
                     aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
                     aria-expanded={isOpen}
                     aria-controls="menu-movil"
                 >
                     <div className="flex flex-col gap-1.5 w-5">
-                        <span className={`block h-0.5 bg-current rounded-full transition-[transform,opacity] duration-300 ${isOpen ? 'rotate-45 translate-y-2' : ''}`} />
-                        <span className={`block h-0.5 bg-current rounded-full transition-[transform,opacity] duration-300 ${isOpen ? 'opacity-0 scale-x-0' : ''}`} />
-                        <span className={`block h-0.5 bg-current rounded-full transition-[transform,opacity] duration-300 ${isOpen ? '-rotate-45 -translate-y-2' : ''}`} />
+                        <span className={`block h-0.5 bg-current transition-[transform,opacity] duration-300 ${isOpen ? 'rotate-45 translate-y-2' : ''}`} />
+                        <span className={`block h-0.5 bg-current transition-[transform,opacity] duration-300 ${isOpen ? 'opacity-0 scale-x-0' : ''}`} />
+                        <span className={`block h-0.5 bg-current transition-[transform,opacity] duration-300 ${isOpen ? '-rotate-45 -translate-y-2' : ''}`} />
                     </div>
                 </button>
             </nav>
@@ -128,9 +113,9 @@ export default function Navbar() {
                 inert={!isOpen}
                 className={`md:hidden overflow-hidden transition-opacity duration-200 ease-out ${isOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}
             >
-                <div className="bg-white border-t border-brand-50 px-4 py-3 flex flex-col gap-1">
+                <div className="bg-white border-t border-neutral-200 px-4 py-3 flex flex-col gap-1">
                     {navLinks.map((link) => {
-                        const active = pathname === link.href;
+                        const active = isActive(link.href);
                         return (
                             <Link
                                 key={link.href}
@@ -139,11 +124,8 @@ export default function Navbar() {
                                     if (link.href === '/') handleHomeClick(e);
                                     else setIsOpen(false);
                                 }}
-                                className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200
-                                    ${active
-                                        ? 'bg-brand-700 text-white shadow-sm'
-                                        : 'text-neutral-600 hover:bg-brand-50 hover:text-brand-700'
-                                    }`}
+                                aria-current={active ? 'page' : undefined}
+                                className={`px-4 py-3 font-semibold ${active ? 'bg-brand-800 text-white' : 'text-neutral-800 hover:bg-neutral-100'}`}
                             >
                                 {link.label}
                             </Link>
@@ -151,10 +133,10 @@ export default function Navbar() {
                     })}
                     <div className="pt-2 border-t border-neutral-100 mt-1">
                         <Link href="/admin" onClick={() => setIsOpen(false)}
-                            className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-200
+                            className={`flex items-center gap-2.5 px-4 py-3 font-semibold
                                 ${isAuthenticated
-                                    ? 'text-brand-700 hover:bg-brand-50'
-                                    : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700'
+                                    ? 'text-brand-800 hover:bg-neutral-100'
+                                    : 'text-neutral-700 hover:bg-neutral-100'
                                 }`}>
                             <LockIcon open={isAuthenticated} />
                             {isAuthenticated ? 'Panel admin' : 'Acceder al admin'}

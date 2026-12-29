@@ -40,11 +40,7 @@ export default function CalendarioPage() {
 
     return (
         <MainLayout>
-            <PageHero
-                title="Calendario de"
-                accent="eventos"
-                subtitle="Consulta los eventos, reuniones y actividades programados por la institución."
-            />
+            <PageHero title="Calendario de eventos" subtitle="Eventos, reuniones y actividades de la institución." />
             {period ? (
                 <EventCalendar
                     events={events}

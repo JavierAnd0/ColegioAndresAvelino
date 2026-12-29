@@ -2,38 +2,14 @@
 import { useState, useEffect, useMemo } from 'react';
 import { honorService } from '@/services/honorService';
 import { periodService } from '@/services/periodService';
-import { photoSources } from '@/lib/photoSources';
-import HomeSection, { HomeSectionError, HomeSectionSkeleton } from '@/components/molecules/HomeSection';
+import { tabClass } from '@/lib/publicStyles';
+import HonorPlaces from '@/components/molecules/HonorPlaces';
+import PageSection, { PageSectionError, PageSectionSkeleton } from '@/components/molecules/PageSection';
 
-const PLACES = [
-    { position: 1, label: 'Primer puesto' },
-    { position: 2, label: 'Segundo puesto' },
-    { position: 3, label: 'Tercer puesto' },
-];
 const JORNADAS = [
     { key: 'manana', label: 'Mañana' },
     { key: 'tarde', label: 'Tarde' },
 ];
-
-const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-
-function Student({ entry, label }) {
-    return (
-        <li className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2.5 min-w-0">
-            {entry.photo?.url ? (
-                <img {...photoSources(entry.photo.url, [160, 320, 560])} sizes="(min-width: 640px) 30vw, 56px" alt="" loading="lazy" className="w-14 h-14 sm:w-full sm:h-auto sm:aspect-square flex-shrink-0 object-cover bg-neutral-200" />
-            ) : (
-                <span aria-hidden="true" className="w-14 h-14 sm:w-full sm:h-auto sm:aspect-square flex-shrink-0 flex items-center justify-center bg-brand-800 text-white text-lg sm:text-4xl font-bold">
-                    {initials(entry.studentName)}
-                </span>
-            )}
-            <p className="min-w-0 leading-snug">
-                <span className="block font-bold text-neutral-900 break-words">{entry.studentName}</span>
-                <span className="block text-neutral-700">{label}</span>
-            </p>
-        </li>
-    );
-}
 
 export default function HomeHonorSection() {
     const [entries, setEntries] = useState([]);
@@ -80,12 +56,8 @@ export default function HomeHonorSection() {
 
     if (!loading && !loadError && !grade) return null;
 
-    const tab = (selected) => `min-h-11 px-1 -mb-px border-b-4 font-semibold cursor-pointer ${selected
-        ? 'border-brand-800 text-brand-900'
-        : 'border-transparent text-neutral-700 hover:text-brand-800 hover:border-neutral-400'}`;
-
     return (
-        <HomeSection
+        <PageSection
             tint
             title="Cuadro de honor"
             note={period ? `${period.name}${period.year ? ` de ${period.year}` : ''}` : null}
@@ -93,16 +65,16 @@ export default function HomeHonorSection() {
             linkText="Ver todos los grados"
         >
             {loading ? (
-                <HomeSectionSkeleton />
+                <PageSectionSkeleton />
             ) : loadError ? (
-                <HomeSectionError message="No pudimos cargar el cuadro de honor." onRetry={() => setReloadKey(k => k + 1)} />
+                <PageSectionError message="No pudimos cargar el cuadro de honor." onRetry={() => setReloadKey(k => k + 1)} />
             ) : (
                 <>
                     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 border-b border-neutral-300">
                         {/* biome-ignore lint/a11y/useSemanticElements: son filtros, no campos de un formulario */}
-                        <div role="group" aria-label="Grado" className="flex flex-wrap gap-x-5">
+                        <div role="group" aria-label="Grado" className="flex flex-wrap gap-x-6">
                             {grades.map(g => (
-                                <button key={g.id} type="button" aria-pressed={g.id === grade.id} onClick={() => setChosenGrade(g.id)} className={tab(g.id === grade.id)}>
+                                <button key={g.id} type="button" aria-pressed={g.id === grade.id} onClick={() => setChosenGrade(g.id)} className={tabClass(g.id === grade.id)}>
                                     {g.name}
                                 </button>
                             ))}
@@ -120,13 +92,11 @@ export default function HomeHonorSection() {
                             </label>
                         )}
                     </div>
-                    <ol aria-live="polite" className="mt-7 grid gap-5 sm:grid-cols-3">
-                        {PLACES.filter(p => grade.places[p.position]).map(p => (
-                            <Student key={p.position} entry={grade.places[p.position]} label={p.label} />
-                        ))}
-                    </ol>
+                    <div aria-live="polite" className="mt-7">
+                        <HonorPlaces places={grade.places} />
+                    </div>
                 </>
             )}
-        </HomeSection>
+        </PageSection>
     );
 }

@@ -53,13 +53,13 @@ export default function CalendarGrid({ events = [], currentMonth, currentYear })
             <div>
                 <div aria-hidden="true" className="grid grid-cols-7">
                     {WEEKDAYS.map((day) => (
-                        <div key={day} className="py-2 px-1.5 sm:px-2 text-xs sm:text-sm font-medium text-neutral-600">
+                        <div key={day} className="py-2 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold text-neutral-700">
                             {day}
                         </div>
                     ))}
                 </div>
 
-                <div className="grid grid-cols-7 border-t border-l border-neutral-200 rounded-xl overflow-hidden">
+                <div className="grid grid-cols-7 border-t border-l border-neutral-300">
                     {calendarDays.map((cell) => (
                         <CalendarDayCell
                             key={cell.key}

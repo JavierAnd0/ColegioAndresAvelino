@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import { linkClass } from '@/lib/publicStyles';
 
-/** Sección de la portada: título y enlace a la izquierda, contenido a la derecha. */
-export default function HomeSection({ title, note, href, linkText, tint = false, children }) {
+/** Sección de las páginas públicas: título a la izquierda (con nota y enlace opcionales), contenido a la derecha. */
+export default function PageSection({ title, note, href, linkText, tint = false, children }) {
     return (
         <section className={tint ? 'bg-neutral-100' : 'bg-white'}>
             <div className="max-w-6xl mx-auto px-4 py-14 md:py-20 grid gap-5 lg:grid-cols-[17rem_1fr] lg:gap-16">
@@ -10,12 +11,11 @@ export default function HomeSection({ title, note, href, linkText, tint = false,
                         {title}
                     </h2>
                     {note && <p className="mt-3 text-neutral-700">{note}</p>}
-                    <Link
-                        href={href}
-                        className="mt-3 inline-flex items-center min-h-11 font-semibold text-brand-800 underline underline-offset-4 decoration-2 decoration-brand-300 hover:decoration-brand-800"
-                    >
-                        {linkText}
-                    </Link>
+                    {href && (
+                        <Link href={href} className={`mt-3 inline-flex items-center min-h-11 ${linkClass}`}>
+                            {linkText}
+                        </Link>
+                    )}
                 </div>
                 <div className="min-w-0">{children}</div>
             </div>
@@ -23,7 +23,7 @@ export default function HomeSection({ title, note, href, linkText, tint = false,
     );
 }
 
-export function HomeSectionError({ message, onRetry }) {
+export function PageSectionError({ message, onRetry }) {
     return (
         <div role="alert" className="flex flex-wrap items-center gap-x-4">
             <p className="text-neutral-800">{message}</p>
@@ -38,7 +38,7 @@ export function HomeSectionError({ message, onRetry }) {
     );
 }
 
-export function HomeSectionSkeleton({ rows = 3 }) {
+export function PageSectionSkeleton({ rows = 3 }) {
     return (
         <div role="status" className="animate-pulse">
             <span className="sr-only">Cargando…</span>

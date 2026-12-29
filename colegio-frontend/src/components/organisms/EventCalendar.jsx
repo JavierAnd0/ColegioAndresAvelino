@@ -5,16 +5,18 @@ import LoadError from '@/components/molecules/LoadError';
 import CalendarGrid from '@/components/organisms/CalendarGrid';
 import EventTimeline from '@/components/organisms/EventTimeline';
 import { eventCategories, eventCategory, MONTHS } from '@/lib/events';
-import { LuCalendarDays, LuChevronLeft, LuChevronRight, LuList } from 'react-icons/lu';
+import { linkClass } from '@/lib/publicStyles';
+import SegmentedControl from '@/components/molecules/SegmentedControl';
+import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 
 const VIEW_KEY = 'eventCalendarView';
 const VIEWS = [
-    { key: 'grid', label: 'Mes', Icon: LuCalendarDays },
-    { key: 'list', label: 'Lista', Icon: LuList },
+    { key: 'grid', label: 'Mes' },
+    { key: 'list', label: 'Lista' },
 ];
 
-const navButton = `h-10 w-10 rounded-lg flex items-center justify-center text-neutral-700
-    hover:bg-neutral-100 hover:text-neutral-900 transition-colors cursor-pointer`;
+const navButton = `h-11 w-11 flex items-center justify-center text-brand-800 hover:bg-neutral-100 cursor-pointer
+    focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-800`;
 
 /** `month` va de 0 a 11, como en Date. */
 export default function EventCalendar({
@@ -55,45 +57,30 @@ export default function EventCalendar({
     else if (visible.length === 0) summary = `Ningún evento de esta categoría en ${monthName}.`;
 
     return (
-        <section className="max-w-6xl mx-auto px-4 pt-8 pb-20">
+        <section className="max-w-6xl mx-auto px-4 py-10 md:py-16">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 mb-5">
-                <div className="flex items-center gap-1 -ml-2">
+                <div className="flex items-center gap-1 -ml-3">
                     <button type="button" onClick={() => goTo(-1)} aria-label="Mes anterior" className={navButton}>
                         <LuChevronLeft aria-hidden="true" className="w-5 h-5" />
                     </button>
                     <button type="button" onClick={() => goTo(1)} aria-label="Mes siguiente" className={navButton}>
                         <LuChevronRight aria-hidden="true" className="w-5 h-5" />
                     </button>
-                    <h2 aria-live="polite" className="font-display text-2xl md:text-3xl font-bold text-neutral-900 ml-1">
+                    <h2 aria-live="polite" className="text-3xl md:text-4xl font-bold tracking-[-0.025em] leading-[1.05] text-neutral-900 ml-1">
                         {MONTHS[month]} {year}
                     </h2>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-row-reverse sm:flex-row items-center gap-6">
                     <button
                         type="button"
                         disabled={isThisMonth}
                         onClick={() => onMonthChange(now.getFullYear(), now.getMonth())}
-                        className="h-11 px-4 rounded-xl border border-neutral-300 text-sm font-semibold text-neutral-800 hover:bg-neutral-100
-                            transition-colors cursor-pointer disabled:cursor-default disabled:text-neutral-400 disabled:border-neutral-200 disabled:hover:bg-transparent"
+                        className={`min-h-11 disabled:invisible ${linkClass}`}
                     >
                         Mes actual
                     </button>
-                    <div className="flex items-center bg-neutral-100 rounded-xl p-1">
-                        {VIEWS.map(({ key, label, Icon }) => (
-                            <button
-                                key={key}
-                                type="button"
-                                aria-pressed={viewMode === key}
-                                onClick={() => handleViewChange(key)}
-                                className={`h-9 flex items-center gap-1.5 px-3 rounded-lg text-sm font-semibold transition-colors cursor-pointer
-                                    ${viewMode === key ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-600 hover:text-neutral-900'}`}
-                            >
-                                <Icon aria-hidden="true" className="w-4 h-4" />
-                                {label}
-                            </button>
-                        ))}
-                    </div>
+                    <SegmentedControl label="Vista" options={VIEWS} value={viewMode} onChange={handleViewChange} />
                 </div>
             </div>
 
@@ -103,13 +90,12 @@ export default function EventCalendar({
                 <LoadError title="No pudimos cargar los eventos" onRetry={onRetry} />
             ) : (
                 <>
-                    <p role="status" className="mt-5 mb-3 text-sm text-neutral-600">
+                    <p role="status" className="mt-6 mb-3 text-neutral-700">
                         {summary}
                         {!loading && events.length > 0 && category !== 'all' && (
                             <>
                                 {' '}
-                                <button type="button" onClick={() => setCategory('all')}
-                                    className="font-semibold text-brand-700 underline underline-offset-2 cursor-pointer">
+                                <button type="button" onClick={() => setCategory('all')} className={linkClass}>
                                     Ver todos
                                 </button>
                             </>

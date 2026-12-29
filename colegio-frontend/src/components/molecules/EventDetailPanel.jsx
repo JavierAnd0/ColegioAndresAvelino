@@ -18,23 +18,23 @@ export default function EventDetailPanel({ date, events = [], onClose }) {
     const formatted = date.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
 
     return (
-        <section ref={ref} aria-live="polite" className="scroll-mt-20 scroll-mb-4 bg-neutral-50 border border-neutral-200 rounded-xl p-4 sm:p-5">
+        <section ref={ref} aria-live="polite" className="scroll-mt-20 scroll-mb-4 bg-neutral-100 p-4 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-4">
-                <h3 className="font-display font-semibold text-neutral-900 text-lg first-letter:uppercase">{formatted}</h3>
+                <h3 className="text-xl font-bold text-neutral-900 first-letter:uppercase">{formatted}</h3>
                 <button
                     type="button"
                     onClick={onClose}
                     aria-label="Cerrar los eventos del día"
-                    className="p-2.5 -m-1 rounded-lg text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900 transition-colors cursor-pointer"
+                    className="w-11 h-11 -m-1 flex items-center justify-center text-neutral-700 hover:bg-neutral-200 hover:text-neutral-900 cursor-pointer"
                 >
                     <LuX aria-hidden="true" className="w-5 h-5" />
                 </button>
             </div>
 
             {events.length === 0 ? (
-                <p className="text-neutral-600">No hay eventos programados para este día.</p>
+                <p className="text-neutral-800">No hay eventos programados para este día.</p>
             ) : (
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-5">
                     {events.map((event) => <EventCard key={event._id} event={event} />)}
                 </div>
             )}

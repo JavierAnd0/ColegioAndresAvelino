@@ -1,5 +1,6 @@
 import MainLayout from '@/components/templates/MainLayout';
 import PageHero from '@/components/molecules/PageHero';
+import { linkClass } from '@/lib/publicStyles';
 import LegalDocument from '@/components/organisms/LegalDocument';
 
 const derechosTitular = [
@@ -154,8 +155,7 @@ export default function PrivacidadPage() {
     return (
         <MainLayout>
             <PageHero
-                title="Política de"
-                accent="privacidad"
+                title="Política de privacidad"
                 subtitle="Conoce cómo recopilamos, usamos y protegemos tu información personal, en cumplimiento de la Ley 1581 de 2012 (habeas data)."
             />
             <LegalDocument
@@ -174,7 +174,7 @@ export default function PrivacidadPage() {
                 <p className="mt-8 text-sm text-neutral-600 leading-relaxed">
                     Autoridad de protección de datos en Colombia:{' '}
                     <a href="https://www.sic.gov.co" target="_blank" rel="noopener noreferrer"
-                        className="font-semibold text-brand-700 underline underline-offset-2">
+                        className={linkClass}>
                         Superintendencia de Industria y Comercio (SIC)
                         <span className="sr-only"> (se abre en otra pestaña)</span>
                     </a>
