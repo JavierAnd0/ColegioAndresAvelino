@@ -3,7 +3,7 @@ import request from 'supertest';
 import app from '../../app.js';
 import User from '../../models/user.js';
 import { setupDB, clearDB, closeDB } from '../setup.js';
-import { createAdminUser, createTestUser } from '../helpers/auth.js';
+import { createAdminUser, createTestUser, createLegacyUser } from '../helpers/auth.js';
 
 // Configurar JWT_SECRET para el entorno de test
 process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only';
@@ -120,8 +120,8 @@ describe('Auth API - /api/auth', () => {
   // POST /api/auth/register
   // ==========================================
   describe('POST /api/auth/register', () => {
-    it('debería registrar un usuario nuevo (como admin)', async () => {
-      const { token } = await createAdminUser();
+    it('debería registrar un usuario nuevo (como superadmin)', async () => {
+      const { token } = await createTestUser({ role: 'superadmin' });
 
       const res = await request(app)
         .post('/api/auth/register')
@@ -130,17 +130,33 @@ describe('Auth API - /api/auth', () => {
           name: 'Nuevo Usuario',
           email: 'nuevo@test.com',
           password: 'password123',
-          role: 'editor',
+          role: 'admin',
         });
 
       expect(res.status).toBe(201);
       expect(res.body.success).toBe(true);
       expect(res.body.data.email).toBe('nuevo@test.com');
-      expect(res.body.data.role).toBe('editor');
+      expect(res.body.data.role).toBe('admin');
+    });
+
+    it('debería rechazar el registro a un admin: solo el superadmin crea usuarios', async () => {
+      const { token } = await createAdminUser();
+
+      const res = await request(app)
+        .post('/api/auth/register')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          name: 'Creado por admin',
+          email: 'poradmin@test.com',
+          password: 'password123',
+        });
+
+      expect(res.status).toBe(403);
+      expect(await User.findOne({ email: 'poradmin@test.com' })).toBeNull();
     });
 
     it('debería rechazar registro sin ser admin', async () => {
-      const { token } = await createTestUser({ role: 'author' });
+      const { token } = await createLegacyUser();
 
       const res = await request(app)
         .post('/api/auth/register')
@@ -156,7 +172,7 @@ describe('Auth API - /api/auth', () => {
     });
 
     it('debería rechazar email duplicado', async () => {
-      const { token } = await createAdminUser();
+      const { token } = await createTestUser({ role: 'superadmin' });
       await createTestUser({ email: 'duplicado@test.com' });
 
       const res = await request(app)
@@ -191,16 +207,16 @@ describe('Auth API - /api/auth', () => {
     });
 
     it('no debería permitir cambiar el rol desde profile', async () => {
-      const { token } = await createTestUser({ role: 'author' });
+      const { token } = await createAdminUser();
 
       const res = await request(app)
         .put('/api/auth/profile')
         .set('Authorization', `Bearer ${token}`)
-        .send({ role: 'admin' });
+        .send({ role: 'superadmin' });
 
       expect(res.status).toBe(200);
       // El rol no debería cambiar porque no está en allowedFields
-      expect(res.body.data.role).toBe('author');
+      expect(res.body.data.role).toBe('admin');
     });
   });
 
@@ -265,7 +281,7 @@ describe('Auth API - /api/auth', () => {
     });
 
     it('debería rechazar listar usuarios sin ser admin', async () => {
-      const { token } = await createTestUser({ role: 'author' });
+      const { token } = await createLegacyUser();
 
       const res = await request(app)
         .get('/api/auth/users')

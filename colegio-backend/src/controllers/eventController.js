@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import Event from '../models/event.js';
-import { ROLE_LEVEL } from '../middleware/auth.js';
+import { isAdmin } from '../middleware/auth.js';
 
 const VALID_CATEGORIES = ['academico', 'deportivo', 'cultural', 'reunion', 'festivo', 'otro'];
 
@@ -13,10 +13,6 @@ const EDITABLE_FIELDS = [
 // Colombia está siempre en UTC-5, sin horario de verano: su medianoche son las 05:00 UTC.
 // El servidor corre en UTC, así que el mes no se puede cortar con su hora local.
 const startOfMonthInColombia = (year, month) => new Date(Date.UTC(year, month - 1, 1, 5));
-
-// Los eventos privados solo los ven los administradores. req.user llega de optionalAuth:
-// es null si no hay sesión o si ya no es válida.
-const canSeePrivate = (user) => (ROLE_LEVEL[user?.role] || 0) >= ROLE_LEVEL['admin'];
 
 // @desc    Obtener todos los eventos (los privados, solo para administradores)
 // @route   GET /api/events
@@ -38,7 +34,7 @@ export const getAllEvents = async (req, res) => {
       filters.category = category;
     }
 
-    if (!canSeePrivate(req.user)) {
+    if (!isAdmin(req.user)) {
       filters.isPublic = true;
     } else if (isPublic !== undefined) {
       filters.isPublic = isPublic === 'true';
@@ -81,7 +77,7 @@ export const getEventById = async (req, res) => {
       .populate('createdBy', 'name avatar');
 
     // Un privado responde igual que uno inexistente, para no revelar que existe
-    if (!event || (!event.isPublic && !canSeePrivate(req.user))) {
+    if (!event || (!event.isPublic && !isAdmin(req.user))) {
       return res.status(404).json({
         success: false,
         message: 'Evento no encontrado',
@@ -159,7 +155,7 @@ export const updateEvent = async (req, res) => {
     }
 
     // Verificar permisos: solo el creador o admin/superadmin pueden editar
-    if (event.createdBy.toString() !== req.user.id && (ROLE_LEVEL[req.user.role] || 0) < ROLE_LEVEL['admin']) {
+    if (event.createdBy.toString() !== req.user.id && !isAdmin(req.user)) {
       return res.status(403).json({
         success: false,
         message: 'No tienes permisos para editar este evento',
@@ -217,7 +213,7 @@ export const deleteEvent = async (req, res) => {
     }
 
     // Verificar permisos: solo el creador o admin/superadmin pueden eliminar
-    if (event.createdBy.toString() !== req.user.id && (ROLE_LEVEL[req.user.role] || 0) < ROLE_LEVEL['admin']) {
+    if (event.createdBy.toString() !== req.user.id && !isAdmin(req.user)) {
       return res.status(403).json({
         success: false,
         message: 'No tienes permisos para eliminar este evento',

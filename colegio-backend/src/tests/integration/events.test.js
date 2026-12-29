@@ -4,7 +4,7 @@ import app from '../../app.js';
 import Event from '../../models/event.js';
 import User from '../../models/user.js';
 import { setupDB, clearDB, closeDB } from '../setup.js';
-import { createAdminUser, createTestUser, createEditorUser, generateExpiredToken } from '../helpers/auth.js';
+import { createAdminUser, createTestUser, createLegacyUser, generateExpiredToken } from '../helpers/auth.js';
 import { validEvent, privateEvent, pastEvent } from '../helpers/fixtures.js';
 
 process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only';
@@ -258,8 +258,8 @@ describe('Events API - /api/events', () => {
       expect(res.body.data.title).toBe('Nuevo evento test');
     });
 
-    it('debería crear un evento (editor)', async () => {
-      const { token } = await createEditorUser();
+    it('debería crear un evento (superadmin)', async () => {
+      const { token } = await createTestUser({ role: 'superadmin' });
 
       const startDate = new Date(Date.now() + 86400000);
       const endDate = new Date(Date.now() + 86400000 + 7200000);
@@ -268,8 +268,8 @@ describe('Events API - /api/events', () => {
         .post('/api/events')
         .set('Authorization', `Bearer ${token}`)
         .send({
-          title: 'Evento de editor',
-          description: 'Creado por un editor.',
+          title: 'Evento de superadmin',
+          description: 'Creado por un superadmin.',
           startDate: startDate.toISOString(),
           endDate: endDate.toISOString(),
           category: 'cultural',
@@ -291,8 +291,8 @@ describe('Events API - /api/events', () => {
       expect(res.status).toBe(401);
     });
 
-    it('debería rechazar para rol author', async () => {
-      const { token } = await createTestUser({ role: 'author' });
+    it('debería rechazar a una cuenta sin permisos', async () => {
+      const { token } = await createLegacyUser();
 
       const res = await request(app)
         .post('/api/events')
@@ -338,9 +338,9 @@ describe('Events API - /api/events', () => {
     });
 
     it('debería permitir al admin editar evento de otro usuario', async () => {
-      const { user: editor } = await createEditorUser();
+      const { user: otherUser } = await createTestUser();
       const { token: adminToken } = await createAdminUser();
-      const event = await Event.create(validEvent(editor._id));
+      const event = await Event.create(validEvent(otherUser._id));
 
       const res = await request(app)
         .put(`/api/events/${event._id}`)
@@ -353,15 +353,14 @@ describe('Events API - /api/events', () => {
 
     it('debería rechazar edición por usuario sin permisos', async () => {
       const { user: admin } = await createAdminUser();
-      const { token: authorToken } = await createTestUser({ role: 'author' });
+      const { token: legacyToken } = await createLegacyUser();
       const event = await Event.create(validEvent(admin._id));
 
       const res = await request(app)
         .put(`/api/events/${event._id}`)
-        .set('Authorization', `Bearer ${authorToken}`)
+        .set('Authorization', `Bearer ${legacyToken}`)
         .send({ title: 'Sin permisos' });
 
-      // Author no puede editar eventos (no está en authorize('admin', 'editor'))
       expect(res.status).toBe(403);
     });
 
@@ -446,12 +445,12 @@ describe('Events API - /api/events', () => {
 
     it('debería rechazar eliminación sin permisos', async () => {
       const { user: admin } = await createAdminUser();
-      const { token: authorToken } = await createTestUser({ role: 'author' });
+      const { token: legacyToken } = await createLegacyUser();
       const event = await Event.create(validEvent(admin._id));
 
       const res = await request(app)
         .delete(`/api/events/${event._id}`)
-        .set('Authorization', `Bearer ${authorToken}`);
+        .set('Authorization', `Bearer ${legacyToken}`);
 
       expect(res.status).toBe(403);
     });

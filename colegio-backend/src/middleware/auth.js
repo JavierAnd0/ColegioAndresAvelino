@@ -58,6 +58,9 @@ export const optionalAuth = async (req, res, next) => {
 // Jerarquía de roles: superadmin > admin
 export const ROLE_LEVEL = { superadmin: 2, admin: 1 };
 
+// Admin o superior. Acepta null (visitante sin sesión, ver optionalAuth)
+export const isAdmin = (user) => (ROLE_LEVEL[user?.role] || 0) >= ROLE_LEVEL.admin;
+
 // authorize('admin') → permite admin y superadmin
 // authorize('superadmin') → solo superadmin
 export const authorize = (...roles) => {

@@ -3,7 +3,7 @@ import request from 'supertest';
 import app from '../../app.js';
 import BlogPost from '../../models/blogpost.js';
 import { setupDB, clearDB, closeDB } from '../setup.js';
-import { createAdminUser, createTestUser, createEditorUser } from '../helpers/auth.js';
+import { createAdminUser, createTestUser, createLegacyUser } from '../helpers/auth.js';
 import { validBlogPost, draftBlogPost } from '../helpers/fixtures.js';
 
 process.env.JWT_SECRET = 'test-jwt-secret-for-testing-only';
@@ -136,7 +136,7 @@ describe('Blog API - /api/blog', () => {
   // POST /api/blog - Crear post
   // ==========================================
   describe('POST /api/blog', () => {
-    it('debería crear un post (usuario autenticado)', async () => {
+    it('debería crear un post (admin)', async () => {
       const { token } = await createTestUser();
 
       const res = await request(app)
@@ -244,7 +244,7 @@ describe('Blog API - /api/blog', () => {
 
     it('debería rechazar edición de post ajeno (sin permiso)', async () => {
       const { user: author } = await createTestUser({ email: 'author@test.com' });
-      const { token: otherToken } = await createTestUser({ email: 'other@test.com' });
+      const { token: otherToken } = await createLegacyUser();
       const post = await BlogPost.create(validBlogPost(author._id));
 
       const res = await request(app)
@@ -271,9 +271,8 @@ describe('Blog API - /api/blog', () => {
   // DELETE /api/blog/:id - Eliminar post
   // ==========================================
   describe('DELETE /api/blog/:id', () => {
-    it('debería eliminar un post propio (editor)', async () => {
-      // La ruta DELETE requiere rol 'admin' o 'editor'
-      const { user, token } = await createEditorUser();
+    it('debería eliminar un post propio', async () => {
+      const { user, token } = await createTestUser();
       const post = await BlogPost.create(validBlogPost(user._id));
 
       const res = await request(app)
@@ -300,9 +299,9 @@ describe('Blog API - /api/blog', () => {
       expect(res.status).toBe(200);
     });
 
-    it('debería rechazar eliminación de post ajeno', async () => {
+    it('debería rechazar eliminación de post ajeno (sin permiso)', async () => {
       const { user: author } = await createTestUser({ email: 'author2@test.com' });
-      const { token: otherToken } = await createTestUser({ email: 'other2@test.com' });
+      const { token: otherToken } = await createLegacyUser();
       const post = await BlogPost.create(validBlogPost(author._id));
 
       const res = await request(app)
@@ -310,6 +309,61 @@ describe('Blog API - /api/blog', () => {
         .set('Authorization', `Bearer ${otherToken}`);
 
       expect(res.status).toBe(403);
+    });
+  });
+
+  // ==========================================
+  // El superadmin puede lo mismo que un admin
+  // ==========================================
+  describe('superadmin', () => {
+    const crear = async (datos) => {
+      const { user: author } = await createTestUser();
+      const { token } = await createTestUser({ role: 'superadmin' });
+      return { post: await BlogPost.create(datos(author._id)), token };
+    };
+
+    it('debería ver los borradores en la lista', async () => {
+      const { token } = await crear(draftBlogPost);
+
+      const res = await request(app)
+        .get('/api/blog?status=all')
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.map(p => p.status)).toEqual(['borrador']);
+    });
+
+    it('debería abrir el borrador de otro usuario', async () => {
+      const { post, token } = await crear(draftBlogPost);
+
+      const res = await request(app)
+        .get(`/api/blog/${post._id}`)
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(res.status).toBe(200);
+    });
+
+    it('debería editar el post de otro usuario', async () => {
+      const { post, token } = await crear(validBlogPost);
+
+      const res = await request(app)
+        .put(`/api/blog/${post._id}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: 'Editado por superadmin' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.title).toBe('Editado por superadmin');
+    });
+
+    it('debería eliminar el post de otro usuario', async () => {
+      const { post, token } = await crear(validBlogPost);
+
+      const res = await request(app)
+        .delete(`/api/blog/${post._id}`)
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(res.status).toBe(200);
+      expect(await BlogPost.findById(post._id)).toBeNull();
     });
   });
 
