@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LuMapPin, LuHeart } from 'react-icons/lu';
+import { LuMapPin } from 'react-icons/lu';
 
 const footerLinks = {
     'Institución': [
@@ -20,9 +20,6 @@ export default function Footer() {
 
     return (
         <footer className="bg-neutral-900 text-white relative overflow-hidden">
-            {/* Franja superior degradada */}
-            <div className="h-1 bg-gradient-to-r from-brand-600 via-yellow-400 to-brand-600" />
-
             <div className="max-w-6xl mx-auto px-4 py-14 relative z-10">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
 
@@ -35,9 +32,6 @@ export default function Footer() {
                                 className="h-12 w-auto object-contain bg-white rounded-md p-1"
                             />
                         </div>
-                        <p className="text-sm text-neutral-400 leading-relaxed max-w-xs">
-                            Formando líderes del mañana con valores, conocimiento y compromiso social.
-                        </p>
                         <div className="flex flex-col gap-2">
                             <span className="text-sm text-neutral-400 flex items-center gap-2">
                                 <LuMapPin className="w-3.5 h-3.5 flex-shrink-0 text-brand-400" />
@@ -71,9 +65,6 @@ export default function Footer() {
                 <div className="border-t border-neutral-800 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <p className="text-sm text-neutral-400">
                         © {year} Institución Educativa Misael Pastrana Borrero, sede Longas. Todos los derechos reservados.
-                    </p>
-                    <p className="text-sm text-neutral-400 flex items-center gap-1.5">
-                        Hecho con <LuHeart aria-label="cariño" className="w-3.5 h-3.5 text-brand-500" /> para nuestra comunidad educativa
                     </p>
                 </div>
             </div>
