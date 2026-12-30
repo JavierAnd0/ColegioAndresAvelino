@@ -9,12 +9,6 @@ import LoadError from '@/components/molecules/LoadError';
 import { teacherService } from '@/services/teacherService';
 import { photoSources } from '@/lib/photoSources';
 
-const cifras = [
-    { value: '+200', label: 'Estudiantes activos' },
-    { value: '+10', label: 'Docentes calificados' },
-    { value: '+40', label: 'Años de trayectoria' },
-];
-
 const valores = [
     {
         title: 'Excelencia académica',
@@ -53,7 +47,7 @@ const historia = [
     {
         year: '2024',
         title: 'Hoy',
-        text: 'Más de 500 estudiantes y 40 docentes, con egresados destacados en universidades del país y el exterior.',
+        text: 'Egresados destacados en universidades del país y el exterior.',
     },
 ];
 
@@ -82,20 +76,7 @@ export default function NosotrosPage() {
 
     return (
         <MainLayout>
-            <PageHero
-                title="Nosotros"
-                subtitle="Institución Educativa Misael Pastrana Borrero, sede Longas. Rivera, Huila."
-                aside={
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5">
-                        {cifras.map((c) => (
-                            <div key={c.label} className="contents">
-                                <dt className="text-brand-100">{c.label}</dt>
-                                <dd className="font-semibold tabular-nums">{c.value}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                }
-            />
+            <PageHero title="Nosotros" subtitle="Institución Educativa Misael Pastrana Borrero, sede Longas. Rivera, Huila." />
 
             <PageSection title="Misión y visión">
                 <div className="max-w-[60ch] flex flex-col gap-8">
