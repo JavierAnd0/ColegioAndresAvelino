@@ -6,10 +6,9 @@ import MainLayout from '@/components/templates/MainLayout';
 import PageHero from '@/components/molecules/PageHero';
 import FormField from '@/components/molecules/FormField';
 import AlertMessage from '@/components/molecules/AlertMessage';
-import Button from '@/components/atoms/Button';
 import Label from '@/components/atoms/Typography/Label';
 import Textarea from '@/components/atoms/Textarea';
-import { LuMapPin, LuClock, LuSend } from 'react-icons/lu';
+import { buttonClass, linkClass } from '@/lib/publicStyles';
 
 const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
 const EMAILJS_TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
@@ -17,9 +16,14 @@ const EMAILJS_PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
 // Teléfono y correo: sin datos aún. Agregarlos aquí cuando estén confirmados.
 const info = [
-    { Icon: LuMapPin, title: 'Dirección', desc: 'KR 8 # 5-51, Rivera, Huila' },
-    { Icon: LuClock, title: 'Horario', desc: 'Lunes a viernes, 7:00 a. m. a 5:00 p. m.' },
+    { title: 'Dirección', desc: 'KR 8 # 5-51, Rivera, Huila' },
+    { title: 'Horario', desc: 'Lunes a viernes, 7:00\u00a0a.\u00a0m. a 5:00\u00a0p.\u00a0m.' },
 ];
+
+// Los campos son los mismos del panel; aquí van con esquinas rectas y borde más visible
+const FIELDS = `[&_input]:rounded-none [&_textarea]:rounded-none [&_input]:min-h-11 [&_input]:sm:text-base [&_textarea]:sm:text-base
+    [&_input:not([aria-invalid])]:border-neutral-500 [&_textarea:not([aria-invalid])]:border-neutral-500
+    [&_input]:placeholder:text-neutral-600 [&_textarea]:placeholder:text-neutral-600`;
 
 // Orden visual de los campos: al fallar la validación, el foco va al primero con error
 const FIELD_ORDER = ['nombre', 'email', 'telefono', 'asunto', 'mensaje'];
@@ -127,33 +131,25 @@ export default function ContactoPage() {
 
     return (
         <MainLayout>
+            <PageHero title="Contacto" subtitle="Escríbenos tus dudas o solicitudes. Te respondemos al correo que nos dejes." />
 
-            <PageHero
-                title={<>Estamos aquí<br /></>}
-                accent="para ayudarte"
-                subtitle="Resuelve tus dudas, solicita información o simplemente salúdanos. Nuestro equipo responderá a la brevedad."
-            />
-
-            <div className="max-w-6xl mx-auto px-4 pt-12 pb-20 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-16 gap-y-10">
-                <dl className="flex flex-col sm:flex-row lg:flex-col gap-x-12 gap-y-6">
-                    {info.map(({ Icon, title, desc }) => (
-                        <div key={title}>
-                            <dt className="font-display font-bold text-neutral-900 flex items-center gap-2">
-                                <Icon aria-hidden="true" className="w-5 h-5 flex-shrink-0 text-brand-700" />
-                                {title}
-                            </dt>
-                            <dd className="mt-1 pl-7 text-neutral-700 leading-relaxed">{desc}</dd>
+            <div className="max-w-6xl mx-auto px-4 py-10 md:py-16 grid gap-12 lg:grid-cols-[17rem_1fr] lg:gap-16">
+                <dl className="self-start border-b border-neutral-300">
+                    {info.map(({ title, desc }) => (
+                        <div key={title} className="py-4 border-t border-neutral-300">
+                            <dt className="font-bold text-neutral-900">{title}</dt>
+                            <dd className="mt-0.5 leading-relaxed text-neutral-800">{desc}</dd>
                         </div>
                     ))}
                 </dl>
 
                 <section aria-labelledby="titulo-formulario" className="max-w-2xl w-full">
-                    <h2 id="titulo-formulario" className="font-display text-2xl md:text-3xl font-bold text-neutral-900">Envíanos un mensaje</h2>
+                    <h2 id="titulo-formulario" className="text-3xl md:text-4xl font-bold tracking-[-0.025em] leading-[1.05] text-neutral-900">Envíanos un mensaje</h2>
                     <p className="text-neutral-700 mt-2 mb-8">
                         Los campos con <span className="text-red-700">*</span> son obligatorios.
                     </p>
 
-                    <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+                    <form ref={formRef} onSubmit={handleSubmit} noValidate className={`flex flex-col gap-5 ${FIELDS}`}>
                         {/* Honeypot */}
                         <input
                             type="text"
@@ -229,26 +225,19 @@ export default function ContactoPage() {
                             />
                         </div>
 
-                        <Button
-                            type="submit"
-                            variant="primary"
-                            size="lg"
-                            loading={loading}
-                            className="w-full flex items-center justify-center gap-2"
-                        >
-                            {!loading && <LuSend className="w-4 h-4" />}
+                        <button type="submit" disabled={loading} className={`self-start w-full sm:w-auto ${buttonClass}`}>
                             {loading ? 'Enviando…' : 'Enviar mensaje'}
-                        </Button>
+                        </button>
                     </form>
 
                     {/* Debajo del botón: es donde está la vista al enviar. No se cierra solo. */}
                     {alert && (
-                        <AlertMessage type={alert.type} message={alert.message} onClose={() => setAlert(null)} duration={0} className="mt-5" />
+                        <AlertMessage type={alert.type} message={alert.message} onClose={() => setAlert(null)} duration={0} className="mt-5 rounded-none!" />
                     )}
 
-                    <p className="mt-5 text-sm text-neutral-600">
+                    <p className="mt-5 text-neutral-700">
                         Tratamos tus datos según nuestra{' '}
-                        <Link href="/privacidad" className="font-semibold text-brand-700 underline underline-offset-2">política de privacidad</Link>.
+                        <Link href="/privacidad" className={linkClass}>política de privacidad</Link>.
                     </p>
                 </section>
             </div>

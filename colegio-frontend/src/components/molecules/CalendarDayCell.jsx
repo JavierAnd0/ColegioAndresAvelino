@@ -17,7 +17,7 @@ export default function CalendarDayCell({
     // Los días de relleno no hacen nada: no son botones
     if (!isCurrentMonth) {
         return (
-            <div aria-hidden="true" className={`${size} bg-neutral-50 border-b border-r border-neutral-200 text-sm text-neutral-400 tabular-nums`}>
+            <div aria-hidden="true" className={`${size} bg-neutral-50 border-b border-r border-neutral-300 text-sm text-neutral-400 tabular-nums`}>
                 {day}
             </div>
         );
@@ -34,12 +34,12 @@ export default function CalendarDayCell({
             aria-label={label}
             aria-pressed={isSelected}
             aria-current={isToday ? 'date' : undefined}
-            className={`${size} min-w-0 flex flex-col items-start gap-1 text-left border-b border-r border-neutral-200
-                transition-colors cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700
-                ${isSelected ? 'bg-brand-50 inset-ring-2 inset-ring-brand-700' : 'bg-white hover:bg-neutral-50'}`}
+            className={`${size} min-w-0 flex flex-col items-start gap-1 text-left border-b border-r border-neutral-300
+                transition-colors cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-800
+                ${isSelected ? 'bg-brand-50 inset-ring-2 inset-ring-brand-800' : 'bg-white hover:bg-neutral-100'}`}
         >
             <span className={`text-sm font-semibold tabular-nums leading-6
-                ${isToday ? 'bg-brand-700 text-white w-6 h-6 rounded-full text-center' : 'text-neutral-800'}`}>
+                ${isToday ? 'bg-brand-800 text-white w-7 text-center' : 'text-neutral-800'}`}>
                 {day}
             </span>
 
@@ -47,7 +47,7 @@ export default function CalendarDayCell({
             {events.length > 0 && (
                 <span className="flex sm:hidden flex-wrap items-center gap-1 mt-auto">
                     {events.slice(0, MAX_VISIBLE).map((event) => (
-                        <span key={event._id} className={`w-2 h-2 rounded-full ${eventCategory(event.category).dot}`} />
+                        <span key={event._id} className={`w-2 h-2 ${eventCategory(event.category).dot}`} />
                     ))}
                     {extra > 0 && <span className="text-xs leading-none text-neutral-700">+{extra}</span>}
                 </span>
@@ -55,7 +55,7 @@ export default function CalendarDayCell({
             <span className="hidden sm:flex flex-col gap-1 w-full min-w-0">
                 {events.slice(0, extra > 0 ? MAX_VISIBLE - 1 : MAX_VISIBLE).map((event) => (
                     <span key={event._id} title={event.title}
-                        className={`block truncate rounded px-1.5 py-0.5 text-xs font-medium ${eventCategory(event.category).pill}`}>
+                        className={`block truncate px-1.5 py-0.5 text-xs font-medium ${eventCategory(event.category).pill}`}>
                         {event.title}
                     </span>
                 ))}

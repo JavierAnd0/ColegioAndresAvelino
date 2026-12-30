@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import HomeSection, { HomeSectionError, HomeSectionSkeleton } from '@/components/molecules/HomeSection';
+import PageSection, { PageSectionError, PageSectionSkeleton } from '@/components/molecules/PageSection';
 import { eventSchedule } from '@/lib/events';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
@@ -57,14 +57,14 @@ export default function HomeEventsSection() {
     if (!loading && !loadError && events.length === 0) return null;
 
     return (
-        <HomeSection title="Próximos eventos" href="/calendario" linkText="Ver el calendario">
+        <PageSection title="Próximos eventos" href="/calendario" linkText="Ver el calendario">
             {loading ? (
-                <HomeSectionSkeleton />
+                <PageSectionSkeleton />
             ) : loadError ? (
-                <HomeSectionError message="No pudimos cargar los próximos eventos." onRetry={() => setReloadKey(k => k + 1)} />
+                <PageSectionError message="No pudimos cargar los próximos eventos." onRetry={() => setReloadKey(k => k + 1)} />
             ) : (
                 <ul>{events.map(event => <EventRow key={event._id} event={event} />)}</ul>
             )}
-        </HomeSection>
+        </PageSection>
     );
 }

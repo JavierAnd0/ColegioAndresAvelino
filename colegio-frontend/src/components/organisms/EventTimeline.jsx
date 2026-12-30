@@ -18,16 +18,16 @@ export default function EventTimeline({ events = [] }) {
     }, [events]);
 
     return (
-        <ol className="flex flex-col divide-y divide-neutral-200 border-t border-neutral-200">
+        <ol className="flex flex-col divide-y divide-neutral-300 border-y border-neutral-300">
             {days.map(({ date, events: dayEvents }) => (
-                <li key={date.toDateString()} className="grid sm:grid-cols-[9rem_minmax(0,1fr)] gap-x-6 gap-y-3 py-6">
-                    <h3 className="flex sm:flex-col items-baseline gap-x-2">
-                        <span className="font-display text-3xl font-bold text-neutral-900 tabular-nums leading-none">{date.getDate()}</span>
-                        <span className="text-sm text-neutral-600 first-letter:uppercase">
+                <li key={date.toDateString()} className="grid grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)] gap-x-4 sm:gap-x-6 py-6">
+                    <h3 className="text-brand-800 leading-none">
+                        <span className="block text-4xl sm:text-5xl font-bold tracking-tight tabular-nums">{date.getDate()}</span>
+                        <span className="mt-1.5 block text-sm sm:text-base font-semibold">
                             {date.toLocaleDateString('es-CO', { weekday: 'long' })}
                         </span>
                     </h3>
-                    <div className="flex flex-col gap-3">
+                    <div className="flex flex-col gap-6">
                         {dayEvents.map((event) => <EventCard key={event._id} event={event} />)}
                     </div>
                 </li>

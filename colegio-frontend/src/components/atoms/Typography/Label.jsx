@@ -10,7 +10,7 @@ export default function Label({
             className={`block text-sm font-medium text-neutral-700 ${className}`}
         >
             {children}
-            {required && <span className="text-red-500 ml-1">*</span>}
+            {required && <span className="text-red-700 ml-1">*</span>}
         </label>
     );
 }

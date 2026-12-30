@@ -87,11 +87,6 @@ body {
   .font-display {
     font-family: var(--font-dm-sans), sans-serif;
   }
-
-  /* Texto de acento: verde de marca sólido (≥3:1 sobre blanco y sobre negro en títulos grandes) */
-  .gradient-text {
-    color: var(--color-brand-600);
-  }
 }
 
 /* ── Accesibilidad ─────────────────────────────────────── */

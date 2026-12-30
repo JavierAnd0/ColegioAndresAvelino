@@ -8,7 +8,7 @@ import LoadError from '@/components/molecules/LoadError';
 import HonorBoard from '@/components/organisms/HonorBoard';
 import { honorService } from '@/services/honorService';
 import { periodService } from '@/services/periodService';
-import { LuTrophy, LuChevronDown } from 'react-icons/lu';
+import { fieldClass, linkClass } from '@/lib/publicStyles';
 
 export default function CuadroHonorPage() {
     const [periods, setPeriods] = useState([]);
@@ -65,64 +65,50 @@ export default function CuadroHonorPage() {
 
     return (
         <MainLayout>
-            <PageHero
-                title="Cuadro de"
-                accent="honor"
-                accentClassName="text-yellow-400"
-                subtitle="Celebramos el esfuerzo y los logros de nuestros mejores estudiantes."
-            />
+            <PageHero title="Cuadro de honor" subtitle="Los tres primeros puestos de cada grado." />
 
             {/* top-16: queda justo debajo del menú fijo. En el teléfono no se fija: ocupa dos filas. */}
-            <div className="sm:sticky top-16 z-30 bg-white border-b border-neutral-200">
-                <div className="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="sm:sticky top-16 z-30 bg-white border-b border-neutral-300">
+                <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-10 gap-y-3">
                     <JornadaToggle value={jornada} onChange={setJornada} />
 
                     {periods.length > 0 && (
-                        <div className="relative self-start sm:self-auto">
-                            <select
-                                aria-label="Periodo"
-                                value={periodId}
-                                onChange={(e) => setPeriodId(e.target.value)}
-                                className="appearance-none pl-4 pr-10 py-2.5 rounded-xl bg-white border border-neutral-300 text-sm font-semibold text-neutral-900
-                                    cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600"
-                            >
+                        <label className="flex items-center gap-3 text-neutral-700 min-w-0">
+                            Periodo
+                            <select value={periodId} onChange={(e) => setPeriodId(e.target.value)}
+                                className={`min-w-0 font-semibold cursor-pointer ${fieldClass}`}>
                                 {periods.map((p) => (
                                     <option key={p._id} value={p._id}>
                                         {p.name} de {p.year}{p.isActive ? ' (actual)' : ''}
                                     </option>
                                 ))}
                             </select>
-                            <LuChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-600" />
-                        </div>
+                        </label>
                     )}
                 </div>
             </div>
 
-            <div className="bg-neutral-950 min-h-[60vh]">
-                <div className="max-w-6xl mx-auto px-4 py-16">
-                    {loadError ? (
-                        <LoadError dark title="No pudimos cargar el cuadro de honor" onRetry={() => setReloadKey((k) => k + 1)} />
-                    ) : !loading && visible.length === 0 ? (
-                        <div className="text-center py-20 flex flex-col items-center gap-4">
-                            <LuTrophy aria-hidden="true" className="w-10 h-10 text-neutral-500" />
-                            <p className="font-display font-bold text-white text-lg">
-                                {periods.length === 0
-                                    ? 'Todavía no hay periodos registrados'
-                                    : entries.length > 0
-                                        ? 'Esta jornada no tiene estudiantes registrados en este periodo'
-                                        : 'Todavía no hay estudiantes registrados en este periodo'}
-                            </p>
-                            {entries.length > 0 && (
-                                <button type="button" onClick={() => setJornada(otherJornada)}
-                                    className="text-sm font-semibold text-brand-300 underline underline-offset-2 cursor-pointer">
-                                    Ver la jornada {otherLabel}
-                                </button>
-                            )}
-                        </div>
-                    ) : (
-                        <HonorBoard entries={visible} loading={loading} />
-                    )}
-                </div>
+            <div className="max-w-6xl mx-auto px-4 py-10 md:py-16 min-h-[50vh]">
+                {loadError ? (
+                    <LoadError title="No pudimos cargar el cuadro de honor" onRetry={() => setReloadKey((k) => k + 1)} />
+                ) : !loading && visible.length === 0 ? (
+                    <div className="py-4">
+                        <p className="text-xl font-bold text-neutral-900">
+                            {periods.length === 0
+                                ? 'Todavía no hay periodos registrados'
+                                : entries.length > 0
+                                    ? 'Esta jornada no tiene estudiantes registrados en este periodo'
+                                    : 'Todavía no hay estudiantes registrados en este periodo'}
+                        </p>
+                        {entries.length > 0 && (
+                            <button type="button" onClick={() => setJornada(otherJornada)} className={`mt-3 min-h-11 ${linkClass}`}>
+                                Ver la jornada de la {otherLabel}
+                            </button>
+                        )}
+                    </div>
+                ) : (
+                    <HonorBoard entries={visible} loading={loading} />
+                )}
             </div>
         </MainLayout>
     );

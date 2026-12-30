@@ -31,7 +31,7 @@ function renderInline(text, keyBase = 'i') {
         if (start > last) out.push(text.slice(last, start));
 
         if (m[1] !== undefined) {
-            out.push(<strong key={key} className="font-semibold text-neutral-800">{renderInline(m[1], key)}</strong>);
+            out.push(<strong key={key} className="font-bold text-neutral-900">{renderInline(m[1], key)}</strong>);
         } else if (m[2] !== undefined) {
             out.push(<u key={key}>{renderInline(m[2], key)}</u>);
         } else if (m[3] !== undefined) {
@@ -40,7 +40,7 @@ function renderInline(text, keyBase = 'i') {
                 const external = !href.startsWith('/');
                 out.push(
                     <a key={key} href={href}
-                        className="text-brand-700 underline underline-offset-2 hover:text-brand-800"
+                        className="font-semibold text-brand-800 underline underline-offset-4 decoration-2 decoration-brand-300 hover:decoration-brand-800"
                         {...(external && { target: '_blank', rel: 'noopener noreferrer' })}>
                         {renderInline(m[3], key)}
                     </a>
@@ -59,7 +59,7 @@ function renderInline(text, keyBase = 'i') {
     return out;
 }
 
-const bodyText = 'text-neutral-700 text-[1.0625rem] leading-[1.85]';
+const bodyText = 'text-neutral-800 text-lg leading-relaxed';
 
 export default function PostContent({ content }) {
     if (!content) return null;
@@ -72,7 +72,7 @@ export default function PostContent({ content }) {
         const Tag = list.ordered ? 'ol' : 'ul';
         elements.push(
             <Tag key={`list-${key}`}
-                className={`my-6 pl-6 space-y-2.5 ${list.ordered ? 'list-decimal' : 'list-disc marker:text-brand-600'}`}>
+                className={`my-6 pl-6 space-y-2.5 ${list.ordered ? 'list-decimal' : 'list-disc marker:text-brand-800'}`}>
                 {list.items.map((item, i) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: los ítems no tienen id y su orden no cambia
                     <li key={i} className={`${bodyText} pl-1`}>{renderInline(item, `li-${key}-${i}`)}</li>
@@ -99,20 +99,20 @@ export default function PostContent({ content }) {
 
         if (t.startsWith('### ')) {
             elements.push(
-                <h3 key={i} className="font-display font-semibold text-neutral-900 text-xl leading-tight mt-8 mb-3">
+                <h3 key={i} className="font-semibold text-neutral-900 text-xl leading-tight mt-8 mb-3">
                     {renderInline(t.slice(4), `h-${i}`)}
                 </h3>
             );
         } else if (t.startsWith('## ') || t.startsWith('# ')) {
             // Un "# " dentro del texto se muestra como h2: la página ya tiene su h1 (el título)
             elements.push(
-                <h2 key={i} className="font-display font-bold text-neutral-900 text-2xl md:text-3xl leading-tight mt-10 mb-4 first:mt-0">
+                <h2 key={i} className="font-bold text-neutral-900 text-2xl md:text-3xl leading-tight mt-10 mb-4 first:mt-0">
                     {renderInline(t.replace(/^#{1,2}\s+/, ''), `h-${i}`)}
                 </h2>
             );
         } else if (t.startsWith('> ')) {
             elements.push(
-                <blockquote key={i} className="border-l-4 border-brand-500 pl-5 py-1 my-7 italic text-neutral-600 text-lg leading-relaxed">
+                <blockquote key={i} className="my-8 pl-6 text-xl font-semibold leading-relaxed text-brand-900">
                     {renderInline(t.slice(2), `q-${i}`)}
                 </blockquote>
             );
